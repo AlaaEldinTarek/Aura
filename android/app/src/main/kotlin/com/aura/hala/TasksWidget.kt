@@ -219,7 +219,7 @@ class TasksWidget : AppWidgetProvider() {
 
     private fun resolveDark(prefs: android.content.SharedPreferences, context: Context): Boolean {
         return when (prefs.getString("themeMode", "system") ?: "system") {
-            "dark" -> true; "light" -> false; else -> isSystemDarkTheme(context)
+            "dark", "amoled" -> true; "light" -> false; else -> isSystemDarkTheme(context)
         }
     }
     private fun resolveArabic(prefs: android.content.SharedPreferences): Boolean =
@@ -300,7 +300,7 @@ class NextTaskWidget : AppWidgetProvider() {
     fun updateAppWidget(context: Context, am: AppWidgetManager, appWidgetId: Int) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val isDark = when (prefs.getString("themeMode", "system") ?: "system") {
-            "dark" -> true; "light" -> false; else -> isSystemDark(context)
+            "dark", "amoled" -> true; "light" -> false; else -> isSystemDark(context)
         }
         val isArabic = (prefs.getString("language", "en") ?: "en") == "ar"
 
@@ -365,6 +365,14 @@ class NextTaskWidget : AppWidgetProvider() {
                 views.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getBroadcast(
                     context, appWidgetId + 2000, completeIntent,
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+            } else {
+                // Task shown without an id: tap opens the Tasks tab (index 3), like the empty state
+                context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
+                    it.putExtra("widget_target_tab", 3)
+                    it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    views.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(
+                        context, appWidgetId + 1000, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+                }
             }
         } else {
             views.setTextViewText(R.id.widget_task_title,

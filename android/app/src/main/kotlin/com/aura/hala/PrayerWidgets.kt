@@ -17,8 +17,10 @@ import android.text.format.DateFormat
 import android.util.Log
 import android.widget.RemoteViews
 import com.aura.hala.R
+import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
+import java.util.Locale
 
 /**
  * Combined Prayer Widget — ViewFlipper with Next Prayer + Day Timeline views
@@ -79,7 +81,7 @@ class AllPrayersWidget : AppWidgetProvider() {
         val prefs = context.getSharedPreferences("aura_prayer_times", Context.MODE_PRIVATE)
         val themeMode = prefs.getString("themeMode", "system") ?: "system"
         val isDark = when (themeMode) {
-            "dark" -> true
+            "dark", "amoled" -> true
             "light" -> false
             else -> isSystemDarkTheme(context)
         }
@@ -241,14 +243,16 @@ class AllPrayersWidget : AppWidgetProvider() {
 
         // Date info
         val currentDate = Date(now)
-        val dayOfWeek = DateFormat.format("EEEE", currentDate)
+        // English names on purpose: the Arabic `when` maps below match English text only,
+        // and an English UI must not follow the phone's locale (F51o item 2).
+        val dayOfWeek = SimpleDateFormat("EEEE", Locale.ENGLISH).format(currentDate)
         val dayOfWeekAr = when (dayOfWeek.toString()) {
             "Monday" -> "الإثنين"; "Tuesday" -> "الثلاثاء"; "Wednesday" -> "الأربعاء"
             "Thursday" -> "الخميس"; "Friday" -> "الجمعة"; "Saturday" -> "السبت"
             "Sunday" -> "الأحد"; else -> dayOfWeek.toString()
         }
 
-        val gregorianMonthEn = DateFormat.format("MMM", currentDate)
+        val gregorianMonthEn = SimpleDateFormat("MMM", Locale.ENGLISH).format(currentDate)
         val gregorianMonthAr = when (gregorianMonthEn.toString()) {
             "Jan" -> "يناير"; "Feb" -> "فبراير"; "Mar" -> "مارس"; "Apr" -> "أبريل"
             "May" -> "مايو"; "Jun" -> "يونيو"; "Jul" -> "يوليو"; "Aug" -> "أغسطس"
@@ -341,7 +345,7 @@ class AllPrayersWidget : AppWidgetProvider() {
             val dotRes = when {
                 isCurrent -> dotNow
                 isNext -> dotNext
-                isPast -> dotNow
+                isPast -> dotPast
                 else -> dotFuture
             }
             views.setImageViewResource(p.dotId, dotRes)
