@@ -34,7 +34,7 @@
 - [ ] F51f — adhan beats Focus Mode (pending S28)
 - [x] F48a — Qibla accuracy (P1 + P2 vibration merged via PR #142, eb5b789, 2026-11-28; device-checked)
 - [ ] F48f — Qibla accuracy part 2 (pending S24)
-- [x] F43a — Arabic meaning and source for the daily content: P1 (PR #166, af4b6f9) screen and home card, P2 (PR #167, 635b0bf) widget, 2026-11-29; Arabic wording approved by owner, unverified against a tafsir; device checks passed (owner-observed, APK 1.1.0+60, 2026-11-29); closes F51o item 4c
+- [x] F43a — Arabic meaning and source for the daily content: P1 (PR #166, af4b6f9) screen and home card, P2 (PR #167, 635b0bf) widget, 2026-11-29; Arabic wording approved by owner, verses checked against Tafsir Al-Muyassar and four reworded (PR #176), hadith explanations still unverified; device checks passed (owner-observed, APK 1.1.0+60, 2026-11-29); closes F51o item 4c
 - [x] F51o — spec merged (PR #147, docs/designs/fix-f51o.md); P1 done (PR #159, 274cc99) P2 done (PR #161, 5dc9e11) and P3 done (PR #163, e30779a), 2026-11-29; item 4c closed by F43a (PRs #166, #167); device checks passed (owner-observed, APK 1.1.0+60, 2026-11-29; empty-task tap, past dot and English dates not named separately)
 
 ---
@@ -43,7 +43,7 @@
 
 - [ ] F34d — spec merged with F48c (PR #148, docs/designs/fix-f34d-f48c.md); decisions answered 2026-11-28 (no timeout, Arabic text approved); ready for `approve phase P1`
 - [ ] F48c — same spec as F34d
-- [x] F51r — exact-alarm SecurityException guards at the 7 named sites (PR #157, c7dde61, 2026-11-29); failure path and device check not run; the 5 extra sites were guarded later in PR #170 (a32e183, 2026-11-29); phone check 2026-11-29: test adhan alarm (MainActivity site) fired on time, no errors; azkar, Focus Mode and manual silent-off not exercised; failure path not run
+- [x] F51r — exact-alarm SecurityException guards at the 7 named sites (PR #157, c7dde61, 2026-11-29); failure path and device check not run; the 5 extra sites were guarded later in PR #170 (a32e183, 2026-11-29); phone check 2026-11-29: test adhan alarm (MainActivity site) fired on time, no errors; real Asr alarm armed the azkar alarm and it fired on time at 14:59 (azkar site VERIFIED); Focus Mode and manual silent-off not exercised; failure path not run
 
 ---
 
