@@ -5,6 +5,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/models/daily_content.dart';
 import '../../core/services/daily_content_service.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/utils/number_formatter.dart';
 
 class DailyContentScreen extends StatelessWidget {
   const DailyContentScreen({super.key});
@@ -92,7 +93,7 @@ class DailyContentScreen extends StatelessWidget {
 
                   // Translation
                   Text(
-                    content.translation,
+                    isArabic ? content.translationAr : content.translation,
                     style: AppTypography.bodyL.copyWith(
                       height: 1.7,
                       fontStyle: FontStyle.italic,
@@ -114,7 +115,10 @@ class DailyContentScreen extends StatelessWidget {
                         border: Border.all(color: accentColor.withValues(alpha: 0.3)),
                       ),
                       child: Text(
-                        content.source,
+                        isArabic
+                            ? NumberFormatter.withArabicNumerals(
+                                content.sourceAr)
+                            : content.source,
                         style: AppTypography.bodyS.copyWith(
                           fontWeight: FontWeight.w600,
                           color: accentColor,

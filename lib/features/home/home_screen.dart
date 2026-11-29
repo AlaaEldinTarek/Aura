@@ -610,7 +610,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     border: Border.all(color: primary.withValues(alpha: 0.2)),
                   ),
                   child: Text(
-                    content.source,
+                    isArabic
+                        ? NumberFormatter.withArabicNumerals(content.sourceAr)
+                        : content.source,
                     style: AppTypography.caption
                         .copyWith(color: primary, fontWeight: FontWeight.w500),
                   ),
@@ -645,7 +647,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             SizedBox(height: ts.scale(8.0)),
             // Translation
             Text(
-              content.translation,
+              isArabic ? content.translationAr : content.translation,
               style: AppTypography.caption.copyWith(
                 fontStyle: FontStyle.italic,
                 color:
