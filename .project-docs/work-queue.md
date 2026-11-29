@@ -34,8 +34,8 @@
 - [ ] F51f — adhan beats Focus Mode (pending S28)
 - [x] F48a — Qibla accuracy (P1 + P2 vibration merged via PR #142, eb5b789, 2026-11-28; device-checked)
 - [ ] F48f — Qibla accuracy part 2 (pending S24)
-- [ ] F43a — owner chose Arabic translations for all 20 items (2026-11-29); spec merged-pending (docs/designs/fix-f43a.md), Arabic wording approved by owner; ready for `approve phase P1`; closes F51o item 4c
-- [ ] F51o — spec merged (PR #147, docs/designs/fix-f51o.md); P1 done (PR #159, 274cc99) P2 done (PR #161, 5dc9e11) and P3 done (PR #163, e30779a), 2026-11-29; device checks not run; only item 4c still open (waits on F43a)
+- [x] F43a — Arabic meaning and source for the daily content: P1 (PR #166, af4b6f9) screen and home card, P2 (PR #167, 635b0bf) widget, 2026-11-29; Arabic wording approved by owner, unverified against a tafsir; device checks not run; closes F51o item 4c
+- [x] F51o — spec merged (PR #147, docs/designs/fix-f51o.md); P1 done (PR #159, 274cc99) P2 done (PR #161, 5dc9e11) and P3 done (PR #163, e30779a), 2026-11-29; item 4c closed by F43a (PRs #166, #167); device checks not run
 
 ---
 
