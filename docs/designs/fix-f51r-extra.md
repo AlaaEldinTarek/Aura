@@ -1,6 +1,6 @@
 # Fix spec: F51r extra exact-alarm sites
 
-Status: Phase P1 approved by the owner 2026-11-29 ("approve phase P1 for F51r extra sites"); this overrides Decision 1 of `docs/designs/fix-f51r.md` (which chose the seven named sites only).
+Status: Done — P1 merged in PR #170 (merge a32e183); the failure path was not run (see `.project-docs/STATE.md`). Phase P1 approved by the owner 2026-11-29 ("approve phase P1 for F51r extra sites"); this overrides Decision 1 of `docs/designs/fix-f51r.md` (which chose the seven named sites only).
 
 Branch: `fix/f51r-extra` (from main ad2b6bf). Tag: fix track P2 (platform guard), low risk. Follows `docs/designs/fix-f51r.md` (PR #157), which left these five sites out.
 

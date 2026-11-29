@@ -1,6 +1,6 @@
 # Fix spec: F51r — platform guards around exact-alarm scheduling
 
-Status: Draft — awaiting owner decisions (section "Decisions") and `approve phase P1`
+Status: Done — P1 (the seven named sites) merged in PR #157 (merge c7dde61); the five extra sites in PR #170 (merge a32e183, `docs/designs/fix-f51r-extra.md`). The failure path was not run (see `.project-docs/STATE.md`).
 
 Branch: `fix/f51r` (from main da2f72a). Tag: fix track P2 (platform guard), low risk. Source: `reference/findings.md` F51(r).
 Behavior-preserving: no alarm time, request code, notification ID, channel, prefs key or log tag changes.

@@ -1,6 +1,6 @@
 # Fix spec: F43a Arabic meaning and source for the daily content (and F51o item 4c)
 
-Status: Draft — wording approved by the owner 2026-11-29 (Decision 1), awaiting `approve phase P1`
+Status: Done — P1 merged in PR #166 (merge af4b6f9), P2 in PR #167 (635b0bf). The Arabic wording was approved by the owner on 2026-11-29 and is still UNVERIFIED against a tafsir or hadith commentary. Device checks are in `.project-docs/STATE.md`.
 
 Branch: `fix/f43a` (from main 26799fd). Tag: fix track LOW. Source: `reference/findings.md` F43(a); closes F51o item 4c.
 
