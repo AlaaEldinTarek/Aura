@@ -485,22 +485,27 @@ class MainActivity : FlutterFragmentActivity() {
                         android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
                     )
 
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                        alarmManager.setExactAndAllowWhileIdle(
-                            android.app.AlarmManager.RTC_WAKEUP,
-                            testTime,
-                            pendingIntent
-                        )
-                    } else {
-                        alarmManager.setExact(
-                            android.app.AlarmManager.RTC_WAKEUP,
-                            testTime,
-                            pendingIntent
-                        )
-                    }
+                    try {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                            alarmManager.setExactAndAllowWhileIdle(
+                                android.app.AlarmManager.RTC_WAKEUP,
+                                testTime,
+                                pendingIntent
+                            )
+                        } else {
+                            alarmManager.setExact(
+                                android.app.AlarmManager.RTC_WAKEUP,
+                                testTime,
+                                pendingIntent
+                            )
+                        }
 
-                    Log.d("PrayerChannel", "🧪 Test alarm scheduled in 10 seconds for $prayerName")
-                    result.success(true)
+                        Log.d("PrayerChannel", "🧪 Test alarm scheduled in 10 seconds for $prayerName")
+                        result.success(true)
+                    } catch (e: SecurityException) {
+                        Log.e("PrayerChannel", "❌ Exact alarm not allowed for the test adhan: ${e.message}")
+                        result.error("EXACT_ALARM_DENIED", e.message, null)
+                    }
                 }
                 "rearmReminderAlarms" -> {
                     try {
