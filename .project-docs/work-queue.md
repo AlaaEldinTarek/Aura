@@ -35,7 +35,7 @@
 - [x] F48a — Qibla accuracy (P1 + P2 vibration merged via PR #142, eb5b789, 2026-11-28; device-checked)
 - [ ] F48f — Qibla accuracy part 2 (pending S24)
 - [ ] F43a — confirm intent first
-- [ ] F51o — spec merged (PR #147, docs/designs/fix-f51o.md); past-dot decision answered (yes); P1 ready for `approve phase P1`; P3 midnight guard and item 4c still open
+- [ ] F51o — spec merged (PR #147, docs/designs/fix-f51o.md); P1 done (PR #159, 274cc99, 2026-11-29; device check not run); P2, P3 midnight guard and item 4c still open
 
 ---
 
