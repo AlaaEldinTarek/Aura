@@ -1,6 +1,6 @@
 # Fix spec: F43a Arabic meaning and source for the daily content (and F51o item 4c)
 
-Status: Draft — awaiting owner review of the Arabic wording (section "Arabic text to review") and Decisions 1-2, then `approve phase P1`
+Status: Draft — wording approved by the owner 2026-11-29 (Decision 1), awaiting `approve phase P1`
 
 Branch: `fix/f43a` (from main 26799fd). Tag: fix track LOW. Source: `reference/findings.md` F43(a); closes F51o item 4c.
 
@@ -36,7 +36,7 @@ No prefs key, channel, notification ID or Firestore change in either phase.
 
 ## Arabic text to review
 
-All Arabic below is DRAFT, written by Claude, **UNVERIFIED**. It is a short plain-language meaning, not a quotation. It must be reviewed by the owner (ideally checked against التفسير الميسر for the verses and a hadith commentary for the hadiths) before `approve phase P1`; I will change any line you correct.
+All Arabic below is written by Claude and was accepted by the owner as "wording OK" on 2026-11-29. It is still **UNVERIFIED** against a tafsir or hadith commentary; only the owner has reviewed it. It is a short plain-language meaning, not a quotation. Any later correction is a one-line change in P1.
 
 | # | Source (EN → draft `sourceAr`) | Draft `translationAr` |
 | --- | --- | --- |
@@ -65,8 +65,7 @@ Item numbers follow the order of `DailyContentService._content`. Items 11-20 are
 
 ## Decisions (owner)
 
-1. Review the table above: reply with corrections, or "wording OK".
-2. Hadiths (11-20): show the short Arabic explanation (as drafted), or show only the Arabic text and the Arabic source for hadiths? Recommendation: show the explanation, so the card layout matches the verses.
+**Answered 2026-11-29:** (1) "wording OK", the table above stands. (2) Hadiths (11-20) show the short Arabic explanation as drafted: the owner accepted the table including those lines and did not ask to drop them (taken from "wording OK", not stated separately).
 
 ## Files changed
 
