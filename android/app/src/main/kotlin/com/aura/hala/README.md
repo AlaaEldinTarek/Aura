@@ -70,7 +70,7 @@ package, see its README), home-screen widgets, and full-screen activities shown 
   prayer cannot fire twice within 6 h (`last_adhan_fired_<name>`, except test alarms); `AdhanPlayer.play` returns
   early when `flutter.adhan_enabled` is false (via `FlutterPrefs`) and always stops the previous player first.
 - **Request codes must stay unique** (PendingIntent, not notification IDs): adhan = caller code (1001–1006),
-  reminder +1000, post-check +2000, silent restore 3999, azkar 3000–3006, focus 5000–5999, daily summary 7001,
+  reminder +1000, post-check +2000, silent restore 3999, azkar 3000–3006, focus 5000–14999, daily summary 7001,
   Jumu'ah 8001, foreground-service silent buttons 8001/8002 (broadcast), daily recalc 9100, test adhan 9999. Full list:
   notification-ids contract.
 - **Status keys** `prayer_status_{name}_{yyyy-MM-dd}` are written with `Locale.US` dates; MainActivity sync marks
