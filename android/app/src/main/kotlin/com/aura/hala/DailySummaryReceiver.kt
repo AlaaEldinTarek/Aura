@@ -43,10 +43,15 @@ class DailySummaryReceiver : BroadcastReceiver() {
             )
 
             val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, calendar.timeInMillis, pending)
-            } else {
-                alarmManager.setExact(AlarmManager.RTC_WAKEUP, calendar.timeInMillis, pending)
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, calendar.timeInMillis, pending)
+                } else {
+                    alarmManager.setExact(AlarmManager.RTC_WAKEUP, calendar.timeInMillis, pending)
+                }
+            } catch (e: SecurityException) {
+                Log.e(TAG, "❌ Exact alarm not allowed for the daily summary: ${e.message}")
+                return
             }
             Log.d(TAG, "📅 Daily summary scheduled for ${String.format("%02d:%02d", hour, minute)}")
         }

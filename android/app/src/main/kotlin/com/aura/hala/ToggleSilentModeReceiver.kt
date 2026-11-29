@@ -270,18 +270,23 @@ class ToggleSilentModeReceiver : BroadcastReceiver() {
         )
 
         // Set exact alarm
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            alarmManager.setExactAndAllowWhileIdle(
-                AlarmManager.RTC_WAKEUP,
-                silentEndTime,
-                pendingIntentOff
-            )
-        } else {
-            alarmManager.setExact(
-                AlarmManager.RTC_WAKEUP,
-                silentEndTime,
-                pendingIntentOff
-            )
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                alarmManager.setExactAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    silentEndTime,
+                    pendingIntentOff
+                )
+            } else {
+                alarmManager.setExact(
+                    AlarmManager.RTC_WAKEUP,
+                    silentEndTime,
+                    pendingIntentOff
+                )
+            }
+        } catch (e: SecurityException) {
+            Log.e(TAG, "❌ Exact alarm not allowed for silent OFF: ${e.message}")
+            return
         }
 
         val timeStr = DateFormat.format("HH:mm", Date(silentEndTime))
