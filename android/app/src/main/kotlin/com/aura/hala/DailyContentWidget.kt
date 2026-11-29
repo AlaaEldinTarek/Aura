@@ -49,27 +49,30 @@ class DailyContentWidget : AppWidgetProvider() {
             val source: String
         )
 
+        // Same items, same order and same text as DailyContentService._content
+        // (lib/core/services/daily_content_service.dart); test/features/daily_content/
+        // widget_list_sync_test.dart keeps the two in step.
         private val CONTENT = listOf(
-            ContentItem("ayah",   "إِنَّ مَعَ الْعُسْرِ يُسْرًا",                                          "Indeed, with hardship comes ease.",                                         "Ash-Sharh 94:6"),
-            ContentItem("ayah",   "وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ",                      "Whoever relies upon Allah — He is sufficient for him.",                     "At-Talaq 65:3"),
-            ContentItem("ayah",   "فَاذْكُرُونِي أَذْكُرْكُمْ",                                             "So remember Me; I will remember you.",                                      "Al-Baqarah 2:152"),
-            ContentItem("ayah",   "وَلَا تَهِنُوا وَلَا تَحْزَنُوا وَأَنتُمُ الْأَعْلَوْنَ",              "Do not weaken and do not grieve — you will be superior.",                   "Aal-e-Imran 3:139"),
-            ContentItem("ayah",   "اسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ",                                 "Seek help through patience and prayer.",                                    "Al-Baqarah 2:153"),
-            ContentItem("ayah",   "وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ",                    "When My servants ask about Me — indeed I am near.",                         "Al-Baqarah 2:186"),
-            ContentItem("ayah",   "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ",                                  "Allah is sufficient for us, and He is the best Disposer.",                  "Aal-e-Imran 3:173"),
-            ContentItem("ayah",   "إِنَّ اللَّهَ مَعَ الصَّابِرِينَ",                                       "Indeed, Allah is with the patient.",                                        "Al-Baqarah 2:153"),
-            ContentItem("ayah",   "وَقُل رَّبِّ زِدْنِي عِلْمًا",                                           "My Lord, increase me in knowledge.",                                        "Ta-Ha 20:114"),
-            ContentItem("ayah",   "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً",    "Our Lord, give us good in this world and in the Hereafter.",                "Al-Baqarah 2:201"),
-            ContentItem("hadith", "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ",                                     "Actions are judged by intentions.",                                         "Bukhari & Muslim"),
-            ContentItem("hadith", "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ",                     "The best of you learn the Quran and teach it.",                             "Bukhari"),
-            ContentItem("hadith", "الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ",       "A Muslim is one from whose tongue and hand others are safe.",               "Bukhari & Muslim"),
-            ContentItem("hadith", "لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ", "None truly believes until he loves for his brother what he loves for himself.", "Bukhari & Muslim"),
-            ContentItem("hadith", "أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ",           "The most beloved deeds are those done consistently, even if small.",        "Bukhari & Muslim"),
-            ContentItem("hadith", "مَنْ صَلَّى الصُّبْحَ فَهُوَ فِي ذِمَّةِ اللَّهِ",                     "Whoever prays Fajr is under the protection of Allah.",                      "Muslim"),
-            ContentItem("hadith", "تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ صَدَقَةٌ",                              "Your smile in the face of your brother is charity.",                        "Tirmidhi"),
-            ContentItem("hadith", "مَنْ كَانَ يُؤْمِنُ بِاللَّهِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ",   "Whoever believes in Allah, let him speak good or remain silent.",           "Bukhari & Muslim"),
-            ContentItem("hadith", "إِنَّ اللَّهَ جَمِيلٌ يُحِبُّ الْجَمَالَ",                              "Indeed Allah is beautiful and loves beauty.",                               "Muslim"),
-            ContentItem("hadith", "الدُّنْيَا سِجْنُ الْمُؤْمِنِ وَجَنَّةُ الْكَافِرِ",                   "The world is a prison for the believer and paradise for the disbeliever.", "Muslim")
+            ContentItem("ayah", "إِنَّ مَعَ الْعُسْرِ يُسْرًا", "Indeed, with hardship comes ease.", "Ash-Sharh 94:6"),
+            ContentItem("ayah", "وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ", "And whoever relies upon Allah — then He is sufficient for him.", "At-Talaq 65:3"),
+            ContentItem("ayah", "فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ", "So remember Me; I will remember you. And be grateful to Me and do not deny Me.", "Al-Baqarah 2:152"),
+            ContentItem("ayah", "وَلَا تَهِنُوا وَلَا تَحْزَنُوا وَأَنتُمُ الْأَعْلَوْنَ إِن كُنتُم مُّؤْمِنِينَ", "Do not weaken and do not grieve, and you will be superior if you are true believers.", "Aal-e-Imran 3:139"),
+            ContentItem("ayah", "يَا أَيُّهَا الَّذِينَ آمَنُوا اسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ", "O you who have believed, seek help through patience and prayer.", "Al-Baqarah 2:153"),
+            ContentItem("ayah", "وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ", "And when My servants ask you about Me — indeed I am near.", "Al-Baqarah 2:186"),
+            ContentItem("ayah", "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ", "Allah is sufficient for us, and He is the best Disposer of affairs.", "Aal-e-Imran 3:173"),
+            ContentItem("ayah", "إِنَّ اللَّهَ مَعَ الصَّابِرِينَ", "Indeed, Allah is with the patient.", "Al-Baqarah 2:153"),
+            ContentItem("ayah", "وَقُل رَّبِّ زِدْنِي عِلْمًا", "And say: My Lord, increase me in knowledge.", "Ta-Ha 20:114"),
+            ContentItem("ayah", "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً", "Our Lord, give us in this world good and in the Hereafter good.", "Al-Baqarah 2:201"),
+            ContentItem("hadith", "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ", "Actions are judged by intentions.", "Bukhari & Muslim"),
+            ContentItem("hadith", "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ", "The best of you are those who learn the Quran and teach it.", "Bukhari"),
+            ContentItem("hadith", "الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ", "A Muslim is one from whose tongue and hand other Muslims are safe.", "Bukhari & Muslim"),
+            ContentItem("hadith", "لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ", "None of you truly believes until he loves for his brother what he loves for himself.", "Bukhari & Muslim"),
+            ContentItem("hadith", "الدُّنْيَا سِجْنُ الْمُؤْمِنِ وَجَنَّةُ الْكَافِرِ", "The world is a prison for the believer and a paradise for the disbeliever.", "Muslim"),
+            ContentItem("hadith", "مَنْ صَلَّى الصُّبْحَ فَهُوَ فِي ذِمَّةِ اللَّهِ", "Whoever prays Fajr is under the protection of Allah.", "Muslim"),
+            ContentItem("hadith", "أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ", "The most beloved deeds to Allah are those done consistently, even if small.", "Bukhari & Muslim"),
+            ContentItem("hadith", "تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ صَدَقَةٌ", "Your smile in the face of your brother is charity.", "Tirmidhi"),
+            ContentItem("hadith", "مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ", "Whoever believes in Allah and the Last Day, let him speak good or remain silent.", "Bukhari & Muslim"),
+            ContentItem("hadith", "إِنَّ اللَّهَ جَمِيلٌ يُحِبُّ الْجَمَالَ", "Indeed Allah is beautiful and loves beauty.", "Muslim")
         )
 
         fun updateAppWidget(context: Context, appWidgetManager: AppWidgetManager, id: Int) {
@@ -87,7 +90,8 @@ class DailyContentWidget : AppWidgetProvider() {
             val layoutId = if (isDark) R.layout.daily_content_widget_dark else R.layout.daily_content_widget
             val views = RemoteViews(context.packageName, layoutId)
 
-            val dayOfYear = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
+            // Calendar.DAY_OF_YEAR is 1-based; the Dart service is 0-based.
+            val dayOfYear = Calendar.getInstance().get(Calendar.DAY_OF_YEAR) - 1
             val item = CONTENT[dayOfYear % CONTENT.size]
 
             val typeEmoji = if (item.type == "ayah") "📖" else "📜"
