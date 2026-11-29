@@ -377,6 +377,8 @@ class MainActivity : FlutterFragmentActivity() {
                     editor.putInt("streak", call.argument<Int>("streak") ?: 0)
                     editor.putString("language", language)
                     editor.putString("themeMode", themeMode)
+                    // Local date of this snapshot; the widgets show the empty state once it is no longer today (F51o P3)
+                    editor.putString("saved_date", tasksWidgetToday())
 
                     for (i in 0 until 5) {
                         editor.putString("task_${i}_id", call.argument<String>("task_${i}_id"))

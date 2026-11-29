@@ -7,10 +7,28 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.graphics.Color
 import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+/** Local date as yyyy-MM-dd with English digits; stored as `saved_date` with every tasks-widget snapshot (F51o P3). */
+internal fun tasksWidgetToday(): String =
+    SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH).format(Date())
+
+/**
+ * True when the stored snapshot was saved on an earlier day, so the widgets show the empty state
+ * instead of yesterday's list until the app pushes again (F51o P3). A snapshot without `saved_date`
+ * (written before this key existed) is treated as current, so an upgrade does not blank the widgets.
+ */
+internal fun isTasksSnapshotStale(prefs: SharedPreferences): Boolean {
+    val saved = prefs.getString("saved_date", null) ?: return false
+    return saved != tasksWidgetToday()
+}
 
 class TasksWidget : AppWidgetProvider() {
 
@@ -84,9 +102,10 @@ class TasksWidget : AppWidgetProvider() {
         }
         val views = RemoteViews(context.packageName, layoutId)
 
-        val taskCount = prefs.getInt("task_count", 0)
-        val tasksDone = prefs.getInt("tasks_done", 0)
-        val tasksTotal = prefs.getInt("tasks_total", 0)
+        val stale = isTasksSnapshotStale(prefs)
+        val taskCount = if (stale) 0 else prefs.getInt("task_count", 0)
+        val tasksDone = if (stale) 0 else prefs.getInt("tasks_done", 0)
+        val tasksTotal = if (stale) 0 else prefs.getInt("tasks_total", 0)
         val streak = prefs.getInt("streak", 0)
 
         val allDone = tasksTotal > 0 && tasksDone >= tasksTotal
@@ -312,9 +331,10 @@ class NextTaskWidget : AppWidgetProvider() {
         }
         val views = RemoteViews(context.packageName, layoutId)
 
-        val taskCount = prefs.getInt("task_count", 0)
-        val tasksDone = prefs.getInt("tasks_done", 0)
-        val tasksTotal = prefs.getInt("tasks_total", 0)
+        val stale = isTasksSnapshotStale(prefs)
+        val taskCount = if (stale) 0 else prefs.getInt("task_count", 0)
+        val tasksDone = if (stale) 0 else prefs.getInt("tasks_done", 0)
+        val tasksTotal = if (stale) 0 else prefs.getInt("tasks_total", 0)
         val streak = prefs.getInt("streak", 0)
 
         views.setTextViewText(R.id.widget_tasks_label,

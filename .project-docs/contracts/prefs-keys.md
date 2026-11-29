@@ -66,7 +66,7 @@ daily-summary notifications always English, daily summary time reverting to 21:0
   only on a dead path, no reader (findings F51q).
 - `aura_silent_mode`: `is_silent_active`, `saved_ringer_mode`, `silent_end_time` (native state only; `silent_mode_enabled`
   now read from `FlutterSharedPreferences` via `FlutterPrefs` — F49a fix).
-- `aura_tasks_widget`: `task_count`, `tasks_done`, `tasks_total`, `streak`, `language`, `task_{i}_{id|title|time|category|priority|overdue|subtaskDone|subtaskTotal}`.
+- `aura_tasks_widget`: `task_count`, `tasks_done`, `tasks_total`, `streak`, `language`, `task_{i}_{id|title|time|category|priority|overdue|subtaskDone|subtaskTotal}`, `saved_date` (local `yyyy-MM-dd`, English digits; written natively by `MainActivity` `updateTasksWidget` via `tasksWidgetToday()`, no Dart change; `TasksWidget` and `NextTaskWidget` treat a snapshot whose `saved_date` is not today as empty: `task_count`, `tasks_done`, `tasks_total` read as 0, `streak` unchanged; a snapshot without `saved_date` counts as current; F51o P3).
 - `aura_prefs`: vestigial file, all readers removed by settings-bridge commits 2–4. Previously held
   `notifications_enabled` (F49i), `adhan_enabled`, `language` (F49h), `customAdhanPath` (F49b).
 - `${packageName}_preferences`: `focus_completed_task_id`, `focus_task_was_completed`.
