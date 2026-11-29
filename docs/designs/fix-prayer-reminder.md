@@ -124,7 +124,7 @@ Consequences for the owner preference:
 | 3001–3006 | Request code | `AzkarAlarmReceiver` | Azkar after iqama (other class, same numbers) | `AzkarAlarmReceiver.kt:44-52` |
 | 3999 | Request code / Dart ID | `SilentOffReceiver`, `ToggleSilentModeReceiver`; Dart | Silent-mode restore; task daily summary notification | `ToggleSilentModeReceiver.kt:35`, `PrayerAlarmReceiver.kt:737`, `notification_service.dart:805` |
 | 4000–4999 (incl. 4001) | Notification ID (+ native request codes id, id+1, id+2 on their own receivers) | Dart, `NativeNotificationReceiver`, `TaskReminderReceiver` | Task reminders `4000 + hash % 1000`; daily task digest 4001 | `notification_service.dart:669`, `:1021` |
-| 5000–5999 | Request code | `FocusModeReceiver` | Focus alarms (`5000 + abs(hash % 1000)`) | `FocusModeReceiver.kt:36-49` |
+| 5000–14999 | Request code | `FocusModeReceiver` | Focus alarms (`5000 + abs(hash % 10000)`, widened from 5000–5999 in F51m) | `FocusModeReceiver.kt:36-49` |
 | 5001–5006 | Notification ID | Dart | Flutter-side prayer notifications | `notification_service.dart:431` |
 | 5100–5119 | Notification ID | Dart / native | Wird reminders | `notification_service.dart:1105-1159` |
 | 5996, 5998, 5999 | Notification ID | Focus Mode | Relaunch, service, end (dead) | `FocusModeService.kt`, `FocusModeReceiver.kt:38` |

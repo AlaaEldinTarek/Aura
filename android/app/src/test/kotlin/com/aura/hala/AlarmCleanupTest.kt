@@ -45,8 +45,8 @@ class AlarmCleanupTest {
             range("TaskReminderReceiver", "com.aura.hala.TASK_DUE_NOW", 4004..5003) +
             // C4 3999, C5 4001, C6 5100-5119, prayer notifications 1-6 / 5001-5006, C7 "remind again" = id + 5000
             nativeNotificationCodes().map { Row("NativeNotificationReceiver", null, it) } +
-            // C9 focus alarms 5000 + abs(hash % 1000)
-            range("FocusModeReceiver", "com.aura.hala.FOCUS_MODE_ALARM", 5000..5999) +
+            // C9 focus alarms 5000 + abs(hash % 10000) = 5000-14999 (widened from 1000 slots in F51m)
+            range("FocusModeReceiver", "com.aura.hala.FOCUS_MODE_ALARM", 5000..14999) +
             // B1 service restart alarm (PendingIntent.getService, request code 1)
             listOf(Row("PrayerForegroundService", null, 1, service = true))
 
