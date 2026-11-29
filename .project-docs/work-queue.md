@@ -43,7 +43,7 @@
 
 - [ ] F34d — spec merged with F48c (PR #148, docs/designs/fix-f34d-f48c.md); decisions answered 2026-11-28 (no timeout, Arabic text approved); ready for `approve phase P1`
 - [ ] F48c — same spec as F34d
-- [x] F51r — exact-alarm SecurityException guards at the 7 named sites (PR #157, c7dde61, 2026-11-29); failure path and device check not run; the 5 extra sites were guarded later in PR #170 (a32e183, 2026-11-29), same checks not run
+- [x] F51r — exact-alarm SecurityException guards at the 7 named sites (PR #157, c7dde61, 2026-11-29); failure path and device check not run; the 5 extra sites were guarded later in PR #170 (a32e183, 2026-11-29); phone check 2026-11-29: test adhan alarm (MainActivity site) fired on time, no errors; azkar, Focus Mode and manual silent-off not exercised; failure path not run
 
 ---
 
