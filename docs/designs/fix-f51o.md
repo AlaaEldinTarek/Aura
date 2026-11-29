@@ -1,6 +1,6 @@
 # Fix spec: F51o widget display issues
 
-Status: Draft — awaiting owner decisions (section "Decisions") and `approve phase P1`
+Status: Done — P1 merged in PR #159 (merge 274cc99), P2 in PR #161 (5dc9e11), P3 in PR #163 (e30779a); item 4c closed by F43a (`docs/designs/fix-f43a.md`); the Hijri sub-item was dropped. Device checks are in `.project-docs/STATE.md`.
 
 Branch: `fix/f51o` (from main 7b164cc). Tag: fix track LOW. Source: `reference/findings.md` F51(o).
 

@@ -1,7 +1,7 @@
 # Fix F34f — Untracked-prayers sheet can open twice
 
 *   **Author:** Alaa Eldin Tarek
-*   **Status:** Draft (not approved; Level C code needs "approve phase P1")
+*   **Status:** Done — P1 merged in PR #153 (merge 18ca1d6); device checks and results are in `.project-docs/STATE.md`
 *   **Date:** 2026-11-28
 
 ---
