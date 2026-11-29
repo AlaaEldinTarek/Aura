@@ -11,7 +11,7 @@ class DailyContentService {
       arabic: 'إِنَّ مَعَ الْعُسْرِ يُسْرًا',
       translation: 'Indeed, with hardship comes ease.',
       source: 'Ash-Sharh 94:6',
-      translationAr: 'إن مع الضيق والشدة فرجًا ومخرجًا.',
+      translationAr: 'إن مع الضيق فرجًا.',
       sourceAr: 'الشرح 94:6',
     ),
     DailyContent(
@@ -28,7 +28,7 @@ class DailyContentService {
       translation: 'So remember Me; I will remember you. And be grateful to Me and do not deny Me.',
       source: 'Al-Baqarah 2:152',
       translationAr:
-          'اذكروني بالطاعة أذكركم بالمغفرة والثواب، واشكروا لي ولا تجحدوا نعمتي.',
+          'اذكروني بالطاعة والثناء أذكركم بالثناء عليكم في الملأ الأعلى، واشكروا لي ولا تجحدوا نعمتي.',
       sourceAr: 'البقرة 2:152',
     ),
     DailyContent(
@@ -53,7 +53,8 @@ class DailyContentService {
       arabic: 'وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ',
       translation: 'And when My servants ask you about Me — indeed I am near.',
       source: 'Al-Baqarah 2:186',
-      translationAr: 'وإذا سألك عبادي عني فإني قريب منهم، أسمع دعاءهم وأجيبه.',
+      translationAr:
+          'وإذا سألك عبادي عني فإني قريب منهم، أجيب دعوة الداعي إذا دعاني.',
       sourceAr: 'البقرة 2:186',
     ),
     DailyContent(
@@ -85,7 +86,7 @@ class DailyContentService {
       arabic: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً',
       translation: 'Our Lord, give us in this world good and in the Hereafter good.',
       source: 'Al-Baqarah 2:201',
-      translationAr: 'ربنا أعطنا في الدنيا خيرًا، وفي الآخرة خيرًا.',
+      translationAr: 'ربنا أعطنا في الدنيا عافية وخيرًا، وفي الآخرة الجنة.',
       sourceAr: 'البقرة 2:201',
     ),
 

@@ -40,16 +40,16 @@ All Arabic below is written by Claude and was accepted by the owner as "wording 
 
 | # | Source (EN → draft `sourceAr`) | Draft `translationAr` |
 | --- | --- | --- |
-| 1 | Ash-Sharh 94:6 → الشرح 94:6 | إن مع الضيق والشدة فرجًا ومخرجًا. |
+| 1 | Ash-Sharh 94:6 → الشرح 94:6 | إن مع الضيق فرجًا. |
 | 2 | At-Talaq 65:3 → الطلاق 65:3 | ومن يعتمد على الله فهو كافيه. |
-| 3 | Al-Baqarah 2:152 → البقرة 2:152 | اذكروني بالطاعة أذكركم بالمغفرة والثواب، واشكروا لي ولا تجحدوا نعمتي. |
+| 3 | Al-Baqarah 2:152 → البقرة 2:152 | اذكروني بالطاعة والثناء أذكركم بالثناء عليكم في الملأ الأعلى، واشكروا لي ولا تجحدوا نعمتي. |
 | 4 | Aal-e-Imran 3:139 → آل عمران 3:139 | ولا تضعفوا ولا تحزنوا، وأنتم الغالبون إن كنتم مؤمنين حقًا. |
 | 5 | Al-Baqarah 2:153 → البقرة 2:153 | يا أيها الذين آمنوا استعينوا على أموركم بالصبر والصلاة. |
-| 6 | Al-Baqarah 2:186 → البقرة 2:186 | وإذا سألك عبادي عني فإني قريب منهم، أسمع دعاءهم وأجيبه. |
+| 6 | Al-Baqarah 2:186 → البقرة 2:186 | وإذا سألك عبادي عني فإني قريب منهم، أجيب دعوة الداعي إذا دعاني. |
 | 7 | Aal-e-Imran 3:173 → آل عمران 3:173 | الله كافينا، ونعم المتولي لأمورنا. |
 | 8 | Al-Baqarah 2:153 → البقرة 2:153 | إن الله مع الصابرين بالعون والتأييد. |
 | 9 | Ta-Ha 20:114 → طه 20:114 | وقل: ربِّ زدني علمًا. |
-| 10 | Al-Baqarah 2:201 → البقرة 2:201 | ربنا أعطنا في الدنيا خيرًا، وفي الآخرة خيرًا. |
+| 10 | Al-Baqarah 2:201 → البقرة 2:201 | ربنا أعطنا في الدنيا عافية وخيرًا، وفي الآخرة الجنة. |
 | 11 | Bukhari & Muslim → البخاري ومسلم | قبول الأعمال وثوابها يكون بحسب نية صاحبها. |
 | 12 | Bukhari → البخاري | أفضل الناس من تعلّم القرآن وعلّمه غيره. |
 | 13 | Bukhari & Muslim → البخاري ومسلم | المسلم الكامل من سلم الناس من أذى لسانه ويده. |
@@ -62,6 +62,8 @@ All Arabic below is written by Claude and was accepted by the owner as "wording 
 | 20 | Muslim → مسلم | الله جميل في ذاته وصفاته، ويحب الجمال. |
 
 Item numbers follow the order of `DailyContentService._content`. Items 11-20 are hadiths: their Arabic text already is the original, so the draft line is a short explanation, not a translation.
+
+Reviewed 2026-11-29 against التفسير الميسر (Tafsir Al-Muyassar, public Quran.com API, tafsir id 16) for the ten verses (rows 1-10): rows 2, 4, 5, 7, 8 and 9 already matched; rows 1, 3, 6 and 10 were reworded to follow it (rows above show the current text). The hadith explanations (rows 11-20) have **not** been checked against a commentary and stay UNVERIFIED.
 
 ## Decisions (owner)
 
