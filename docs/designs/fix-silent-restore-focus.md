@@ -1,6 +1,6 @@
 # Fix: prayer vibrate window leaves the phone silent after a Focus Mode session
 
-- **Status:** Draft. Option A chosen by the owner 2026-11-30 (decision 1); decision 2 decided (both paths); decision 3 decided (F51s). All owner decisions closed. Code is NOT approved and not written; the phrase "approve phase <name>" is still needed. Nothing in this document is an approval of a fix.
+- **Status:** Draft. Option A chosen by the owner 2026-11-30 (decision 1); decision 2 decided (both paths); decision 3 decided (F51s). All owner decisions closed. Phase F51s approved by the owner 2026-11-30 ("approve phase F51s"); implemented on `fix/silent-restore` e01e352 (9 new tests, 195 app unit tests pass). NOT yet device-checked (D1-D5).
 - **Date:** 2026-11-30
 - **Level:** C for the code (needs this spec approved and the phrase "approve phase <name>"); this document is level A
 - **Branch:** `fix/silent-restore` (to be created from `main`)
@@ -165,8 +165,25 @@ Runtime behaviour is carried by the device checks.
 | D4 | Notification "Stop Vibrate" during the window with the phone still in vibrate: returns to normal immediately. With the phone already in normal (Focus restored it): stays normal |
 | D5 | Focus session longer than the window (60 min): the end of the window changes nothing; ending Focus restores the original mode |
 
+## Implementation verdicts (2026-11-30, `fix/silent-restore` e01e352)
+
+Read before coding: every ringer writer and every reader of `saved_ringer_mode` in the Kotlin code (VERIFIED by search).
+
+| Site | Verdict |
+| --- | --- |
+| `ToggleSilentModeReceiver.kt` `restoreRingerMode` (top-level) | Fixed. Used by both the "Stop Vibrate" button (`:135`) and `SilentOffReceiver` (`:335`), so both paths are covered |
+| `ToggleSilentModeReceiver.kt:84-91, :199` | Writers of vibrate / the save; unchanged |
+| `PrayerAlarmReceiver.kt:847-856` | The save; unchanged (T3 pins it) |
+| `PrayerBootReceiver.kt:43-46` | Restores the saved mode after a reboot while the flag is on; NOT changed (outside the approved scope; after a reboot the mode is not Focus-held). UNVERIFIED whether it can read the same stale 0 |
+| `SilentModeAutomation.kt:76-84` `cancelAll` restore | NOT changed; its caller was not found by search (UNVERIFIED unused: "not found by search" is not "unused") |
+| `MainActivity.kt:253,259` | Channel get/set of the ringer mode for Dart; unrelated |
+| `FocusModeService.kt` (own save/restore) and `FocusModeActivity.kt` | Focus's own mode, separate prefs; unchanged |
+
+**Tests:** `SilentRestoreTest` (T1 pure table, T2 source-text order and skip path, both paths, T3 prayer save unchanged). Run: `:app:testDebugUnitTest` 195 tests, 0 failures. Device checks D1-D5 NOT run.
+
 ## Review log
 
 - 2026-11-30: owner chose Option A (decision 1). Decision 2 decided the same day: the check applies to both paths. Decision 3 closed: F51s. All owner decisions closed.
 - 2026-11-30: drafted from the 11:42 S28 run and a read of the three restore functions. Not reviewed (no EGM review, no
   second reader). The owner's decisions above are open.
+- 2026-11-30: owner approved phase F51s. Implemented on `fix/silent-restore` (e01e352). Device checks pending.
