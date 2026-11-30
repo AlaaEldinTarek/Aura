@@ -1,6 +1,6 @@
 # Fix: task reminder card stays on the lock screen after "Done" in Focus Mode
 
-- **Status:** Draft, unreviewed. Option A chosen by the owner 2026-11-30 (decision 1); before-coding reads done; decisions 2 and 3 still open. Code is NOT approved and not written; the phrase "approve phase <name>" is still needed. Nothing in this document is an approval of a fix.
+- **Status:** Draft, unreviewed. Option A (decision 1) and decision 2 (include the only-complete fix) chosen by the owner 2026-11-30; before-coding reads done; decision 3 (ID F51t) proposed, not contested. Code is NOT approved and not written; the phrase "approve phase <name>" is still needed. Nothing in this document is an approval of a fix.
 - **Date:** 2026-11-30
 - **Level:** C for the code (needs this spec approved and "approve phase <name>"); this document is level A
 - **Branch:** `fix/focus-done-card` (to be created from `main`)
@@ -67,8 +67,8 @@ The owner pressed Done when a Focus session ended (task `AdhanFixTest`, Focus 14
 ## Open decisions (owner)
 
 1. ~~Option A, B or C?~~ **Decided 2026-11-30: Option A** (cancel the card natively at Focus Done). B and C are out of scope. The id problem is solved without an extra (see "Not established").
-2. Should `_checkFocusTaskCompleted` also be switched to "only complete" (the side observation above)? It changes nothing in the normal case and fixes the un-complete edge. Same branch or a separate finding?
-3. Finding ID: F51t as proposed, or a tasks-family ID?
+2. ~~Should `_checkFocusTaskCompleted` also be switched to "only complete"?~~ **Decided 2026-11-30: yes, include it in this change** (same branch). `tasks_screen.dart` passes `onlyComplete: true`, so a task that is already completed is left completed.
+3. Finding ID: **F51t** unless the owner says otherwise (proposed 2026-11-30, no objection so far; not an explicit decision).
 
 ## Before coding (read-only) - done 2026-11-30
 
@@ -81,6 +81,8 @@ The owner pressed Done when a Focus session ended (task `AdhanFixTest`, Focus 14
 - `android/app/src/main/kotlin/com/aura/hala/TaskReminderCard.kt` (new `cancelForTask`; a pure predicate for "this notification is the card of this task" so it can be unit tested)
 - `android/app/src/main/kotlin/com/aura/hala/FocusModeActivity.kt` (`markTaskDone`)
 - `android/app/src/main/kotlin/com/aura/hala/FocusModeService.kt` (`ACTION_TASK_DONE` branch)
+- `lib/features/tasks/tasks_screen.dart` (`_checkFocusTaskCompleted`: pass `onlyComplete: true`; decision 2)
+- Test: a pure test for the already-completed rule exists in `shouldApplyDone` (`lib/core/utils/pending_task_done.dart`); T4 pins that the screen uses it through `onlyComplete`
 - Docs: `.project-docs/modules/focus-mode.md`
 
 ## Contract check
@@ -97,7 +99,7 @@ The owner pressed Done when a Focus session ended (task `AdhanFixTest`, Focus 14
 - T1 (pure): the predicate matches a marked card with the same task id; rejects another task id, an unmarked notification and a blank task id.
 - T2 (source-text): `markTaskDone` and the `ACTION_TASK_DONE` branch both call `TaskReminderCard.cancelForTask`, inside the existing try/log style, and the existing pref writes stay.
 - T3 (source-text): `cancelForTask` cancels through `TaskReminderReceiver.cancel` and only for notifications of this package.
-- T4 (pure, only if decision 2 is yes): `_checkFocusTaskCompleted` leaves an already completed task completed.
+- T4 (Dart source-text, decision 2 is yes): `_checkFocusTaskCompleted` calls `toggleTaskCompletion` with `onlyComplete: true`; with the existing `shouldApplyDone` test this covers "already completed stays completed".
 
 Runtime behaviour is carried by the device checks.
 
@@ -107,7 +109,7 @@ Runtime behaviour is carried by the device checks.
 | --- | --- |
 | D1 | Focus task due in 2 min, 1 min session (a short test: no adhan needed). Let it end, press "Yes". Do not open the app: the card is gone from the lock screen |
 | D2 | Same, press "No" then "Skip and close": the card behaviour is unchanged from today |
-| D3 | Complete the task from the card's Done button, then run Focus on a copy: no un-complete (only with decision 2) |
+| D3 | Complete the task from the card's Done button, then run Focus on a copy and press Yes: the task stays completed (decision 2) |
 | D4 | Card Done, widget Done and Tasks screen Done: unchanged |
 
 ## Review log
@@ -115,3 +117,4 @@ Runtime behaviour is carried by the device checks.
 - 2026-11-30: drafted after the S28 Asr rerun. Unreviewed.
 - 2026-11-30: owner chose Option A (decision 1). Decisions 2 and 3 open.
 - 2026-11-30: before-coding reads done. Option A simplified (no intent extra, no Dart change). Waiting for decisions 2 and 3 and the phrase "approve phase <name>".
+- 2026-11-30: owner decided 2: include the only-complete fix. Waiting for the phrase "approve phase <name>".
