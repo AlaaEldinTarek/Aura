@@ -38,13 +38,25 @@ Code path (VERIFIED by reading the code):
 | 12:02 | `SilentOffReceiver` should restore the saved 0 | UNVERIFIED: no log (my capture ended 11:46; the phone log buffer no longer reached 12:02) |
 | 12:30 and 12:31 | Phone read `mode_ringer = 0`, `zen_mode = 0` (silent, DND off); the owner set it back to normal by hand at about 12:48 (`mode_ringer = 2`) | VERIFIED (`adb shell settings get global`) |
 
+**Second run (Asr, 2026-11-30 14:43, ringer sampled every 3 s):**
+
+| Time | Event | Label |
+| --- | --- | --- |
+| 14:42:39 | `settings get global mode_ringer` = 2 (normal), `zen_mode` = 1 (DND priority, set by Focus) | VERIFIED (`ringer.txt`) |
+| 14:43:00.069 | `PrayerAlarmReceiver`: "Saved ringer mode: 0" while the setting still read 2; ZenLog `set_ringer_mode_external: silent->vibrate, internal: normal->vibrate`; restore scheduled for 15:03 | VERIFIED (logcat) |
+| 14:43:01-14:55:00 | `mode_ringer` = 1 (vibrate), `zen_mode` = 1 | VERIFIED (`ringer.txt`) |
+| 14:55:01 | Focus ended: `mode_ringer` = 2, `zen_mode` = 0 (Focus restored its own saved mode) | VERIFIED (`ringer.txt`) |
+| 15:03 | `SilentOffReceiver` should write the saved 0 | UNVERIFIED until the 15:03 samples are read |
+
+This settles the 11:42 question: under Focus's DND the app's `ringerMode` reads 0 (silent, the "external" mode) while
+the stored setting is 2. The prayer code saves the 0, so the end-of-window restore writes silent. Cause of the 0 is
+now VERIFIED from the log; the 15:03 result is the last piece.
+
 The state at 12:30 matches the restore of the stale 0. That the 12:02 restore caused it is the likely cause, not proven.
 
 **Not established:**
 
-- UNKNOWN: why the prayer code read 0 at 11:42:00. `FocusModeService` itself only sets the DND filter (`:498`);
-  `FocusModeActivity.kt` has 13 ringer references that were not read for this draft. GUESS: the DND priority filter
-  makes `ringerMode` read as silent on this device.
+- Why the prayer code reads 0 at azan: VERIFIED by the 14:43 ZenLog line (external mode silent, internal normal under DND priority). `FocusModeActivity.kt` (13 ringer references) still unread.
 - UNKNOWN: whether other restore sites (`MainActivity.kt`, `PrayerBootReceiver.kt`, `SilentModeAutomation.kt`,
   `ToggleSilentModeReceiver.kt` lines 84-91 and 199) share the same flaw. They were not read. See "Before coding".
 - The incoming call the owner took at 11:42 may have touched the sound mode too (UNVERIFIED, no log).
