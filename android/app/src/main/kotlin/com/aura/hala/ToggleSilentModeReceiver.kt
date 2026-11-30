@@ -392,6 +392,13 @@ private fun restoreRingerMode(context: Context) {
 
     val savedRingerMode = sharedPrefs.getInt("saved_ringer_mode", AudioManager.RINGER_MODE_NORMAL)
     try {
+        // F51s: only undo the vibrate the prayer window set. If the phone is no longer in vibrate (Focus Mode
+        // restored its own mode, or the user changed it), leave it alone.
+        val currentRingerMode = audioManager.ringerMode
+        if (!SilentModeState.shouldRestoreRingerMode(currentRingerMode)) {
+            Log.d("SilentOffReceiver", "⏭️ Ringer mode is $currentRingerMode (not vibrate), restore of $savedRingerMode skipped")
+            return
+        }
         audioManager.ringerMode = savedRingerMode
         Log.d("SilentOffReceiver", "🔊 Restored ringer mode to: $savedRingerMode")
     } catch (e: SecurityException) {

@@ -50,6 +50,10 @@ code): CLAUDE.md Rules.
 - `PrayerBootReceiver.kt` — after boot/update: `PrayerRescheduleService` (dataSync foreground service), recalc worker,
   `rescheduleJumuahReminder()`, foreground service via `startServiceIfAllowed` (F51i fixed; F51l).
 - `ToggleSilentModeReceiver.kt` (also contains `SilentOffReceiver`) — vibrate-window actions.
+  Restore (end of window and "Stop Vibrate", both via `restoreRingerMode`): puts `saved_ringer_mode` back only while the
+  phone is still in vibrate (`SilentModeState.shouldRestoreRingerMode`, F51s). Under Focus Mode's Do Not Disturb the
+  saved value can be a stale silent (0), so a phone that is no longer in vibrate is left alone. Boot restore
+  (`PrayerBootReceiver`) and `SilentModeAutomation.cancelAll` keep their own restore, unchanged.
   `StopAdhanReceiver.kt` — declared, nothing sends `STOP_ADHAN` (F51q).
 - `NativeNotificationReceiver.kt`, `TaskReminderReceiver.kt` — native delivery for Flutter-scheduled notifications
   (layer 1); set `widget_target_tab`.
