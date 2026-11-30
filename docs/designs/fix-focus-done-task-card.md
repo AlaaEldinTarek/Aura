@@ -1,6 +1,6 @@
 # Fix: task reminder card stays on the lock screen after "Done" in Focus Mode
 
-- **Status:** Draft, unreviewed. Option A (decision 1) and decision 2 (include the only-complete fix) chosen by the owner 2026-11-30; before-coding reads done; decision 3 (ID F51t) proposed, not contested. Code is NOT approved and not written; the phrase "approve phase <name>" is still needed. Nothing in this document is an approval of a fix.
+- **Status:** Phase F51t approved by the owner 2026-11-30 ("approve phase F51t"); implemented on `fix/focus-done-card` 4427578 (8 Kotlin tests, 1 Dart test; 194 app unit tests pass; analyze shows the same 12 existing infos on the touched screen). NOT yet device-checked (D1-D4). Option A (decision 1) and decision 2 (include the only-complete fix) chosen by the owner 2026-11-30; before-coding reads done; decision 3 (ID F51t) proposed, not contested. Code is NOT approved and not written; the phrase "approve phase <name>" is still needed. Nothing in this document is an approval of a fix.
 - **Date:** 2026-11-30
 - **Level:** C for the code (needs this spec approved and "approve phase <name>"); this document is level A
 - **Branch:** `fix/focus-done-card` (to be created from `main`)
@@ -112,9 +112,17 @@ Runtime behaviour is carried by the device checks.
 | D3 | Complete the task from the card's Done button, then run Focus on a copy and press Yes: the task stays completed (decision 2) |
 | D4 | Card Done, widget Done and Tasks screen Done: unchanged |
 
+## Implementation (2026-11-30, `fix/focus-done-card` 4427578)
+
+- `TaskReminderCard.cancelForTask` + pure `isCardOfTask`; called from `FocusModeActivity.markTaskDone` and the `FocusModeService` `ACTION_TASK_DONE` branch (after the existing pref writes, before `stopFocusMode`).
+- `tasks_screen.dart` `_checkFocusTaskCompleted` passes `onlyComplete: true` (decision 2).
+- Tests: `TaskCardCancelTest` (T1 matching, T2 both paths and order, T3 package check and cancel call), `test/contracts/f51t_source_test.dart` (T4). Run results: `:app:testDebugUnitTest` 194 tests, 0 failures; the Dart test passes; `flutter analyze` on `tasks_screen.dart`: 12 infos before and after, no errors or warnings.
+- Not run: full `flutter test`, device checks D1-D4, any build or install.
+
 ## Review log
 
 - 2026-11-30: drafted after the S28 Asr rerun. Unreviewed.
 - 2026-11-30: owner chose Option A (decision 1). Decisions 2 and 3 open.
 - 2026-11-30: before-coding reads done. Option A simplified (no intent extra, no Dart change). Waiting for decisions 2 and 3 and the phrase "approve phase <name>".
 - 2026-11-30: owner decided 2: include the only-complete fix. Waiting for the phrase "approve phase <name>".
+- 2026-11-30: owner approved phase F51t. Implemented on `fix/focus-done-card` (4427578). Device checks pending.
