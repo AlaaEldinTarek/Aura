@@ -1,6 +1,6 @@
 # Fix F51f — Focus Mode takes the screen back from the adhan
 
-- **Status:** Draft, not approved. Option A, azkar scope and "skip the S28 rerun" chosen by the owner 2026-11-30; all decisions closed; code-accuracy review applied 2026-11-30 (see "Review log")
+- **Status:** Approved for code (phase f51f, owner 2026-11-30). Option A, azkar scope and "skip the S28 rerun" chosen by the owner 2026-11-30; all decisions closed; code-accuracy review applied 2026-11-30 (see "Review log")
 - **Date:** 2026-11-30
 - **Level:** C for the code (needs this spec approved and the phrase "approve phase f51f"); this document is level A
 - **Branch:** `fix/f51f` (to be created from `main`)
