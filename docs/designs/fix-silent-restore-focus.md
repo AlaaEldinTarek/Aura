@@ -187,3 +187,4 @@ Read before coding: every ringer writer and every reader of `saved_ringer_mode` 
 - 2026-11-30: drafted from the 11:42 S28 run and a read of the three restore functions. Not reviewed (no EGM review, no
   second reader). The owner's decisions above are open.
 - 2026-11-30: owner approved phase F51s. Implemented on `fix/silent-restore` (e01e352). Device checks pending.
+- 2026-11-30: owner deferred the device checks D1-D5 ("maybe another time"). F51s is built, installed (1.1.0+60, `fix/silent-restore` e01e352) and unit tested only. Check it the next time a Focus session overlaps an adhan (read `mode_ringer` around the window).
