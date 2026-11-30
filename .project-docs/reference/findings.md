@@ -709,6 +709,26 @@ calculator method/madhab strings equal Dart enum `.name` values (`prayer_setting
   `NativeNotificationReceiver`, `TaskReminderReceiver` (manifest declares `USE_EXACT_ALARM`, so low risk);
   foreground-service self-restart uses `PendingIntent.getService` on O+; `openExactAlarmSettings` reports success on
   failure; boot also listens to `android.intent.action.REBOOT`.
+- **(s) Silent-mode restore leaves the phone silent after Focus Mode** — **Tag: fix track MEDIUM (adhan); found
+  2026-11-30 on the nova 5T. Status: fix coded (e01e352 on `fix/silent-restore`, PR #179, not merged); unit-tested
+  only, device checks D1–D5 NOT run (user deferred).** Under Focus Mode's DND priority `AudioManager.ringerMode`
+  reads 0 (external silent) while the `mode_ringer` setting is 2. `PrayerAlarmReceiver` saves that 0 into
+  `aura_silent_mode/saved_ringer_mode`, and the end-of-window restore (`SilentOffReceiver` or the Stop Vibrate button,
+  both through the top-level `restoreRingerMode` in `ToggleSilentModeReceiver.kt`) wrote it back. VERIFIED by device
+  logs: reproduced at 11:42 and 15:03:02 on 2026-11-30 (phone left silent). Fix (Option A): restore only while the
+  current ringer mode is still vibrate (1); skipped otherwise, logged. Related to (e) (same restore path) but a
+  different cause. UNVERIFIED: whether `PrayerBootReceiver` restore or `SilentModeAutomation.cancelAll` can read the same
+  stale 0. Spec: `docs/designs/fix-silent-restore-focus.md`.
+- **(t) Task card stays after "Done" in Focus Mode** — **Tag: fix track LOW (tasks); found 2026-11-30. Status: fix
+  coded (4427578 on `fix/focus-done-card`, PR #180, not merged); unit-tested only, device checks D1–D4 and the full
+  `flutter test` NOT run.** Focus Done (`FocusModeActivity.markTaskDone`, `FocusModeService` `ACTION_TASK_DONE`) only
+  writes `focus_completed_task_id` / `focus_task_was_completed`; the task is completed when the Tasks screen next
+  opens, so the reminder card (channel `task_reminders`, id 4000 + hash % 1000) stayed in the shade. Owner-observed
+  on device 2026-11-30 (card visible after pressing Done); code path VERIFIED (static). Fix: both Done paths call
+  `TaskReminderCard.cancelForTask`, which finds the card by its own extras and cancels it through
+  `TaskReminderReceiver.cancel`; `tasks_screen` now passes `onlyComplete: true` so an already completed task is not
+  un-completed. UNVERIFIED: whether the card clears by itself when the Tasks screen later completes the task. Spec:
+  `docs/designs/fix-focus-done-task-card.md`.
 - Backlog (UNVERIFIED): `AdhanPlayer.stop`/`releasePlayer` unsynchronized across threads; synchronous `prepare()` on
   the receiver thread; cold-start `navigation` call may reach Dart before its handler is set; foreground service
   retries the calculator every tick when no coordinates are stored; calculator prefs reads sit outside `try`;
