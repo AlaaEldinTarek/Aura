@@ -1,6 +1,6 @@
 # Fix: task reminder card stays on the lock screen after "Done" in Focus Mode
 
-- **Status:** Draft, unreviewed. Option A chosen by the owner 2026-11-30 (decision 1); decisions 2 and 3 still open. Code is NOT approved and not written; the phrase "approve phase <name>" is still needed. Nothing in this document is an approval of a fix.
+- **Status:** Draft, unreviewed. Option A chosen by the owner 2026-11-30 (decision 1); before-coding reads done; decisions 2 and 3 still open. Code is NOT approved and not written; the phrase "approve phase <name>" is still needed. Nothing in this document is an approval of a fix.
 - **Date:** 2026-11-30
 - **Level:** C for the code (needs this spec approved and "approve phase <name>"); this document is level A
 - **Branch:** `fix/focus-done-card` (to be created from `main`)
@@ -36,8 +36,8 @@ The owner pressed Done when a Focus session ended (task `AdhanFixTest`, Focus 14
 **Not established:**
 
 - UNVERIFIED which button the owner pressed (the Focus "Yes", or the card's own Done). The phone log no longer reached 14:55.
-- UNKNOWN: whether the native Focus code knows the card id. Dart computes it from `String.hashCode`, which Kotlin cannot reproduce, so it would have to come through the Focus intent extras (not read).
-- `FocusModeService.kt:220-221` writes the same two prefs when the timer finishes. Same gap (UNVERIFIED that it is reached in the normal flow).
+- RESOLVED by reading (2026-11-30): the native Focus code does not know the card id (Dart computes it from `String.hashCode`, which Kotlin cannot reproduce, and `FocusModeReceiver` carries no such extra). It does not need it: every task card stores its task id in its own notification extras (`aura_task_card_task_id`, `TaskReminderCard.kt:36-37`), and `TaskReminderCard` already scans `activeNotifications` for marked cards (`shownWhen` `:286`, `refreshShowing` `:307`). Native code can find the card by task id and cancel it, with no new extra.
+- `FocusModeService.kt:169-178` (`ACTION_TASK_DONE`) writes the same two prefs: a second explicit "Done" path (not the timer finish, as the first draft said). Same gap, same fix.
 - Side observation: `_checkFocusTaskCompleted` calls `toggleTaskCompletion` without `onlyComplete: true`, while the card's Done and the Tasks widget use "only complete" (`shouldApplyDone`, `pending_task_done.dart:22`). If the task is already completed when Focus Done is applied, it would be un-completed (UNVERIFIED, code reading only).
 
 **User impact:** after a Focus session the card still says "Task is due now" even though the owner already said Done, until the owner opens the Tasks tab. A tap on the stale card's Remind later could re-arm a reminder for a finished task (UNVERIFIED).
@@ -58,31 +58,30 @@ The owner pressed Done when a Focus session ended (task `AdhanFixTest`, Focus 14
 
 | | Option | Cost | Risk |
 | --- | --- | --- | --- |
-| A | In `markTaskDone()` (and the timer-finish path in the service) also cancel the task card natively, with the card id passed into Focus through its launch intent | Kotlin: `FocusModeActivity.kt`, `FocusModeReceiver.kt` (extra), the Dart scheduling call that builds the Focus alarm (to send the id) | Touches an intent extra: a native contract, so Dart and Kotlin change together with `contracts/intent-extras.md` |
+| A | New `TaskReminderCard.cancelForTask(context, taskId)`: scan the app's active notifications for a card marked `aura_task_card` whose `aura_task_card_task_id` equals the task, and cancel it with `TaskReminderReceiver.cancel(context, sbn.id)` (same call the card's own Done button uses: removes the card and any pending Remind Later alarm). Call it from `FocusModeActivity.markTaskDone()` and the `ACTION_TASK_DONE` branch in `FocusModeService.kt` | Kotlin only: `TaskReminderCard.kt`, `FocusModeActivity.kt`, `FocusModeService.kt` | No new extra, no Dart change, no contract change. Reads extras the card already writes |
 | B | In `markTaskDone()` hand the task to the existing "pending Done" path (`pending_complete_task_id`, the one the card's Done button uses) | Kotlin only, plus the card id is still needed to remove the card | Same id problem as A; the completion still waits for the app to open |
 | C | Leave as is: the card goes when the Tasks screen next opens | none | The card stays visible; the owner reported it |
 
-**Recommendation: A**, after the "Before coding" reads confirm the id can reach Focus. If it cannot, C plus a note in `modules/focus-mode.md`.
+**Chosen: A** (owner, 2026-11-30), in the simpler form above found by the "Before coding" reads.
 
 ## Open decisions (owner)
 
-1. ~~Option A, B or C?~~ **Decided 2026-11-30: Option A** (cancel the card natively at Focus Done). B and C are out of scope. If the "Before coding" reads show the id cannot reach Focus, stop and come back to the owner instead of falling back to C.
+1. ~~Option A, B or C?~~ **Decided 2026-11-30: Option A** (cancel the card natively at Focus Done). B and C are out of scope. The id problem is solved without an extra (see "Not established").
 2. Should `_checkFocusTaskCompleted` also be switched to "only complete" (the side observation above)? It changes nothing in the normal case and fixes the un-complete edge. Same branch or a separate finding?
 3. Finding ID: F51t as proposed, or a tasks-family ID?
 
-## Before coding (read-only)
+## Before coding (read-only) - done 2026-11-30
 
-- Read how `FocusModeReceiver` builds the Focus launch intent and which extras it carries (is a card id or the Dart notification id among them?), and the Dart call that schedules the Focus alarm.
-- Verify whether the card clears when the Tasks screen completes the task: repeat the run and read `dumpsys notification` for a `NotificationRecord` with the id after opening the app.
-- Read `FocusModeService.kt` around `:220` to see when the timer-finish write runs.
-- Read `contracts/intent-extras.md` and `modules/focus-mode.md`.
+- DONE: `FocusModeReceiver` builds the Focus intent with `task_id`, title, description, duration and language only; no card id. Solved by the card scan (see "Not established").
+- DONE: `FocusModeService.kt` `:169-178` is the second Done path (`ACTION_TASK_DONE`); the timer finish is not a write site.
+- STILL OPEN (device only): whether the card clears on its own when the Tasks screen later completes the task (`updateTask` -> `_cancelReminder`). Not needed for Option A; D1 below covers the new path.
 
-## Files (Option A, estimate)
+## Files (Option A)
 
+- `android/app/src/main/kotlin/com/aura/hala/TaskReminderCard.kt` (new `cancelForTask`; a pure predicate for "this notification is the card of this task" so it can be unit tested)
 - `android/app/src/main/kotlin/com/aura/hala/FocusModeActivity.kt` (`markTaskDone`)
-- `android/app/src/main/kotlin/com/aura/hala/FocusModeService.kt` (timer-finish write)
-- `android/app/src/main/kotlin/com/aura/hala/FocusModeReceiver.kt` and the Dart Focus scheduling call (only if the id must be passed)
-- Docs: `.project-docs/contracts/intent-extras.md`, `.project-docs/modules/focus-mode.md`
+- `android/app/src/main/kotlin/com/aura/hala/FocusModeService.kt` (`ACTION_TASK_DONE` branch)
+- Docs: `.project-docs/modules/focus-mode.md`
 
 ## Contract check
 
@@ -90,14 +89,15 @@ The owner pressed Done when a Focus session ended (task `AdhanFixTest`, Focus 14
 | --- | --- |
 | Prefs keys (`focus_completed_task_id`, `focus_task_was_completed`, `pending_complete_task_id`) | Unchanged |
 | Notification IDs and channels | Unchanged; the card is only cancelled, never re-posted |
-| Intent extras | A new extra on the Focus launch intent is possible under A: change Kotlin, Dart and `contracts/intent-extras.md` in one commit |
+| Intent extras | None added. The card's own notification extras (`aura_task_card`, `aura_task_card_task_id`) are read, not changed |
 | MethodChannels, Firestore paths, log tags | Not touched |
 
 ## Tests
 
-- T1 (source-text): `markTaskDone` cancels the card when an id is present and does nothing extra when it is not.
-- T2 (source-text): the Dart Focus scheduling passes the id under the same extra name Kotlin reads.
-- T3 (pure, only if decision 2 is yes): `_checkFocusTaskCompleted` leaves an already completed task completed.
+- T1 (pure): the predicate matches a marked card with the same task id; rejects another task id, an unmarked notification and a blank task id.
+- T2 (source-text): `markTaskDone` and the `ACTION_TASK_DONE` branch both call `TaskReminderCard.cancelForTask`, inside the existing try/log style, and the existing pref writes stay.
+- T3 (source-text): `cancelForTask` cancels through `TaskReminderReceiver.cancel` and only for notifications of this package.
+- T4 (pure, only if decision 2 is yes): `_checkFocusTaskCompleted` leaves an already completed task completed.
 
 Runtime behaviour is carried by the device checks.
 
@@ -105,7 +105,7 @@ Runtime behaviour is carried by the device checks.
 
 | Step | Description |
 | --- | --- |
-| D1 | Focus task due in 2 min, 1 min session. Let it end, press "Yes". Do not open the app: the card is gone from the lock screen |
+| D1 | Focus task due in 2 min, 1 min session (a short test: no adhan needed). Let it end, press "Yes". Do not open the app: the card is gone from the lock screen |
 | D2 | Same, press "No" then "Skip and close": the card behaviour is unchanged from today |
 | D3 | Complete the task from the card's Done button, then run Focus on a copy: no un-complete (only with decision 2) |
 | D4 | Card Done, widget Done and Tasks screen Done: unchanged |
@@ -114,3 +114,4 @@ Runtime behaviour is carried by the device checks.
 
 - 2026-11-30: drafted after the S28 Asr rerun. Unreviewed.
 - 2026-11-30: owner chose Option A (decision 1). Decisions 2 and 3 open.
+- 2026-11-30: before-coding reads done. Option A simplified (no intent extra, no Dart change). Waiting for decisions 2 and 3 and the phrase "approve phase <name>".
