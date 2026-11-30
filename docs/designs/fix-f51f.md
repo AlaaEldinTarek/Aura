@@ -1,6 +1,6 @@
 # Fix F51f — Focus Mode takes the screen back from the adhan
 
-- **Status:** Draft, not approved. Option A chosen by the owner 2026-11-30; two decisions still open (see "Open decisions")
+- **Status:** Draft, not approved. Option A and azkar scope chosen by the owner 2026-11-30; one decision still open (see "Open decisions")
 - **Date:** 2026-11-30
 - **Level:** C for the code (needs this spec approved and the phrase "approve phase f51f"); this document is level A
 - **Branch:** `fix/f51f` (to be created from `main`)
@@ -67,8 +67,8 @@ able to stop the adhan audio, while the product rule is that the adhan UI always
   restored when it closes, so ✕, Stop Vibrate and Keep Vibrate work.
 - When the adhan screen closes the existing 100 ms monitor brings the focus screen back; the timer continues from
   `focusStartedAt`.
-- Open sub-question: do the same for `AzkarFullScreenActivity` (it is displaced the same way at iqama + about 6 min)?
-  Recommended yes, for consistency; see Open decisions.
+- Azkar: `AzkarFullScreenActivity` gets the same flag and the monitor skips while either screen is visible
+  (decided 2026-11-30; S28 showed it displaced the same way at 17:09:00).
 
 Risks: lock-task mode (`startLockTask()`) may constrain what can stay in front (the adhan screen did resume in S28,
 so same-package activities are allowed, UNVERIFIED for a longer stay); a missed `onPause` leaves the monitor paused,
@@ -90,7 +90,7 @@ Rejected: it contradicts the rule that the adhan UI always appears at azan.
 
 1. ~~Option A (pause) or Option B (end the session) at azan time?~~ **Decided 2026-11-30: Option A (pause).**
    Option B is no longer in scope; `PrayerAlarmReceiver.kt` stays untouched.
-2. Should the azkar screen get the same treatment as the adhan screen (recommended yes)? OPEN.
+2. ~~Should the azkar screen get the same treatment as the adhan screen?~~ **Decided 2026-11-30: yes.**
 3. Is a rerun of S28 needed before code to learn whether the adhan audio plays during Focus Mode (it changes
    whether audio handling is in scope), or is the screen fix enough for this PR? OPEN.
 
@@ -100,7 +100,7 @@ Rejected: it contradicts the rule that the adhan UI always appears at azan.
 
 - `android/app/src/main/kotlin/com/aura/hala/AdhanFullScreenActivity.kt` (visibility flag)
 - `android/app/src/main/kotlin/com/aura/hala/FocusModeService.kt` (monitor skip, touch-blocker toggle)
-- `AzkarFullScreenActivity.kt` (only if decision 2 is yes)
+- `android/app/src/main/kotlin/com/aura/hala/AzkarFullScreenActivity.kt` (visibility flag, same pattern)
 - Tests: new `android/app/src/test/kotlin/com/aura/hala/FocusAdhanOverlapTest.kt`
 - Docs: `.project-docs/modules/focus-mode.md`, `.project-docs/modules/notifications-native.md`
 
@@ -115,11 +115,11 @@ Rejected: it contradicts the rule that the adhan UI always appears at azan.
 
 ## Tests (source-text style, as in `AzkarLaunchTest`)
 
-- T1: `AdhanFullScreenActivity` declares a companion `isActivityVisible` set in `onResume` and cleared in `onPause`
-  and `onDestroy`.
-- T2: `FocusModeService.monitorRunnable` checks `AdhanFullScreenActivity.isActivityVisible` before calling
-  `relaunchActivity()` and `addTouchBlocker()`.
-- T3: the touch blocker is not touchable (or removed) while the adhan screen is visible and restored afterwards.
+- T1: `AdhanFullScreenActivity` and `AzkarFullScreenActivity` each declare a companion `isActivityVisible` set in
+  `onResume` and cleared in `onPause` and `onDestroy`.
+- T2: `FocusModeService.monitorRunnable` checks both flags before calling `relaunchActivity()` and
+  `addTouchBlocker()`.
+- T3: the touch blocker is not touchable (or removed) while either screen is visible and restored afterwards.
 - T4: a maximum pause exists so a stuck flag cannot disable the monitor indefinitely.
 
 ## Device check
@@ -127,5 +127,5 @@ Rejected: it contradicts the rule that the adhan UI always appears at azan.
 | Step | Description |
 | --- | --- |
 | S28 (rerun) | Focus task due about 3 min before the next adhan, 15 min. At azan: adhan screen stays in front, audio plays, ✕ and Stop Vibrate work, focus screen returns after it closes, timer end time unchanged. Record the screen and keep logcat running from before the adhan |
-| S28b | Same with a long adhan left open: focus screen does not steal the screen back before the adhan screen finishes |
+| S28b | Same with a long adhan left open: focus screen does not steal the screen back before the adhan screen finishes. Also check the azkar screen at iqama stays in front the same way |
 | S44 | Regression: three quick volume-up presses still exit Focus Mode |
