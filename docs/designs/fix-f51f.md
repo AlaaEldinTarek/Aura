@@ -1,6 +1,6 @@
 # Fix F51f — Focus Mode takes the screen back from the adhan
 
-- **Status:** Draft, not approved. Option A and azkar scope chosen by the owner 2026-11-30; one decision still open (see "Open decisions")
+- **Status:** Draft, not approved. Option A, azkar scope and "skip the S28 rerun" chosen by the owner 2026-11-30; all decisions closed, in review
 - **Date:** 2026-11-30
 - **Level:** C for the code (needs this spec approved and the phrase "approve phase f51f"); this document is level A
 - **Branch:** `fix/f51f` (to be created from `main`)
@@ -91,8 +91,9 @@ Rejected: it contradicts the rule that the adhan UI always appears at azan.
 1. ~~Option A (pause) or Option B (end the session) at azan time?~~ **Decided 2026-11-30: Option A (pause).**
    Option B is no longer in scope; `PrayerAlarmReceiver.kt` stays untouched.
 2. ~~Should the azkar screen get the same treatment as the adhan screen?~~ **Decided 2026-11-30: yes.**
-3. Is a rerun of S28 needed before code to learn whether the adhan audio plays during Focus Mode (it changes
-   whether audio handling is in scope), or is the screen fix enough for this PR? OPEN.
+3. ~~Rerun S28 before code to learn whether the adhan audio plays during Focus Mode?~~ **Decided 2026-11-30: skip.**
+   The PR is limited to the screen and touch fix. Whether the adhan audio plays under Focus Mode stays UNVERIFIED;
+   if the S28 rerun after the fix shows it does not, record it as a new finding.
 
 --------------------------------------------------------------------------------
 
