@@ -1,6 +1,6 @@
 # Fix: prayer vibrate window leaves the phone silent after a Focus Mode session
 
-- **Status:** Draft. Option A chosen by the owner 2026-11-30 (decision 1); decisions 2 and 3 are open. Code is NOT approved and not written; the phrase "approve phase <name>" is still needed. Nothing in this document is an approval of a fix.
+- **Status:** Draft. Option A chosen by the owner 2026-11-30 (decision 1); decision 2 decided (both paths); decision 3 is open. Code is NOT approved and not written; the phrase "approve phase <name>" is still needed. Nothing in this document is an approval of a fix.
 - **Date:** 2026-11-30
 - **Level:** C for the code (needs this spec approved and the phrase "approve phase <name>"); this document is level A
 - **Branch:** `fix/silent-restore` (to be created from `main`)
@@ -103,10 +103,7 @@ The phone can stay silent after a Focus session that overlapped azan. Not recomm
 ## Open decisions (owner)
 
 1. ~~Option A, B or C?~~ **Decided 2026-11-30: Option A** (restore only if the phone is still in vibrate). B and C are out of scope.
-2. Should the "only if still vibrate" check also apply to the immediate restore from the notification "Stop Vibrate"
-   button, or only to the automatic end-of-window restore? (Recommendation: both, since the user's intent there is
-   "back to normal" and the current mode decides whether anything is left to undo. Needs the owner's call because it
-   changes a button path.)
+2. ~~Should the "only if still vibrate" check also apply to the immediate restore from the notification "Stop Vibrate" button?~~ **Decided 2026-11-30: yes, both paths** (the automatic end-of-window restore and the "Stop Vibrate" button). Before coding, read how the button path reaches `restoreRingerMode` (UNVERIFIED that it does).
 3. Finding ID for this problem.
 
 ## Before coding (read-only, needed to finish the spec)
@@ -153,11 +150,11 @@ Runtime behaviour is carried by the device checks.
 | D1 | Phone in normal mode. Focus task (15 min) covering the next adhan, silent-mode setting on, window 20 min. After the window ends the ringer is still normal. Keep the ringer logger (`settings get global mode_ringer`, every 3 s) running |
 | D2 | Same with no Focus task: vibrate during the window, normal at the end (regression) |
 | D3 | Phone in vibrate before the adhan: still vibrate after the window |
-| D4 | Notification "Stop Vibrate" during the window: phone returns to normal immediately (decision 2 decides the exact expectation) |
+| D4 | Notification "Stop Vibrate" during the window with the phone still in vibrate: returns to normal immediately. With the phone already in normal (Focus restored it): stays normal |
 | D5 | Focus session longer than the window (60 min): the end of the window changes nothing; ending Focus restores the original mode |
 
 ## Review log
 
-- 2026-11-30: owner chose Option A (decision 1). Still open: decision 2 (Stop Vibrate button) and decision 3 (finding ID).
+- 2026-11-30: owner chose Option A (decision 1). Decision 2 decided the same day: the check applies to both paths. Still open: decision 3 (finding ID).
 - 2026-11-30: drafted from the 11:42 S28 run and a read of the three restore functions. Not reviewed (no EGM review, no
   second reader). The owner's decisions above are open.
