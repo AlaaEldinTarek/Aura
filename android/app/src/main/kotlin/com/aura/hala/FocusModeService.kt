@@ -173,6 +173,8 @@ class FocusModeService : Service() {
                     .putString("focus_completed_task_id", taskId)
                     .putBoolean("focus_task_was_completed", true)
                     .apply()
+                // F51t: the task is completed by the app later; remove its reminder card now.
+                TaskReminderCard.cancelForTask(this, taskId)
                 stopFocusMode()
                 return START_NOT_STICKY
             }
