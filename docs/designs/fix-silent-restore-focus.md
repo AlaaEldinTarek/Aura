@@ -46,11 +46,11 @@ Code path (VERIFIED by reading the code):
 | 14:43:00.069 | `PrayerAlarmReceiver`: "Saved ringer mode: 0" while the setting still read 2; ZenLog `set_ringer_mode_external: silent->vibrate, internal: normal->vibrate`; restore scheduled for 15:03 | VERIFIED (logcat) |
 | 14:43:01-14:55:00 | `mode_ringer` = 1 (vibrate), `zen_mode` = 1 | VERIFIED (`ringer.txt`) |
 | 14:55:01 | Focus ended: `mode_ringer` = 2, `zen_mode` = 0 (Focus restored its own saved mode) | VERIFIED (`ringer.txt`) |
-| 15:03 | `SilentOffReceiver` should write the saved 0 | UNVERIFIED until the 15:03 samples are read |
+| 15:03:02 | `mode_ringer` went 2 -> 0 (silent), `zen_mode` 0, no Focus running; it stayed 0 until at least 15:04:59 | VERIFIED (`ringer.txt`). The `SilentOffReceiver` log line itself is UNVERIFIED (not in the phone log buffer); the time matches the scheduled 15:03 restore exactly |
 
 This settles the 11:42 question: under Focus's DND the app's `ringerMode` reads 0 (silent, the "external" mode) while
 the stored setting is 2. The prayer code saves the 0, so the end-of-window restore writes silent. Cause of the 0 is
-now VERIFIED from the log; the 15:03 result is the last piece.
+now VERIFIED from the log, and the end result is reproduced: the phone went silent at 15:03:02 by itself.
 
 The state at 12:30 matches the restore of the stale 0. That the 12:02 restore caused it is the likely cause, not proven.
 
