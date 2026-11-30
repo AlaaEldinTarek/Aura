@@ -1,6 +1,6 @@
 # Fix: task reminder card stays on the lock screen after "Done" in Focus Mode
 
-- **Status:** Draft, unreviewed. Code is NOT approved and not written; the phrase "approve phase <name>" is still needed. Nothing in this document is an approval of a fix.
+- **Status:** Draft, unreviewed. Option A chosen by the owner 2026-11-30 (decision 1); decisions 2 and 3 still open. Code is NOT approved and not written; the phrase "approve phase <name>" is still needed. Nothing in this document is an approval of a fix.
 - **Date:** 2026-11-30
 - **Level:** C for the code (needs this spec approved and "approve phase <name>"); this document is level A
 - **Branch:** `fix/focus-done-card` (to be created from `main`)
@@ -66,7 +66,7 @@ The owner pressed Done when a Focus session ended (task `AdhanFixTest`, Focus 14
 
 ## Open decisions (owner)
 
-1. Option A, B or C?
+1. ~~Option A, B or C?~~ **Decided 2026-11-30: Option A** (cancel the card natively at Focus Done). B and C are out of scope. If the "Before coding" reads show the id cannot reach Focus, stop and come back to the owner instead of falling back to C.
 2. Should `_checkFocusTaskCompleted` also be switched to "only complete" (the side observation above)? It changes nothing in the normal case and fixes the un-complete edge. Same branch or a separate finding?
 3. Finding ID: F51t as proposed, or a tasks-family ID?
 
@@ -113,3 +113,4 @@ Runtime behaviour is carried by the device checks.
 ## Review log
 
 - 2026-11-30: drafted after the S28 Asr rerun. Unreviewed.
+- 2026-11-30: owner chose Option A (decision 1). Decisions 2 and 3 open.
