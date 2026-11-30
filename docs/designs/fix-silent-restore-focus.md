@@ -1,6 +1,6 @@
 # Fix: prayer vibrate window leaves the phone silent after a Focus Mode session
 
-- **Status:** Draft, not approved. No code is written. Nothing in this document is an approval of a fix.
+- **Status:** Draft. Option A chosen by the owner 2026-11-30 (decision 1); decisions 2 and 3 are open. Code is NOT approved and not written; the phrase "approve phase <name>" is still needed. Nothing in this document is an approval of a fix.
 - **Date:** 2026-11-30
 - **Level:** C for the code (needs this spec approved and the phrase "approve phase <name>"); this document is level A
 - **Branch:** `fix/silent-restore` (to be created from `main`)
@@ -102,7 +102,7 @@ The phone can stay silent after a Focus session that overlapped azan. Not recomm
 
 ## Open decisions (owner)
 
-1. Option A, B or C? (Recommendation: A.)
+1. ~~Option A, B or C?~~ **Decided 2026-11-30: Option A** (restore only if the phone is still in vibrate). B and C are out of scope.
 2. Should the "only if still vibrate" check also apply to the immediate restore from the notification "Stop Vibrate"
    button, or only to the automatic end-of-window restore? (Recommendation: both, since the user's intent there is
    "back to normal" and the current mode decides whether anything is left to undo. Needs the owner's call because it
@@ -158,5 +158,6 @@ Runtime behaviour is carried by the device checks.
 
 ## Review log
 
+- 2026-11-30: owner chose Option A (decision 1). Still open: decision 2 (Stop Vibrate button) and decision 3 (finding ID).
 - 2026-11-30: drafted from the 11:42 S28 run and a read of the three restore functions. Not reviewed (no EGM review, no
   second reader). The owner's decisions above are open.
