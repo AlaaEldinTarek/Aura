@@ -639,11 +639,21 @@ calculator method/madhab strings equal Dart enum `.name` values (`prayer_setting
   the next adhan saves the current ringer (vibrate) as `saved_ringer_mode` unconditionally (`PrayerAlarmReceiver.kt:706–707`),
   so the later restore returns to vibrate. Both `restoreRingerMode` copies lack try/catch (restoring SILENT without
   DND access may throw).
-- **(f) Focus Mode may cover the adhan screen** — **Tag: fix track MEDIUM (adhan) pending device scenario S28.
-  Product rule for the spec (user 2026-11-07): adhan always takes priority over Focus Mode.**
-  `FocusModeService.monitorRunnable` relaunches `FocusModeActivity` within 100 ms whenever it is not visible and keeps
-  a touch-blocking overlay (`FocusModeService.kt:107–119, :271–367`); nothing checks `adhan_active`. Audio likely
-  still plays; the adhan screen's controls may be unreachable. The same loop re-posts notification 5996 every 100 ms.
+- **(f) Focus Mode covers the adhan screen** — **Tag: fix track MEDIUM (adhan). Status 2026-11-30: bug CONFIRMED
+  on device (S28, 2026-11-29); fix coded (11090cb on `fix/f51f`, PR #178, not merged); screen behavior VERIFIED after
+  the fix; audio, buttons and the azkar handoff UNVERIFIED.**
+  Product rule (user 2026-11-07): adhan always takes priority over Focus Mode.
+  `FocusModeService.monitorRunnable` relaunched `FocusModeActivity` within 100 ms whenever it was not visible and kept
+  a touch-blocking overlay (`FocusModeService.kt:107–119, :271–367`); nothing checked `adhan_active`. The same loop
+  re-posts notification 5996 every 100 ms.
+  Device evidence: before the fix (Maghrib 2026-11-29, usage stats) Focus screen returned over the adhan screen in the
+  same second and the azkar screen was displaced the same way. After the fix (release APK of 11090cb): Zuhr 11:42 and
+  Asr 14:43 on 2026-11-30, adhan screen stayed in front, Focus paused with pass-through and resumed when the adhan
+  screen closed, no relaunch (logcat + screenshot).
+  Fix: the relaunch and the touch blocker pause while `AdhanFullScreenActivity` or `AzkarFullScreenActivity` is
+  visible. UNVERIFIED: buttons tapped (visible in the Asr screenshot, not tapped); adhan audio (Asr likely went to
+  Bluetooth A2DP, not confirmed by ear); why the Asr adhan screen closed at 14:46:48; adhan→azkar handoff (S28b) and
+  S44 regression. Spec: `docs/designs/fix-f51f.md`; rows in `reference/device-checklist.md`.
 - **(g) `cancelAllAlarms` cancels adhan alarms only** — **Tag: fix track MEDIUM (tracking), confirm callers.**
   Cancels request codes 1001–1006 (`PrayerAlarmReceiver.kt:301–315`); reminder (+1000) and post-check (+2000) alarms
   survive a cancel (e.g. after a location change) and fire with old times.
