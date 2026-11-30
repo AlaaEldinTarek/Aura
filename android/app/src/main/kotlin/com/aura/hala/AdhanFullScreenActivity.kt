@@ -36,6 +36,13 @@ class AdhanFullScreenActivity : AppCompatActivity() {
         const val EXTRA_PRAYER_NAME = "prayer_name"
         const val EXTRA_PRAYER_NAME_AR = "prayer_name_ar"
 
+        /**
+         * True while this screen is (about to be) in front. FocusModeService reads it so its relaunch
+         * monitor and touch blocker step aside at azan time (F51f, docs/designs/fix-f51f.md).
+         */
+        var isActivityVisible: Boolean = false
+            private set
+
         fun getIntent(context: Context, prayerName: String, prayerNameAr: String): Intent {
             return Intent(context, AdhanFullScreenActivity::class.java).apply {
                 putExtra(EXTRA_PRAYER_NAME, prayerName)
@@ -109,6 +116,7 @@ class AdhanFullScreenActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        isActivityVisible = true
 
         // Get prayer info
         prayerName = intent.getStringExtra(EXTRA_PRAYER_NAME) ?: "Fajr"
@@ -331,8 +339,19 @@ class AdhanFullScreenActivity : AppCompatActivity() {
         Log.d(TAG, "✅ [ADHAN] UI setup complete")
     }
 
+    override fun onResume() {
+        super.onResume()
+        isActivityVisible = true
+    }
+
+    override fun onPause() {
+        super.onPause()
+        isActivityVisible = false
+    }
+
     override fun onDestroy() {
         super.onDestroy()
+        isActivityVisible = false
         tickHandler.removeCallbacks(tickRunnable)
         tickHandler.removeCallbacks(azkarRunnable)
         stopPulseAnimation()
