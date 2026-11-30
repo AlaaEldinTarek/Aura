@@ -1,10 +1,10 @@
 # Fix: prayer vibrate window leaves the phone silent after a Focus Mode session
 
-- **Status:** Draft. Option A chosen by the owner 2026-11-30 (decision 1); decision 2 decided (both paths); decision 3 is open. Code is NOT approved and not written; the phrase "approve phase <name>" is still needed. Nothing in this document is an approval of a fix.
+- **Status:** Draft. Option A chosen by the owner 2026-11-30 (decision 1); decision 2 decided (both paths); decision 3 decided (F51s). All owner decisions closed. Code is NOT approved and not written; the phrase "approve phase <name>" is still needed. Nothing in this document is an approval of a fix.
 - **Date:** 2026-11-30
 - **Level:** C for the code (needs this spec approved and the phrase "approve phase <name>"); this document is level A
 - **Branch:** `fix/silent-restore` (to be created from `main`)
-- **Finding:** new, ID to be assigned by the owner (the next free ID in `findings` was not checked)
+- **Finding:** F51s (MEDIUM; native Kotlin, silent-window restore). Picked 2026-11-30 as the next free letter in the F51 family: F51a to F51r are used, and F51s appears nowhere in `.project-docs`, `docs`, the Kotlin or the Dart code (VERIFIED by search). Not yet listed in `reference/findings.md`
 - **Line references:** based on `fix/f51f` 11090cb; re-check against `main` before coding
 - **Terminology:** "prayer vibrate window" = the vibrate period that `PrayerAlarmReceiver` starts at azan when the
   user setting "silent mode" is on (default 20 min, `silent_mode_duration`)
@@ -104,7 +104,7 @@ The phone can stay silent after a Focus session that overlapped azan. Not recomm
 
 1. ~~Option A, B or C?~~ **Decided 2026-11-30: Option A** (restore only if the phone is still in vibrate). B and C are out of scope.
 2. ~~Should the "only if still vibrate" check also apply to the immediate restore from the notification "Stop Vibrate" button?~~ **Decided 2026-11-30: yes, both paths** (the automatic end-of-window restore and the "Stop Vibrate" button). Before coding, read how the button path reaches `restoreRingerMode` (UNVERIFIED that it does).
-3. Finding ID for this problem.
+3. ~~Finding ID for this problem.~~ **Decided 2026-11-30: F51s** (picked by Claude at the owner's request).
 
 ## Before coding (read-only, needed to finish the spec)
 
@@ -155,6 +155,6 @@ Runtime behaviour is carried by the device checks.
 
 ## Review log
 
-- 2026-11-30: owner chose Option A (decision 1). Decision 2 decided the same day: the check applies to both paths. Still open: decision 3 (finding ID).
+- 2026-11-30: owner chose Option A (decision 1). Decision 2 decided the same day: the check applies to both paths. Decision 3 closed: F51s. All owner decisions closed.
 - 2026-11-30: drafted from the 11:42 S28 run and a read of the three restore functions. Not reviewed (no EGM review, no
   second reader). The owner's decisions above are open.
