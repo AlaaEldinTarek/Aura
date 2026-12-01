@@ -53,8 +53,10 @@ class DesktopAdhanService {
 
   Future<void> stop() async {
     try {
+      // No seek here: with the default ReleaseMode.release, stop() releases the
+      // source on Windows, so a following seek never gets its "seeked" event and
+      // times out after 30 s. The next play() sets a new source and starts at 0.
       await _player.stop();
-      await _player.seek(Duration.zero);
     } catch (e) {
       debugPrint('DesktopAdhanService: Error stopping adhan - $e');
     }
