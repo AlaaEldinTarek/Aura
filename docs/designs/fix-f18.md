@@ -1,6 +1,6 @@
 # Fix F18 — remove the dead desktop in-app banner stream and the popup system behind it
 
-- **Status:** Draft 2026-12-01 — awaiting the owner's decisions (below), then "approve phase f18".
+- **Status:** Decisions made 2026-12-01 (all three as recommended) — awaiting "approve phase f18".
 - **Date:** 2026-12-01
 - **Level:** C for the code (needs this spec approved and "approve phase f18"); this document is level A
 - **Branch:** `fix/f18` (to be created from `main`)
@@ -106,10 +106,12 @@ Medium for one reason: the removed code manipulates the real window, and a wrong
 neighbouring method with it. Analyzer errors would show that. Window behavior is unchanged only because the code never
 ran; D1 and D2 are the proof on a real window.
 
-## Decisions for the owner
+## Decisions for the owner (all answered 2026-12-01: accept all three recommendations)
 
 1. **Scope:** do option A (remove the stream and the whole popup system, as listed), as you deferred earlier?
-   **Recommended: yes.** The other choice is to leave F18 open.
-2. **`recordPrayerOnTime`:** remove it (recommended; no caller left, and its comment names the removed popup) or keep it?
+   **Answered: yes.**
+2. **`recordPrayerOnTime`:** remove it (no caller left, and its comment names the removed popup) or keep it?
+   **Answered: remove it.**
 3. **Builds:** may I run the Windows release build (asking before I close a running `aura_app.exe`) and the Android debug
-   build as verification? No install on a phone.
+   build as verification? No install on a phone. **Answered: yes.** The permission covers these two builds only; closing
+   a running `aura_app.exe` is still asked at that moment.
