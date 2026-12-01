@@ -1,8 +1,10 @@
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Source-text test for the five exact-alarm sites left out of F51r
+/// Source-text test for the exact-alarm sites left out of F51r
 /// (docs/designs/fix-f51r.md, Decision 1; docs/designs/fix-f51r-extra.md).
+/// There were five; ToggleSilentModeReceiver.scheduleSilentOff was removed with
+/// dead code (F51q), so four remain.
 /// On Android 12-12L, AlarmManager.setExact* can throw SecurityException when
 /// "Alarms & reminders" is revoked. Each site must wrap its exact-alarm call in
 /// try/catch (e: SecurityException) and return before the "scheduled" log line
@@ -61,11 +63,6 @@ void main() {
         logMark: '[FOCUS] Scheduled alarm');
   });
 
-  test('T4: ToggleSilentModeReceiver.scheduleSilentOff guards setExact', () {
-    expectGuarded('ToggleSilentModeReceiver.kt', 'fun scheduleSilentOff(',
-        logMark: 'Scheduled silent OFF');
-  });
-
   test('T5: the MainActivity test adhan alarm answers the channel once', () {
     final s = source('MainActivity.kt');
     final start = s.indexOf('"testAdhanNow" ->');
@@ -87,15 +84,17 @@ void main() {
         reason: 'the handler must answer exactly once');
   });
 
-  test('T6: each of the four files still has exactly one exact-alarm site', () {
+  test('T6: each of the three files still has exactly one exact-alarm site',
+      () {
     // A new exact-alarm call in these files would need its own guard and test.
-    // (Azkar and ToggleSilentMode have other, unrelated SecurityException
-    // catches, so the catch count is not asserted here.)
+    // (Azkar has other, unrelated SecurityException catches, so the catch
+    // count is not asserted here.) ToggleSilentModeReceiver.scheduleSilentOff
+    // was the fourth site; it went with the dead ENABLE_SILENT branch (F51q,
+    // docs/designs/fix-f51q-rest.md), so that file is no longer listed.
     for (final f in [
       'AzkarAlarmReceiver.kt',
       'DailySummaryReceiver.kt',
       'FocusModeReceiver.kt',
-      'ToggleSilentModeReceiver.kt',
     ]) {
       final calls = 'alarmManager.setExactAndAllowWhileIdle('
           .allMatches(source(f))
