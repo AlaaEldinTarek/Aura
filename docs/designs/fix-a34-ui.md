@@ -187,7 +187,7 @@ dark phone themes, AND the nova 5T unchanged.
 
 ## A34-5: the full-screen adhan buttons touch the navigation bar (VERIFIED on device, cause UNVERIFIED)
 
-Added at the owner's request on 2026-12-01 after a test adhan on the A34 (SM-A346E, Android 16, 3-button bar).
+APPROVED by the owner on 2026-12-01 ("Approve A34-5", decision 7 = default (a)). Added at the owner's request after a test adhan on the A34 (SM-A346E, Android 16, 3-button bar).
 
 ### Problem
 On `AdhanFullScreenActivity` ("الظهر" screen) the two buttons "إيقاف الاهتزاز" / "إبقاء الاهتزاز" end flush against the top of the
@@ -210,7 +210,7 @@ bars. `AdhanFullScreenActivity` never reads the system-bar insets (no `WindowIns
 - NOT changed: how and when the activity launches (CLAUDE.md: `AdhanFullScreenActivity` must keep launching at azan time),
   its window flags, the audio, the two buttons' actions, notification ids and channels, prefs, log tags.
 
-### Decision 7 (owner)
+### Decision 7 (owner). APPROVED 2026-12-01: (a) Android 15+ only (owner: "Approve A34-5")
 (a) Gate to Android 15+ (recommended, nova 5T unchanged), or (b) apply the insets on every Android version (one code path; on
 API 29 the insets are likely already 0, but that is `UNKNOWN` until seen on the nova 5T).
 

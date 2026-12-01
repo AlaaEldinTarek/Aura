@@ -39,6 +39,7 @@ code): CLAUDE.md Rules.
   from `FlutterPrefs`), vibration. `previewAdhan(context, id)` plays without storing. Only `play()` is `@Synchronized`
   (`stop` / `releasePlayer` / `isPlaying` are not; F51 backlog). `AdhanFiles.kt` — validates reciter id `[a-z0-9_]+`.
 - `AdhanFullScreenActivity.kt` — over lock screen. Pulse during adhan; then iqama countdown (polls
+  A34-5: on Android 15+ (`SDK_INT >= 35`, forced edge-to-edge) `applySystemBarInsets` adds the system-bar insets to the X button's top margin and the button row's bottom margin (`adhanInsetsToApply`); below 35 nothing changes.
   `AdhanPlayer.isPlaying()` every 500 ms, reads `adhan_iqama_time`). Exits: ✕, Back, auto-finish at iqama (or 3 s when
   none) → launches `AzkarFullScreenActivity`; volume keys stop audio. "Stop Vibrate"/"Keep Vibrate" only when the
   vibrate window is active and `FlutterPrefs.getBoolean("silent_mode_enabled")` (F49a fixed); "Keep Vibrate" is a no-op, "Stop
