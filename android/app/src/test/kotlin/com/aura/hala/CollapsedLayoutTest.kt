@@ -36,4 +36,13 @@ class CollapsedLayoutTest {
         assertEquals(R.layout.notification_collapsed_dark, PrayerForegroundService.collapsedLayoutId(true, false))
         assertEquals(R.layout.notification_collapsed_dark_rtl, PrayerForegroundService.collapsedLayoutId(true, true))
     }
+
+    @Test
+    fun `compact collapsed card is Android 12 and newer only`() {
+        assertFalse(PrayerForegroundService.useCompactCollapsed(24))
+        assertFalse(PrayerForegroundService.useCompactCollapsed(29)) // nova 5T
+        assertFalse(PrayerForegroundService.useCompactCollapsed(30))
+        assertTrue(PrayerForegroundService.useCompactCollapsed(31))
+        assertTrue(PrayerForegroundService.useCompactCollapsed(36)) // Galaxy A34
+    }
 }

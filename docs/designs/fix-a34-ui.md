@@ -125,8 +125,8 @@ The owner asked (2026-12-01) whether these edits change the look made for the no
   Android version. How the old tall layout looked collapsed on Android 10 is `UNKNOWN` (not seen). Decision 4 below.
 - A34-3 (RTL flag) and A34-4 (card color): written so the nova 5T look does not change (see their gates).
 
-### Decision 4 (owner): who gets the compact collapsed card?
-(a) Every phone (current build; simplest, one layout path), or (b) Android 12+ only (`Build.VERSION.SDK_INT >= 31`), so
+### Decision 4 (owner): who gets the compact collapsed card? DECIDED 2026-12-01: (b) Android 12+ only
+(a) Every phone (simplest, one layout path), or (b) Android 12+ only (CHOSEN, built as `useCompactCollapsed(sdk)`) (`Build.VERSION.SDK_INT >= 31`), so
 older phones such as the nova 5T keep exactly today's collapsed card. Default if the owner does not choose: (a), but the
 owner must see it on the nova 5T before merge; if it looks worse there, switch to (b), a one-line gate in
 `collapsedLayoutId` call sites.

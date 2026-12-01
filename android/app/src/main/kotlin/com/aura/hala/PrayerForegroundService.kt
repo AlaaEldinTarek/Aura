@@ -104,6 +104,12 @@ class PrayerForegroundService : Service() {
             else -> R.layout.notification_collapsed
         }
 
+        /**
+         * Only Android 12+ gets the compact collapsed card (owner decision 4, A34-1). Older phones
+         * (nova 5T, API 29) keep the one full layout for both states, exactly as before.
+         */
+        fun useCompactCollapsed(sdkInt: Int): Boolean = sdkInt >= Build.VERSION_CODES.S
+
         fun nudge() {
             val svc = instance ?: return
             val h = svc.handler ?: return
@@ -584,7 +590,7 @@ class PrayerForegroundService : Service() {
 
                 notificationBuilder
                     .setContentTitle("Aura - $nextPrayerText")
-                    .setCustomContentView(buildCollapsedView(isArabic, normalHeader, normalLogo, prayerName, timeString))
+                    .setCustomContentView(buildCollapsedView(isArabic, normalHeader, normalLogo, prayerName, timeString, contentView))
                     .setCustomBigContentView(contentView)
 
                 Log.d(TAG, "📱 [NOTIFICATION] Normal mode: $prayerName in $timeString")
@@ -653,7 +659,7 @@ class PrayerForegroundService : Service() {
 
         builder
             .setContentTitle(headerText)
-            .setCustomContentView(buildCollapsedView(isArabic, headerText, adhanLogo, displayName, timeText))
+            .setCustomContentView(buildCollapsedView(isArabic, headerText, adhanLogo, displayName, timeText, contentView))
             .setCustomBigContentView(contentView)
 
         Log.d(TAG, "📱 [ADHAN_MODE] $prayerName | iqamaArrived=$isIqamaArrived | time=$timeText")
@@ -688,7 +694,7 @@ class PrayerForegroundService : Service() {
             contentView.setViewVisibility(R.id.notification_until, android.view.View.GONE)
             builder
                 .setContentTitle(headerText)
-                .setCustomContentView(buildCollapsedView(isArabic, headerText, reminderLogo, preTitle, preBody))
+                .setCustomContentView(buildCollapsedView(isArabic, headerText, reminderLogo, preTitle, preBody, contentView))
                 .setCustomBigContentView(contentView)
             Log.d(TAG, "⏰ [REMINDER_MODE] pre-prayer $prayerName (information only)")
             return
@@ -716,7 +722,7 @@ class PrayerForegroundService : Service() {
 
         builder
             .setContentTitle(headerText)
-            .setCustomContentView(buildCollapsedView(isArabic, headerText, reminderLogo, titleText, timeText))
+            .setCustomContentView(buildCollapsedView(isArabic, headerText, reminderLogo, titleText, timeText, contentView))
             .setCustomBigContentView(contentView)
 
         Log.d(TAG, "⏰ [REMINDER_MODE] $prayerName | ${minsRemaining}min until azan")
@@ -739,8 +745,10 @@ class PrayerForegroundService : Service() {
         header: CharSequence,
         logo: Bitmap?,
         title: CharSequence,
-        time: CharSequence
+        time: CharSequence,
+        fullView: RemoteViews
     ): RemoteViews {
+        if (!useCompactCollapsed(Build.VERSION.SDK_INT)) return fullView
         val view = RemoteViews(packageName, collapsedLayoutId(isDarkTheme(), isArabic))
         view.setTextViewText(R.id.notification_header, header)
         logo?.let { view.setImageViewBitmap(R.id.notification_logo, it) }
