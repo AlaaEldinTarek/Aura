@@ -11,7 +11,7 @@ it reads and writes through auth, preference, task, achievement and prayer-track
 ## Interface
 | File | Public symbols / entry points |
 | --- | --- |
-| `profile_screen.dart` | `ProfileScreen()` (no params, `ConsumerWidget`). Private: `_ProfileStatCard`, `_AppModeTiles`, `_AchievementsBadgeGrid` (+ state), unused `_JumuahReminderTile`, `_showThemeDialog`, `_getThemeModeText`, `_showLanguageDialog` |
+| `profile_screen.dart` | `ProfileScreen()` (no params, `ConsumerWidget`). Private: `_ProfileStatCard`, `_AppModeTiles`, `_AchievementsBadgeGrid` (+ state) |
 
 - Watches: `authStateProvider` (`authStateChanges`), `themeModeProvider`, `appModeProvider`, `taskStatisticsProvider`,
   `guestMigrationProvider`.

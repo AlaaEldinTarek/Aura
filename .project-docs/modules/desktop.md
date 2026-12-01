@@ -11,6 +11,8 @@ Add-AppxPackage -Path "build\windows\x64\runner\Release\aura_app.msix" -ForceApp
 - Every Windows build that replaces an installed package needs a strictly higher `msix_version` in `pubspec.yaml`
   (format `major.minor.patch.build`). Increment the last segment for each reinstall during development.
 - Series `1.0.3.x`; current `1.0.3.114` (STATE.md tracks the live value).
+- `AppConstants.desktopVersion` (shown in Profile → About on Windows) must change in the same commit as `msix_version`;
+  `test/core/constants/desktop_version_test.dart` fails if they differ (F28).
 
 ## Desktop services
 - `lib/core/services/desktop_notification_service.dart` — singleton (Windows/macOS/Linux) showing toasts via
@@ -35,6 +37,14 @@ Add-AppxPackage -Path "build\windows\x64\runner\Release\aura_app.msix" -ForceApp
   right RTL) with a scrim; content does not move. Closes on scrim, item, ☰, `Esc`, or the window becoming ≥ 800.
   ≥ 800 (and maximized): inline 260 / 72 sidebar, ☰ toggles inline. Open/collapsed state in memory only (no prefs).
   Device check S41 pending.
+- Desktop location (fix/windows-location): `LocationService.getBestLocation` uses manual city > cache `desktop_ip_*`
+  (24 h) > IP lookup (`ipapi.co`, 5 s, retry gap 10 min) > stale cache > Mecca. The dialog's Auto-detect calls
+  `detectDesktopLocation()` (null on failure, never Mecca). Device checks W1–W6 pending.
+  Spec `docs/designs/fix-windows-location.md`.
 - Sleep-aware timers: only the prayer minute tick (prayer.md § Next-prayer logic) — gap > 3 min reschedules prayer timers.
 - Tray, adhan, scheduler: `desktop_tray_service.dart`, `DesktopAdhanService`, `DesktopPrayerScheduler`
   (folder view `lib/core/services/README.md`).
+- Tray "Stop Adhan" (fix/adhan-stop): `DesktopAdhanService.isPlaying` (a `ValueNotifier` from the player state
+  events) drives `DesktopTrayService.setAdhanPlaying`; the scheduler does not set it. `DesktopAdhanService.stop()` does
+  not seek (a seek after a Windows stop never completes and timed out after 30 s). Device checks D1–D6 pending.
+  Spec `docs/designs/fix-adhan-stop.md`.

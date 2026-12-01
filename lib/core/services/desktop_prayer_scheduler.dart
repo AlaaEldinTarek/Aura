@@ -6,7 +6,6 @@ import '../models/prayer_time.dart';
 import '../utils/pre_prayer_reminder.dart';
 import 'desktop_adhan_service.dart';
 import 'desktop_notification_service.dart';
-import 'desktop_tray_service.dart';
 
 /// Payload emitted on [DesktopPrayerScheduler.prayerTimeStream] when a prayer time fires.
 class DesktopPrayerEvent {
@@ -118,9 +117,7 @@ class DesktopPrayerScheduler {
       _prayerTimeController.add(DesktopPrayerEvent(prayer.name, prayer.nameAr));
       await DesktopNotificationService.instance
           .showAdhanNotification(prayer.name, prayer.nameAr);
-      await DesktopTrayService.instance.setAdhanPlaying(true);
       await DesktopAdhanService.instance.playAdhan(prayer.name);
-      await DesktopTrayService.instance.setAdhanPlaying(false);
     }));
 
     // Post-prayer check (30 min after adhan, or 1 h if no iqama)
@@ -143,9 +140,7 @@ class DesktopPrayerScheduler {
     _prayerTimeController.add(const DesktopPrayerEvent('Fajr', 'الفجر'));
     await DesktopNotificationService.instance
         .showAdhanNotification('Fajr', 'الفجر');
-    await DesktopTrayService.instance.setAdhanPlaying(true);
     await DesktopAdhanService.instance.playAdhan('Fajr');
-    await DesktopTrayService.instance.setAdhanPlaying(false);
   }
 
   void cancelAll() {

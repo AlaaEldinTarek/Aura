@@ -10,7 +10,7 @@ approved spec.
 ## Interface
 | File | Public symbols / entry points |
 | --- | --- |
-| `splash_screen.dart` | `SplashScreen()` (no params). Private: `_SplashScreenState` (animation + timer), `_AuthNavigationHandler` (routing widget in the `Stack`), `_requestNotificationPermission` (no caller — findings F50a) |
+| `splash_screen.dart` | `SplashScreen()` (no params). Private: `_SplashScreenState` (animation + timer), `_AuthNavigationHandler` (routing widget in the `Stack`) |
 
 - Watches `authStateProvider` ([providers](../../core/providers/README.md)), `firstLaunchProvider` and
   `guestModeProvider` (`preferences_provider.dart`). Reads `AppConstants.splashDuration` (2500 ms).

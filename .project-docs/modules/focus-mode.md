@@ -16,7 +16,11 @@ Verified against code 2026-11-07 (reference/2026-11-07_DRIFT_REPORT.md). Native 
 
 ## Native files
 - `FocusModeService.kt` — START_STICKY, overlay (TYPE_APPLICATION_OVERLAY, full-screen, not focusable), countdown,
-  relaunch monitor (F51f), restores its saved ringer mode on destroy.
+  relaunch monitor, restores its saved ringer mode on destroy. F51f fix (`docs/designs/fix-f51f.md`): while
+  `AdhanFullScreenActivity` or `AzkarFullScreenActivity` is visible (`isActivityVisible`, read through
+  `FocusModeService.isAdhanOrAzkarVisible()`) the monitor does not relaunch and the touch blocker switches to
+  `FLAG_NOT_TOUCHABLE`, for at most `MAX_PAUSE_MS` (20 min); a relaunch needs the focus screen invisible for
+  `DEBOUNCE_MS` (500 ms). Device checks S28 rerun and S28b are still pending.
 - `FocusModeActivity.kt` — `startLockTask()` / `stopLockTask()` (`onCountdownComplete`, `finishFocusMode`); DND restore
   forces filter ALL + `RINGER_MODE_NORMAL` (F51m).
 - `FocusModeReceiver.kt` — alarm entry (its dead `ACTION_FOCUS_COMPLETE` branch, notification 5999 and the unused `focus_mode` channel code were removed, F51q).
@@ -27,4 +31,9 @@ Verified against code 2026-11-07 (reference/2026-11-07_DRIFT_REPORT.md). Native 
 ## Prefs
 - `${packageName}_preferences` is used ONLY by Focus Mode (native handoff): `focus_completed_task_id`,
   `focus_task_was_completed` (read and cleared by `getFocusCompletedTaskId`).
+- **Focus "Done"** (`FocusModeActivity.markTaskDone`, `FocusModeService` `ACTION_TASK_DONE`): saves the completion for the app and
+  removes the task's reminder card at once (`TaskReminderCard.cancelForTask`: finds the card by its own extras, cancels via
+  `TaskReminderReceiver.cancel`, F51t). The task itself is completed when the Tasks screen next opens, with `onlyComplete: true`.
+  `FocusModeService`'s `ACTION_TASK_DONE` and `ACTION_TASK_NOT_DONE` have no sender (nothing starts the service with them), but
+  F51t pins the Done branch's `cancelForTask` in `TaskCardCancelTest`, so F51q P2 left both in place.
 - `aura_focus_state`: the service persists its start time, task and the saved ringer and DND filter, and reads the saved audio state back on a restart (`FocusModeService.enableSilentMode`, F51m / F51s); it is not write-only. `aura_focus_mode` is reserved and unused since the dead `ACTION_FOCUS_COMPLETE` branch was removed (F51q). See contracts/prefs-keys.md.

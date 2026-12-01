@@ -114,22 +114,17 @@ class _DesktopLocationDialogState
       _error = null;
     });
     try {
-      // Use the location service's IP geolocation directly by temporarily
-      // calling getBestLocation without a manual location saved.
-      // We snapshot the old manual location so we can restore on failure.
-      final oldManual = await LocationService.instance.getManualLocation();
-      await LocationService.instance.clearManualLocation();
-
-      LocationData detected;
-      try {
-        detected = await LocationService.instance.getBestLocation();
-      } catch (e) {
-        // Restore old manual location on failure
-        if (oldManual != null) {
-          await LocationService.instance.setManualLocation(
-              oldManual.latitude, oldManual.longitude, oldManual.cityName);
+      // IP lookup only: null when it fails (never Mecca), and the saved manual
+      // location is left untouched until the user presses Save.
+      final detected = await LocationService.instance.detectDesktopLocation();
+      if (detected == null) {
+        if (mounted) {
+          setState(() {
+            _detecting = false;
+            _error = 'location_detect_failed'.tr();
+          });
         }
-        rethrow;
+        return;
       }
 
       if (mounted) {

@@ -156,9 +156,11 @@ class _TasksScreenState extends ConsumerState<TasksScreen> with WidgetsBindingOb
       debugPrint('FocusMode: Completing task $completedTaskId from focus mode');
       final userId = ref.read(currentUserIdProvider);
       if (userId.isNotEmpty) {
+        // F51t: Focus "Done" only completes: a task already completed (card Done, widget) stays completed.
         await TaskService.instance.toggleTaskCompletion(
           userId: userId,
           taskId: completedTaskId,
+          onlyComplete: true,
         );
         // Refresh tasks
         ref.invalidate(allTasksProvider);

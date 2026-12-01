@@ -17,7 +17,6 @@ code): CLAUDE.md Rules.
 
 ## Native files (`android/app/src/main/kotlin/com/aura/hala/`, 30 `.kt`)
 - `MainActivity.kt` — FlutterActivity; registers 8 MethodChannels (contracts/method-channels.md); notification channels.
-  Dart also calls `com.aura.hala/silent_mode`, which has no handler (F9).
 - `PrayerAlarmReceiver.kt` — prayer alarm → adhan + notification + vibrate window (`RINGER_MODE_VIBRATE`, duration from
   FlutterPrefs `silent_mode_duration`, default 20) + post-prayer check (30 min) + azkar alarm. Do NOT modify its
   notification IDs. After Fajr/Isha → `PrayerForegroundService.requestFlutterUpdateStatic` → `NativePrayerCalculator`.
@@ -50,6 +49,11 @@ code): CLAUDE.md Rules.
 - `PrayerBootReceiver.kt` — after boot/update: `PrayerRescheduleService` (dataSync foreground service), recalc worker,
   `rescheduleJumuahReminder()`, foreground service via `startServiceIfAllowed` (F51i fixed; F51l).
 - `ToggleSilentModeReceiver.kt` (also contains `SilentOffReceiver`) — vibrate-window actions.
+  Restore (end of window and "Stop Vibrate", both via `restoreRingerMode`): puts `saved_ringer_mode` back only while the
+  phone is still in vibrate (`SilentModeState.shouldRestoreRingerMode`, F51s). Under Focus Mode's Do Not Disturb the
+  saved value can be a stale silent (0), so a phone that is no longer in vibrate is left alone. Boot restore
+  (`PrayerBootReceiver`) keeps its own restore, unchanged. (The unused `SilentModeAutomation.cancelAll` and `StopAdhanReceiver`
+  were removed, F51q.)
 - `NativeNotificationReceiver.kt`, `TaskReminderReceiver.kt` — native delivery for Flutter-scheduled notifications
   (layer 1); set `widget_target_tab`.
 - `FlutterPrefs.kt` — read/write `FlutterSharedPreferences` with `flutter.` prefix (`putInt` stores Long).

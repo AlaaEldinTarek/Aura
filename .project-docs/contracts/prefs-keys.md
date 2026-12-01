@@ -22,7 +22,7 @@ daily-summary notifications always English, daily summary time reverting to 21:0
 | `aura_focus_state` | 2 (`FocusModeService.kt:33`) | FocusModeService writes it (`task_id`, `duration_minutes`, `started_at`, `saved_ringer_mode`, `saved_dnd_filter`, …) and READS `saved_ringer_mode` / `saved_dnd_filter` in `enableSilentMode` on a restart (F51m, F51s; pinned by `test/core/services/f51m_source_test.dart` T5, T6) | Verified (the earlier "write-only" note was wrong) |
 | `aura_focus_mode` | 0 | RESERVED, never written on devices: only the removed `ACTION_FOCUS_COMPLETE` branch wrote it (`completed_task_id`, `completed_at`; F51q) | Removed |
 | `FlutterSharedPreferences` (`flutter.`) | via `FlutterPrefs.kt` | Flutter plugin + Kotlin | Verified |
-| `${packageName}_preferences` | 2 (`FocusModeActivity.kt:455`, `MainActivity.kt:760`; the `FocusModeService` writer was removed with its dead action, F51q) | Focus Mode ONLY: native writes, MainActivity reads for `getFocusCompletedTaskId` — do NOT use for anything else | Verified |
+| `${packageName}_preferences` | 3 (`FocusModeActivity.kt`, `FocusModeService.kt` `ACTION_TASK_DONE` branch (no sender, kept: F51t pins it), `MainActivity.kt`) | Focus Mode ONLY: native writes, MainActivity reads for `getFocusCompletedTaskId` — do NOT use for anything else | Verified |
 
 ## Cross-boundary keys — `FlutterSharedPreferences` (Dart name; stored as `flutter.<name>`)
 | Name | Dart location | Kotlin location | Read/Write | Dynamic? | Confidence |

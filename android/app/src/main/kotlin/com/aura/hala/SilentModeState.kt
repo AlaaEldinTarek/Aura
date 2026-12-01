@@ -32,4 +32,16 @@ object SilentModeState {
      */
     fun adhanButtonsVisible(isActive: Boolean, endTime: Long, now: Long): Boolean =
         isActive && (endTime == 0L || now < endTime)
+
+    /** `AudioManager.RINGER_MODE_VIBRATE`, kept as a literal so this object stays free of Android classes. */
+    const val RINGER_VIBRATE = 1
+
+    /**
+     * F51s: the end of the vibrate window (and the "Stop Vibrate" button) puts the saved ringer mode back only while
+     * the phone is STILL in vibrate, the mode the window itself set. Any other current mode means something else
+     * changed it since (Focus Mode restoring its own mode, or the user), and the saved value, which can be a stale
+     * silent read taken under Focus Mode's Do Not Disturb, must not overwrite it.
+     * Spec: docs/designs/fix-silent-restore-focus.md, Option A.
+     */
+    fun shouldRestoreRingerMode(currentRingerMode: Int): Boolean = currentRingerMode == RINGER_VIBRATE
 }

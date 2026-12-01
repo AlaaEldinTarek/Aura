@@ -33,6 +33,13 @@ class AzkarFullScreenActivity : AppCompatActivity() {
         const val EXTRA_PRAYER_NAME    = "prayer_name"
         const val EXTRA_PRAYER_NAME_AR = "prayer_name_ar"
 
+        /**
+         * True while this screen is (about to be) in front. FocusModeService reads it so its relaunch
+         * monitor and touch blocker step aside (F51f, docs/designs/fix-f51f.md).
+         */
+        var isActivityVisible: Boolean = false
+            private set
+
         fun getIntent(context: Context, prayerName: String, prayerNameAr: String): Intent {
             return Intent(context, AzkarFullScreenActivity::class.java).apply {
                 putExtra(EXTRA_PRAYER_NAME, prayerName)
@@ -64,6 +71,7 @@ class AzkarFullScreenActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        isActivityVisible = true
         prayerName   = intent.getStringExtra(EXTRA_PRAYER_NAME)    ?: "Fajr"
         prayerNameAr = intent.getStringExtra(EXTRA_PRAYER_NAME_AR) ?: "الفجر"
         Log.d(TAG, "🤲 [AZKAR] Launched for $prayerName")
@@ -379,8 +387,19 @@ class AzkarFullScreenActivity : AppCompatActivity() {
         )
     }
 
+    override fun onResume() {
+        super.onResume()
+        isActivityVisible = true
+    }
+
+    override fun onPause() {
+        super.onPause()
+        isActivityVisible = false
+    }
+
     override fun onDestroy() {
         super.onDestroy()
+        isActivityVisible = false
         Log.d(TAG, "📱 [AZKAR] Activity destroyed")
     }
 }

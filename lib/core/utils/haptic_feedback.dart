@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter/services.dart' as flutter;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -10,8 +9,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// - Important feedback (errors, adhan, notifications) → vibration
 class HapticFeedback {
   HapticFeedback._();
-
-  static const MethodChannel _channel = MethodChannel('flutter/vibration');
 
   /// SharedPreferences key for vibration enabled setting
   static const String _keyVibrationEnabled = 'vibration_enabled';
@@ -82,16 +79,6 @@ class HapticFeedback {
       }
     } catch (e) {
       // Silently fail if haptic feedback is not available
-    }
-  }
-
-  /// Vibrate for notification style feedback
-  /// Always vibrates (notifications are important)
-  static Future<void> notify() async {
-    try {
-      await _channel.invokeMethod('vibrate', [50]);
-    } catch (e) {
-      // Silently fail if vibration is not available
     }
   }
 

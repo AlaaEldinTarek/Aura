@@ -11,8 +11,8 @@ Behavior-preserving rule: no UI or logic change without an approved spec.
 ## Interface
 | File | Public symbols / entry points |
 | --- | --- |
-| `login_screen.dart` | `LoginScreen()` (no params). Private: `_LoginScreenState`, top-level `_isDesktop` (unused) |
-| `signup_screen.dart` | `SignupScreen()` (no params). Private: `_SignupScreenState`, top-level `_isDesktopSignup` (unused) |
+| `login_screen.dart` | `LoginScreen()` (no params). Private: `_LoginScreenState` |
+| `signup_screen.dart` | `SignupScreen()` (no params). Private: `_SignupScreenState` |
 
 - Calls on `authStateNotifierProvider.notifier`: `signInWithEmail`, `signUpWithEmail(name:)`, `signInWithGoogle`
   (both screens, all platforms), `sendPasswordResetEmail`. Login also calls `guestModeProvider.notifier.setGuest`.
@@ -34,8 +34,6 @@ Behavior-preserving rule: no UI or logic change without an approved spec.
 - **Forgot password**: dialog pre-filled from the email field; sends via `sendPasswordResetEmail`; green snackbar.
 - **Localization**: form labels, buttons and validators use `auth_*` / `guest_mode` / `home_welcome` keys; the
   forgot-password dialog body, hint and buttons are inline `isRTL ? '…' : '…'`.
-- **Unused code**: `_showDesktopGoogleDialog` and `_step` (English-only "Google Sign-In is not available on Windows"
-  reset-password workaround) have no callers; desktop Google sign-in goes through `AuthService.signInWithGoogle`.
 
 ## Side Effects
 - Firebase Auth sign-in / sign-up / password-reset email, and (inside the notifier) Firestore user doc creation or

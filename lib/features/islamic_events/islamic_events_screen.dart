@@ -1,6 +1,4 @@
-import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../core/constants/app_constants.dart';
@@ -20,7 +18,6 @@ class IslamicEventsScreen extends ConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final primary = AppConstants.getPrimary(isDark);
-    final isDesktop = !kIsWeb && (Platform.isWindows || Platform.isMacOS || Platform.isLinux);
 
     Widget buildCard(IslamicEventWithDate e) => _EventCard(
       item: e, isDark: isDark, isArabic: isArabic, primary: primary,
