@@ -28,7 +28,6 @@ import 'profile_version_tile.dart';
 import '../../core/widgets/shimmer_loading.dart';
 import '../../core/widgets/share_card.dart';
 import '../../core/services/logout_cleanup.dart';
-import '../../core/services/notification_service.dart';
 import '../../core/services/shared_preferences_service.dart';
 import '../../core/utils/share_util.dart';
 
@@ -584,96 +583,6 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  String _getThemeModeText(AsyncValue<String> themeModeAsync, bool isArabic) {
-    final themeMode = themeModeAsync.value ?? 'system';
-    switch (themeMode) {
-      case 'light':
-        return isArabic ? 'فاتح' : 'Light';
-      case 'dark':
-        return isArabic ? 'داكن' : 'Dark';
-      default:
-        return isArabic ? 'النظام' : 'System';
-    }
-  }
-
-  void _showThemeDialog(BuildContext context, WidgetRef ref, bool isArabic) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final themeModeAsync = ref.read(themeModeProvider);
-    final currentTheme = themeModeAsync.value ?? 'system';
-
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(isArabic ? 'المظهر' : 'Theme'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.light_mode),
-              title: Text(isArabic ? 'وضع فاتح' : 'Light Mode'),
-              trailing: currentTheme == 'light'
-                  ? Icon(Icons.check, color: AppConstants.getPrimary(isDark))
-                  : null,
-              onTap: () {
-                ref.read(themeModeProvider.notifier).setThemeMode('light');
-                Navigator.of(context).pop();
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.dark_mode),
-              title: Text(isArabic ? 'وضع داكن' : 'Dark Mode'),
-              trailing: currentTheme == 'dark'
-                  ? Icon(Icons.check, color: AppConstants.getPrimary(isDark))
-                  : null,
-              onTap: () {
-                ref.read(themeModeProvider.notifier).setThemeMode('dark');
-                Navigator.of(context).pop();
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.brightness_auto),
-              title: Text(isArabic ? 'النظام' : 'System'),
-              trailing: currentTheme == 'system'
-                  ? Icon(Icons.check, color: AppConstants.getPrimary(isDark))
-                  : null,
-              onTap: () {
-                ref.read(themeModeProvider.notifier).setThemeMode('system');
-                Navigator.of(context).pop();
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.dark_mode_outlined),
-              title: Text(isArabic ? 'أسود AMOLED' : 'AMOLED Black'),
-              trailing: currentTheme == 'amoled'
-                  ? Icon(Icons.check, color: AppConstants.getPrimary(isDark))
-                  : null,
-              onTap: () {
-                ref.read(themeModeProvider.notifier).setThemeMode('amoled');
-                Navigator.of(context).pop();
-              },
-            ),
-            const Divider(),
-            Consumer(builder: (context, ref, _) {
-              final dynamicEnabled = ref.watch(dynamicColorProvider).valueOrNull ?? false;
-              return SwitchListTile(
-                secondary: const Icon(Icons.palette),
-                title: Text(isArabic ? 'ألوان النظام (Material You)' : 'System Colors (Material You)'),
-                subtitle: Text(
-                  isArabic ? 'استخدام ألوان الخلفية' : 'Use wallpaper-based colors',
-                  style: AppTypography.caption.copyWith(color: isArabic ? Colors.grey : Colors.grey[600]),
-                ),
-                value: dynamicEnabled,
-                onChanged: (value) {
-                  ref.read(dynamicColorProvider.notifier).setDynamicColor(value);
-                },
-              );
-            }),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _buildPrayerStatsSummary(BuildContext context, bool isDark, bool isArabic) {
     return FutureBuilder<Map<String, dynamic>>(
       future: _loadProfileStats(),
@@ -1020,48 +929,6 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  void _showLanguageDialog(BuildContext context, WidgetRef ref, bool isArabic) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final languageAsync = ref.read(languageProvider);
-    final currentLanguage = languageAsync.value ?? 'en';
-
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(isArabic ? 'اللغة' : 'Language'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Text('🇬🇧', style: TextStyle(fontSize: 32)),
-              title: const Text('English'),
-              trailing: currentLanguage == 'en'
-                  ? Icon(Icons.check, color: AppConstants.getPrimary(isDark))
-                  : null,
-              onTap: () {
-                ref.read(languageProvider.notifier).setLanguage('en');
-                context.setLocale(const Locale('en'));
-                Navigator.of(context).pop();
-              },
-            ),
-            ListTile(
-              leading: const Text('🇸🇦', style: TextStyle(fontSize: 32)),
-              title: const Text('العربية'),
-              trailing: currentLanguage == 'ar'
-                  ? Icon(Icons.check, color: AppConstants.getPrimary(isDark))
-                  : null,
-              onTap: () {
-                ref.read(languageProvider.notifier).setLanguage('ar');
-                context.setLocale(const Locale('ar'));
-                Navigator.of(context).pop();
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Future<void> _showLogoutDialog(BuildContext context, WidgetRef ref, bool isArabic) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -1154,37 +1021,6 @@ class _ProfileStatCard extends StatelessWidget {
             child: Text(label, style: AppTypography.caption.copyWith(fontSize: ts.scale(10.0), color: AppConstants.textMuted(isDark)), textScaler: TextScaler.noScaling),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _JumuahReminderTile extends ConsumerWidget {
-  final bool isDark;
-  final bool isArabic;
-  const _JumuahReminderTile({required this.isDark, required this.isArabic});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final enabled = ref.watch(jumuahReminderEnabledProvider);
-
-    return SettingTile(
-      icon: Icons.mosque_outlined,
-      iconColor: const Color(0xFFD4A017),
-      title: isArabic ? 'تذكير صلاة الجمعة' : "Jumu'ah Reminder",
-      subtitle: isArabic ? 'إشعار قبل حلول وقت صلاة الجمعة' : 'Get notified before Friday prayer',
-      showChevron: false,
-      trailing: Switch(
-        value: enabled,
-        activeThumbColor: AppConstants.getPrimary(isDark),
-        onChanged: (value) async {
-          await ref.read(jumuahReminderEnabledProvider.notifier).setEnabled(value);
-          if (value) {
-            await NotificationService.instance.scheduleJumuahReminder();
-          } else {
-            await NotificationService.instance.cancelJumuahReminder();
-          }
-        },
       ),
     );
   }
