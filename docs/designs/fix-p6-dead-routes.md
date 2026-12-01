@@ -1,6 +1,6 @@
 # Fix P6 dead screen, dead method and desktop banner stream — F46c, F42d (part), F18
 
-- **Status:** Draft 2026-12-01 — awaiting the owner's decision (below), then "approve phase p6-dead-routes".
+- **Status:** Option B chosen by the owner 2026-12-01 (F46c and F42d part only; F18 deferred) — awaiting "approve phase p6-dead-routes".
 - **Date:** 2026-12-01
 - **Level:** C for the code (needs this spec approved and "approve phase p6-dead-routes"); this document is level A
 - **Branch:** `fix/p6-dead-routes` (to be created from `main`)
@@ -82,7 +82,8 @@ Not changed: `totalSessions`, prefs keys, notification IDs, strings, the achieve
 
 ## Decision for the owner
 
-1. **F18 scope:**
+1. **F18 scope — answered 2026-12-01: B.** This PR does F46c and F42d part only (two commits, no device check). F18
+   stays open and gets its own spec later. Plan step 3 and the F18 device check D1 do not apply to this PR.
    - **A:** remove the stream and the whole unreachable popup system (about 300 lines, Windows build and D1).
    - **B (recommended):** keep F18 out of this PR; this PR does F46c and F42d part only, and F18 gets its own spec and
      phase because it is desktop window code.
