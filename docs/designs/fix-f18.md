@@ -76,7 +76,7 @@ Two commits.
 
 Docs (level A, same commits): `lib/features/main/README.md` (`:74, :83, :97` and the popup text),
 `.project-docs/modules/desktop.md:21`, `lib/core/services/README.md` if it names the stream.
-On the docs branch afterwards, not in this PR: `findings.md` F18 FIXED and the F34-era "popup queue can stall" line
+On the docs branch afterwards, not in this PR: `findings.md` F18 FIXED and the "Popup queue can stall" backlog line
 (`findings.md:350`) marked moot; `work-queue.md`.
 
 Not changed: the Windows toasts (adhan, pre-prayer, post-prayer check, tasks, wird, digest), the tray,
