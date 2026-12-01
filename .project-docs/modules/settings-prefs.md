@@ -24,7 +24,7 @@ Folder view: `lib/features/settings/README.md`.
 
 ## App mode
 - `AppMode.both` / `prayerOnly` / `tasksOnly`; selected at `/onboarding` (`PreferenceScreen`) and in Profile.
-  `/mode_selection` (`ModeSelectionScreen`) has no caller (F46c).
+  (The unused `/mode_selection` screen was removed, F46c.)
 - Labels differ: onboarding "Prayer Only" / "الصلاة فقط"; Profile tiles "Prayer & Quran" / "الصلاة والقرآن".
 - Bottom nav Quran tab: `showQuran = appMode == AppMode.both || appMode == AppMode.prayerOnly` (hidden only in
   `tasksOnly`). The PageView always has all 5 screens at fixed indices regardless of mode.

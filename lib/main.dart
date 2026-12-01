@@ -27,7 +27,6 @@ import 'features/splash/splash_screen.dart';
 import 'features/auth/login_screen.dart';
 import 'features/auth/signup_screen.dart';
 import 'features/onboarding/preference_screen.dart';
-import 'features/onboarding/mode_selection_screen.dart';
 import 'features/main/main_wrapper_screen.dart';
 import 'features/prayer/prayer_screen.dart';
 import 'features/prayer/prayer_tracking_screen.dart';
@@ -463,11 +462,6 @@ class AuraAppMaterial extends ConsumerWidget {
       case '/onboarding':
         return MaterialPageRoute(
           builder: (_) => const PreferenceScreen(),
-          settings: settings,
-        );
-      case '/mode_selection':
-        return MaterialPageRoute(
-          builder: (_) => const ModeSelectionScreen(),
           settings: settings,
         );
       case '/home':
