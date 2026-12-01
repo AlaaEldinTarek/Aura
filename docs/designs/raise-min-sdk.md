@@ -1,6 +1,6 @@
 # Raise the minimum Android version (MIN-1)
 
-Status: DRAFT (not approved) · Level C for MIN-1 (`android/app/build.gradle.kts`; needs "approve phase MIN-1") ·
+Status: DRAFT, value chosen: owner picked Android 10 (API 29) on 2026-12-01; NOT yet approved (needs "approve phase MIN-1") · Level C for MIN-1 (`android/app/build.gradle.kts`; needs "approve phase MIN-1") ·
 docs (A) for the doc updates · branch `chore/min-sdk` from `main` · no EGM review (one config line)
 
 ## Why
@@ -15,7 +15,8 @@ Two facts that matter for the choice:
 - The code carries version branches for old Android: about 38 `VERSION_CODES.M` (API 23), 23 `.O` (API 26), 2 `.O_MR1`
   (API 27) and 1 `.Q` (API 29) mentions in `android/app/src/main/kotlin`. Every `M` branch is already dead at minSdk 24.
 
-## Decision 1 (owner): the new minimum
+## Decision 1 (owner): the new minimum. CHOSEN 2026-12-01: option C, Android 10 (29)
+Still open: the owner has not shown the Play Console device numbers for Android 7-9; the choice was made without them.
 Fill this from the Play Console device statistics for Aura (share of installs on Android 7 / 8 / 9). I cannot see them.
 
 | Option | Android | What drops | What it gets us |
@@ -28,7 +29,7 @@ Recommendation: **C if Play Console shows Android 7-9 is a small share of instal
 numbers show many users on old phones. (This is advice on a product choice, not a technical requirement.)
 
 ## Fix (MIN-1)
-- `android/app/build.gradle.kts:45`: `minSdk = flutter.minSdkVersion` becomes `minSdk = <N>` (the chosen value), with a
+- `android/app/build.gradle.kts:45`: `minSdk = flutter.minSdkVersion` becomes `minSdk = 29`, with a
   one-line comment pointing to this spec. `compileSdk` and `targetSdk` stay as they are (36).
 - Nothing else in `lib/`, `pubspec.*` or the manifest changes. Old-version branches are NOT removed in this phase: they
   become dead code but still behave correctly.
@@ -51,14 +52,14 @@ do MIN-2 now; dead branches cost nothing at run time. If wanted later, one PR pe
 - Build: `flutter build apk --release --obfuscate --split-debug-info=build/debug-info` (a plugin that needs a HIGHER minSdk
   than ours would fail the manifest merge: `UNKNOWN` until built).
 - Check the built APK reports the new value: `aapt dump badging build/app/outputs/flutter-apk/app-release.apk | grep sdkVersion`
-  must show `sdkVersion:'<N>'` (a tool check, not a unit test).
+  must show `sdkVersion:'29'` (a tool check, not a unit test).
 - `flutter analyze` (no new issues), `flutter test`, `./gradlew :app:testDebugUnitTest`.
 - Devices (owner): install and open on the nova 5T (API 29) and the Galaxy A34 (API 36); prayer notification, adhan and the
-  Focus Mode screen still work. With option B, also one Android 8-9 phone if the owner has one (otherwise stated as not tested).
+  Focus Mode screen still work. No Android 8-9 phone is needed: they are no longer supported.
 - A phone below the new minimum must NOT see the app in Play (Play Console device catalog); that is checked in the Console.
 
 ## File boundary
 `android/app/build.gradle.kts` (one line), `.project-docs/STATE.md`, `.project-docs/reference/device-checklist.md`, this spec.
 
 ## Commit
-1. "Set the minimum Android version to <N> (MIN-1)" with the Gradle line and the doc updates.
+1. "Set the minimum Android version to 29 (MIN-1)" with the Gradle line and the doc updates.
