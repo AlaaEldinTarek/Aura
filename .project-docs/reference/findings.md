@@ -39,6 +39,7 @@ Created 2026-11-06 from analyzer run at 75d38b9 and the CLAUDE.md relocation.
   maps to 1 would replace/cancel the digest (or vice versa).
 
 ## F9 — Dart channel `com.aura.hala/silent_mode` has no Kotlin handler — VERIFIED (static)
+- **Status 2026-12-01: FIXED on `fix/f9-f23` (268418c), PR #185, not merged.** `silent_mode_service.dart` deleted (no importer in `lib/`, `test/`, `android/`); prefs keys untouched. Spec: `docs/designs/fix-f9-f23.md`.
 - **Tag: P6 cleanup (moved from settings-bridge group, spec 2026-11-09; see F49).** Unused channel with no handler;
   silent mode works natively via prefs (contracts/prefs-keys.md).
 - `silent_mode_service.dart:14` invokes `setEnabled`/`setDuration`/`cancelAll`; no Kotlin registers `silent_mode`
@@ -86,11 +87,13 @@ Created 2026-11-06 from analyzer run at 75d38b9 and the CLAUDE.md relocation.
   Comment there says "user can set actual location in Settings".
 - **Decision (user, 2026-11-06): deliberate for now** — desktop users set their location manually. Not a bug; the unused
   IP-location helpers stay until a phase decides to remove or re-enable them.
+- **Update 2026-12-01:** `fix/windows-location` (PR #183, not merged; spec `docs/designs/fix-windows-location.md`, Option 1 chosen by the owner) re-enables the IP lookup on desktop (manual, then fresh cache, then IP lookup, then stale cache, then the Mecca default). The question whether dropping the lookup was intentional is still UNKNOWN. Unit-tested only; device checks W1–W6 NOT run.
 
 ## F18 — Desktop in-app notification stream never emits — VERIFIED (static)
 - `DesktopNotificationService._notifController` (`desktop_notification_service.dart:39`) is never `add`ed to, but
   `main_wrapper_screen.dart:175` subscribes to `notificationStream` → in-app banners never show on desktop.
 - Decision (user): dead code → **P6 cleanup**.
+- **Status 2026-12-01: NOT fixed, deferred (owner chose Option B in `docs/designs/fix-p6-dead-routes.md`).** Larger than this finding says: the stream's only listener feeds the whole desktop popup system in `main_wrapper_screen.dart` (`_enqueuePopup`, `_showPopupWindow` with `windowManager` resize/move, the overlay in `build`, `_NotifPopup`; about 300 lines), which is unreachable only because the stream never emits. Removing it needs its own spec, a Windows build and a run.
 
 ## F19 — Cleanup deletes prayers marked within 20 min of adhan — code VERIFIED, impact UNVERIFIED
 - **Tag: likely user-visible bug → fix track** (with F7, F15; needs an approved spec; do not fix during refactor phases).
@@ -134,6 +137,7 @@ Verified 2026-11-06 (read-only, user picked these three):
 - achievement_service: dhikr 100/200 effectively need sessions within 30 days (:190–204).
 - desktop: tray actions may fire twice (`desktop_tray_service.dart:86–145`); "Stop Adhan" item hidden right after
   play starts (`desktop_prayer_scheduler.dart:86`); adhan/post-check toasts ignore notify flags (:83, :98).
+  **"Stop Adhan" item and the 30 s stop timeout: FIXED 2026-12-01 on `fix/adhan-stop`, PR #182, not merged** (spec `docs/designs/fix-adhan-stop.md`; unit-tested only, device checks D1–D6 NOT run).
 - auth_service: desktop OAuth has no `state` param and no loopback timeout (:144–179); email logged (:101).
 - quran_svg_service: partial download served as cached page (:41–44). rating_service: doc says khatm/records rule,
   code checks only 7-day install age (:8, :33).
@@ -159,6 +163,7 @@ Check only when a phase touches the area:
 - `HapticFeedback.notify()` (`lib/core/utils/haptic_feedback.dart:14, :90–92`) invokes `vibrate` on
   `MethodChannel('flutter/vibration')`; no handler in `android/` (grep), and it is not a Flutter engine channel →
   `MissingPluginException` swallowed, `notify()` is a no-op. Dead code candidate (P6) unless a phase wires it.
+- **Status 2026-12-01: FIXED on `fix/f9-f23` (dbbdd21), PR #185, not merged.** `notify()`, `_channel` and the unused `services.dart` import removed (no caller).
 
 ## F24 — Utils scout backlog (lib/core/utils) — UNVERIFIED
 Check only when a phase touches the area:
@@ -206,6 +211,7 @@ Check only when a phase touches the area:
   msix_version") is displayed at `lib/features/profile/profile_screen.dart:295`; `pubspec.yaml:116` has
   `msix_version: 1.0.3.114`. Manual sync step was missed (release process issue, not code logic).
 - Decision (user): **P6 cleanup**, not fix track.
+- **Status 2026-12-01: FIXED on `fix/f28` (5584d6f, 2d74eb9), PR #184, not merged.** `desktopVersion` = `1.0.3.114`; new test `test/core/constants/desktop_version_test.dart` fails if it differs from `msix_version`. Spec: `docs/designs/fix-f28.md`. Windows Settings → About check (D1) NOT run.
 
 ## F29 — Duplicate / divergent theme tokens (AppTheme vs AppConstants) — VERIFIED (static)
 - Independent copies of brand, status, spacing and font-size tokens. Same name, different value:
@@ -269,7 +275,7 @@ Check only when a phase touches the area:
 - **(d) Tutorial retry never stops after dispose** — **Tag: P4 (Home decomposition).** `_launchTutorialWhenActive` re-schedules itself every 300 ms while
   `!mounted` (`:97–101, :110–113`); a disposed State never remounts and `_pendingTutorialLaunch` is not cleared.
 - **(e) Unused code**: `_buildDailyProgressRing` (`:1755`), `_buildRecentActivity` / `_getRecentRecords` (`:1853, :1951`),
-  `_getPrayerEmoji` (`:243`) have no callers. **Tag: P6 cleanup.**
+  `_getPrayerEmoji` (`:243`) have no callers. **Tag: P6 cleanup.** **FIXED 2026-12-01 on `fix/p6-unused-screens` (25bd0fb), PR #186, not merged.**
 - **(f) Prayer-screen countdown ring shows "Zuhr" on Friday** — **Tag: fix track, LOW.** `CircularCountdownTimer` at `prayer_screen.dart:762` passes
   `prayerName: isArabic ? nextPrayer.nameAr : nextPrayer.name`; raw canonical name is never "Jumu'ah". Same family as F26 / F32c.
   DEVICE-VERIFIED nova 5T 2026-11-26 simulated Friday (found during S-F32c check). Fix: use `getPrayerDisplayName` (CLAUDE.md rule). **FIXED — fix/f32bdf.**
@@ -402,7 +408,7 @@ Check only when a phase touches the area:
   Only if Firestore holds ids no longer in `AchievementDefinitions.all`.
 - **(b) Inline EN/AR strings** — **Tag: fix track, LOW.** title, header and category names (`:73, :105, :113–115,
   :147–154`) bypass `.tr()`.
-- **(c) `_totalAchievements` is set but never read** (`:23, :42`) — **Tag: P6.**
+- **(c) `_totalAchievements` is set but never read** (`:23, :42`) — **Tag: P6.** **FIXED 2026-12-01 on `fix/p6-unused-screens` (9fd786b), PR #186, not merged.**
 - Backlog (UNVERIFIED, check when a phase touches it): badge width from `MediaQuery` screen width (`:261`) may be
   wrong inside the desktop shell pane; load errors show as "0 earned" with no message (`:46–48`); deprecated
   `withOpacity`.
@@ -422,6 +428,7 @@ Check only when a phase touches the area:
 - **(c) Inline EN/AR strings** in the forgot-password dialog (`login_screen.dart:245–282`) — **Tag: fix track, LOW.**
 - **(d) Dead code** — **Tag: P6.** `_showDesktopGoogleDialog`, `_step`, `_isDesktop` (login), `_isDesktopSignup`
   (signup); desktop Google sign-in now goes through `AuthService.signInWithGoogle` (`auth_service.dart:88`).
+  **FIXED 2026-12-01 on `fix/p6-unused-screens` (1c6eff9), PR #186, not merged.**
 - **(e) Contract doc gap** — **RESOLVED 2026-11-07** (keys added to prefs-keys.md). `is_guest`
   (`AppConstants.keyIsGuest`) and `pending_guest_migration_uid` (`auth_provider.dart:138`) were missing.
 
@@ -434,7 +441,7 @@ Check only when a phase touches the area:
   visible after midnight until the app process restarts.
 - **(c) Inline EN/AR strings** (title, tabs, header) — **Tag: fix track, LOW.**
 - **(d) Dead code** — **Tag: P6.** `AzkarState.totalSessions` is written (`_onSessionComplete`) but never read;
-  `AzkarNotifier.resetDay` has no callers.
+  `AzkarNotifier.resetDay` has no callers. **Part FIXED 2026-12-01: `resetDay` removed on `fix/p6-dead-routes` (PR #187, not merged). `totalSessions` NOT removed: it is saved in the Azkar JSON (`azkar.dart:252, :267`), so removing it changes stored data and needs its own approved spec.**
 - Backlog (UNVERIFIED): `totalSessions` also grows on every un-tick/re-tick of the last item; deprecated
   `withOpacity`.
 - Contract doc gap — **RESOLVED 2026-11-07**: `azkar_state` / `azkar_streak_date` added to prefs-keys.md.
@@ -467,7 +474,7 @@ Check only when a phase touches the area:
   not advance until the app restarts. Also affects the Home event card (`daysUntil <= 30` filter).
 - **(b) Hijri date shown with Western digits in Arabic UI** — **Tag: fix track, LOW.** `_hijriLabel`
   (`islamic_events_screen.dart:73–76`) uses `HijriDate.formatAr` directly; it returns raw digits (see F24 backlog).
-- **(c) Unused `isDesktop` + `Platform` / `kIsWeb` imports** (`:1, :3, :23`) — **Tag: P6.**
+- **(c) Unused `isDesktop` + `Platform` / `kIsWeb` imports** (`:1, :3, :23`) — **Tag: P6.** **FIXED 2026-12-01 on `fix/p6-unused-screens` (e7ff547), PR #186, not merged.**
 - Backlog (UNVERIFIED): event dates rely on the arithmetic `HijriDate` (F24: possible off-by-one, `day` 0 at year
   boundary) and may differ from local sighting by 1–2 days; multi-day events (e.g. first 10 days of Dhul Hijjah)
   show only their first day, then jump to next year; Arabic "بعد $n يوم" uses singular يوم for every n; inline
@@ -484,7 +491,7 @@ Check only when a phase touches the area:
   saves them (`_finish`, `:233–238`). Fresh installs are unaffected (defaults match).
 - **(b) Inline EN/AR strings** throughout the wizard — **Tag: fix track, LOW.**
 - **(c) Dead code** — **Tag: P6.** `ModeSelectionScreen` / route `/mode_selection` (no navigator); no-op
-  `ctx.findAncestorStateOfType<State>()` in `_finish` (`:235–236`).
+  `ctx.findAncestorStateOfType<State>()` in `_finish` (`:235–236`). **FIXED 2026-12-01 on `fix/p6-dead-routes` (4beaf46), PR #187, not merged** (screen and route removed).
 - Backlog (UNVERIFIED): `_finish` swallows every error with no message (`:247`); no `PopScope`, so system back on
   steps 1–4 leaves onboarding (exits the app after sign-in, cancels guest from Login); progress-bar margin uses
   `right:` (ignores RTL); carousel marketing claims ("9 scholarly methods", "Silences all notifications") not checked
@@ -500,7 +507,7 @@ Check only when a phase touches the area:
 - **(c) Raw error text** — **Tag: fix track, LOW.** `'Error: $e'` snackbars in edit-name / change-password (`:902, :957`).
 - **(d) Inline EN/AR strings** for most labels — **Tag: fix track, LOW.**
 - **(e) Dead code** — **Tag: P6.** `_showThemeDialog`, `_getThemeModeText`, `_showLanguageDialog`,
-  `_JumuahReminderTile` have no callers (theme / language / Jumu'ah live in Settings).
+  `_JumuahReminderTile` have no callers (theme / language / Jumu'ah live in Settings). **FIXED 2026-12-01 on `fix/p6-unused-screens` (412ded5), PR #186, not merged.**
 - **(f) Logout has no defined destination** — **Tag: fix track, group "sign-in & onboarding flow" (with F41a, F46a;
   user 2026-11-07). The fix spec must define logout behavior.** **Status 2026-11-09: FIXED on `fix/signin-onboarding` (3552c52): logout → Login with the stack cleared when no user is signed in afterwards; local data kept (F59); not merged; S36 pending (Android + Windows).** `_showLogoutDialog` only calls `signOut()`
   (`:1035–1037`); nothing navigates (no auth listener in `main_wrapper_screen.dart`). The shell stays open on
@@ -592,7 +599,7 @@ Check only when a phase touches the area:
 ## F50 — Splash screen (lib/features/splash) — code VERIFIED (static), impact UNVERIFIED
 - **(a) Unused permission helper** — **Tag: P6.** `_requestNotificationPermission` (`splash_screen.dart:37–44`) has
   no caller (`initState` comment says permission is requested after onboarding); it is the only use of the
-  `notification_service.dart` import.
+  `notification_service.dart` import. **FIXED 2026-12-01 on `fix/p6-unused-screens` (c556691), PR #186, not merged.**
 - **(b) Routing depends on the 2.5 s delay, not on state readiness** — **Tag: fix track LOW, group
   "sign-in & onboarding flow" (user 2026-11-07).** **Status 2026-11-09: FIXED on `fix/signin-onboarding` (620a394): notifiers start as loading, Splash waits for all three inputs and navigates once; unit-tested; not merged.** `FirstLaunchNotifier` / `GuestModeNotifier` start as
   `AsyncValue.data(true)` / `data(false)` (`preferences_provider.dart:196–199, :225–228`), so the

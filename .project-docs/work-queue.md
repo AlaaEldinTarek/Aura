@@ -60,19 +60,19 @@
 
 ## Phase 5 — P6 cleanup (low priority)
 
-- [ ] F9
-- [ ] F16 (if S19 passes)
-- [ ] F18
-- [ ] F23
-- [ ] F28
-- [ ] F32e
-- [ ] F40c
-- [ ] F41d
-- [ ] F42d
-- [ ] F45c
-- [ ] F46c
-- [ ] F47e
-- [ ] F50a
+- [ ] F9 — SilentModeService removed: PR #185 open (not merged), 2026-12-01; spec docs/designs/fix-f9-f23.md; full `flutter test` 1044 pass, analyze 0 errors; no device check applies
+- [ ] F16 (if S19 passes) — blocked on device check S19
+- [ ] F18 — NOT started. Spec docs/designs/fix-p6-dead-routes.md (owner chose to defer, 2026-12-01): removing the dead stream also makes the whole desktop popup system in `main_wrapper_screen.dart` unreachable (about 300 lines, `windowManager` resize/move code); needs its own spec, a Windows build and a run
+- [ ] F23 — HapticFeedback.notify and the flutter/vibration channel removed: PR #185 open (not merged), 2026-12-01
+- [ ] F28 — desktopVersion set to 1.0.3.114 plus a drift test against msix_version: PR #184 open (not merged), 2026-12-01; spec docs/designs/fix-f28.md; test passes; device check D1 (Windows Settings → About) not run
+- [ ] F32e — PR #186 open (not merged), 2026-12-01; spec docs/designs/fix-p6-unused-screens.md; full `flutter test` 1044 pass, analyze 401 issues / 0 errors
+- [ ] F40c — PR #186 (same PR as F32e)
+- [ ] F41d — PR #186 (same PR as F32e)
+- [ ] F42d — part done: `AzkarNotifier.resetDay` removed, PR #187 open (not merged), 2026-12-01; `AzkarState.totalSessions` NOT touched (saved in the Azkar JSON; needs its own approved spec)
+- [ ] F45c — PR #186 (same PR as F32e)
+- [ ] F46c — ModeSelectionScreen and the /mode_selection route removed: PR #187 open (not merged), 2026-12-01; spec docs/designs/fix-p6-dead-routes.md; full `flutter test` 1044 pass, analyze 413 issues / 0 errors
+- [ ] F47e — PR #186 (same PR as F32e)
+- [ ] F50a — PR #186 (same PR as F32e)
 - [ ] F51q
 - [ ] F52o
 
@@ -80,7 +80,8 @@
 
 ## Deferred / follow-ups
 
-- [ ] fix/adhan-stop — keep tray "Stop Adhan" until playback ends + diagnose 30 s timeout
+- [ ] fix/adhan-stop — keep tray "Stop Adhan" until playback ends + 30 s timeout fix: PR #182 open (not merged), 2026-12-01; spec docs/designs/fix-adhan-stop.md; unit-tested only, device checks D1–D6 not run (debug build needed for the tray Test Notification item)
+- [ ] fix/windows-location — Windows location chain (manual, cached, IP lookup, stale, Mecca default): PR #183 open (not merged), 2026-12-01; spec docs/designs/fix-windows-location.md; unit-tested only, device checks W1–W6 not run; whether `ipapi.co` answers from the owner's PC is UNVERIFIED
 - [ ] Remove tray_quit_log.txt temp file (after owner go-ahead)
 - [ ] Play Store upload — one final release after all edits done (new version + build > 60)
 - [ ] F55 pin-tasks — parked until feature work starts (branch wip/crazy-haibt-tasks deleted 2026-11-28, last commit e4b1d5c)
