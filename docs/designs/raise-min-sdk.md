@@ -1,6 +1,6 @@
 # Raise the minimum Android version (MIN-1)
 
-Status: DRAFT, value chosen: owner picked Android 10 (API 29) on 2026-12-01; NOT yet approved (needs "approve phase MIN-1") · Level C for MIN-1 (`android/app/build.gradle.kts`; needs "approve phase MIN-1") ·
+Status: APPROVED (owner 2026-12-01, "Approve MIN-1", value 29) · Level C for MIN-1 (`android/app/build.gradle.kts`; needs "approve phase MIN-1") ·
 docs (A) for the doc updates · branch `chore/min-sdk` from `main` · no EGM review (one config line)
 
 ## Why
