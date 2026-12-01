@@ -1,6 +1,6 @@
 # Fix F28 — the Windows Profile screen shows a stale version
 
-- **Status:** Draft 2026-12-01 — awaiting the owner's decision (below), then "approve phase f28".
+- **Status:** Option 1 chosen by the owner 2026-12-01 — awaiting "approve phase f28".
 - **Date:** 2026-12-01
 - **Level:** C for the code (needs this spec approved and "approve phase f28"); this document is level A
 - **Branch:** `fix/f28` (to be created from `main`)
@@ -61,4 +61,4 @@ Not changed: any UI layout, strings, prefs, Android code.
 
 ## Decision for the owner
 
-1. Option 1 (constant + drift test) or Option 2 (constant only)?
+1. Option 1 (constant + drift test) or Option 2 (constant only)? **Answered 2026-12-01: Option 1.**
