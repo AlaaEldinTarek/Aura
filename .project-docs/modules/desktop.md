@@ -11,6 +11,8 @@ Add-AppxPackage -Path "build\windows\x64\runner\Release\aura_app.msix" -ForceApp
 - Every Windows build that replaces an installed package needs a strictly higher `msix_version` in `pubspec.yaml`
   (format `major.minor.patch.build`). Increment the last segment for each reinstall during development.
 - Series `1.0.3.x`; current `1.0.3.114` (STATE.md tracks the live value).
+- `AppConstants.desktopVersion` (shown in Profile → About on Windows) must change in the same commit as `msix_version`;
+  `test/core/constants/desktop_version_test.dart` fails if they differ (F28).
 
 ## Desktop services
 - `lib/core/services/desktop_notification_service.dart` — singleton (Windows/macOS/Linux) showing toasts via
