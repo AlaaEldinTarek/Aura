@@ -184,3 +184,45 @@ shrink its margin to the gray frame (not possible with RemoteViews margins on ev
 Source test: the Android 12+ layouts under `res/layout-v31/` have no `android:background`; the default layouts keep theirs;
 `collapsedLayoutId`-style picker returns v31 layouts only when `SDK_INT >= 31`. Device: A34 collapsed and expanded in light and
 dark phone themes, AND the nova 5T unchanged.
+
+## A34-5: the full-screen adhan buttons touch the navigation bar (VERIFIED on device, cause UNVERIFIED)
+
+Added at the owner's request on 2026-12-01 after a test adhan on the A34 (SM-A346E, Android 16, 3-button bar).
+
+### Problem
+On `AdhanFullScreenActivity` ("الظهر" screen) the two buttons "إيقاف الاهتزاز" / "إبقاء الاهتزاز" end flush against the top of the
+navigation bar: their bottom edge is at the bar's edge, with no gap. The "X" dismiss button at the top right also reaches into the
+status-bar row beside the clock.
+
+### Cause (UNVERIFIED, strong evidence)
+The app targets API 36 and `MainActivity` calls `enableEdgeToEdge()`; on Android 15+ every activity is drawn behind the system
+bars. `AdhanFullScreenActivity` never reads the system-bar insets (no `WindowInsets` handling in the file). In
+`res/layout/activity_adhan_fullscreen.xml` the button row has `layout_marginBottom="48dp"` and the X button `layout_marginTop="16dp"`.
+48 dp is about the height of the 3-button bar, so the row ends exactly at the bar. Same cause as A34-2.
+
+### Fix (proposal)
+- In `AdhanFullScreenActivity`, read the system-bar insets (`ViewCompat.setOnApplyWindowInsetsListener` on the root) and add the
+  bottom inset to the button row's bottom margin and the top inset to the X button's top margin. The existing 48 dp / 16 dp stay as
+  the minimum gaps. Nothing else in the layout or the adhan flow changes.
+- Gate (decision 7): the insets are applied only on Android 15+ (`SDK_INT >= 35`), where the forced edge-to-edge makes them
+  matter; below that the screen stays exactly as today, so the nova 5T (API 29) is not touched. The pure rule
+  `adhanInsetsToApply(sdkInt, top, bottom)` returns (0, 0) below 35 and is unit-tested.
+- NOT changed: how and when the activity launches (CLAUDE.md: `AdhanFullScreenActivity` must keep launching at azan time),
+  its window flags, the audio, the two buttons' actions, notification ids and channels, prefs, log tags.
+
+### Decision 7 (owner)
+(a) Gate to Android 15+ (recommended, nova 5T unchanged), or (b) apply the insets on every Android version (one code path; on
+API 29 the insets are likely already 0, but that is `UNKNOWN` until seen on the nova 5T).
+
+### Not covered (UNVERIFIED, to look at on the A34, each its own phase if confirmed)
+`AzkarFullScreenActivity` (built in code), `FocusModeActivity`, `PostCheckPopupActivity`: same edge-to-edge cause likely, not seen yet.
+
+### Tests and verification
+- Kotlin unit test for `adhanInsetsToApply` (API 29 and 34 give 0; API 35 and 36 pass the insets through).
+- Source test: `activity_adhan_fullscreen.xml` still has the 48 dp and 16 dp margins; the activity registers an insets listener.
+- Device (owner): fire the test adhan (Profile > version row x7 > Fire test adhan) on the A34: the buttons have a visible gap above the
+  bar and the X clears the status bar; and on the nova 5T: the screen looks the same as before. The adhan still launches and plays.
+
+### File boundary
+`android/app/src/main/kotlin/com/aura/hala/AdhanFullScreenActivity.kt`, a Kotlin test file, a source test, `.project-docs/modules/notifications-native.md`.
+No layout edit unless the listener needs view ids already present.
