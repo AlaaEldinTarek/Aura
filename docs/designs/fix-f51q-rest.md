@@ -1,6 +1,6 @@
 # Fix F51q (rest) — dead Kotlin code in live receivers and services
 
-- **Status:** Decisions made 2026-12-01 (all five as recommended) — awaiting "approve phase f51q-p1" and, separately, "approve phase f51q-p2".
+- **Status:** Decisions made 2026-12-01 (all five as recommended). P1 and P2 both approved and implemented 2026-12-01 on `fix/f51q-rest`, PR #191 (seven commits, not merged). Device checks D1, D2, D3 NOT run.
 - **Date:** 2026-12-01
 - **Level:** C for the code (needs this spec approved and one "approve phase" per phase); this document is level A
 - **Branch:** `fix/f51q-rest` (to be created from `main`); P1 and P2 are separate sets of commits, approved separately
