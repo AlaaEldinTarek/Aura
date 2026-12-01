@@ -11,6 +11,7 @@ void main() {
 
     expect(match, isNotNull, reason: 'msix_version not found in pubspec.yaml');
     expect(AppConstants.desktopVersion, match!.group(1),
-        reason: 'Change AppConstants.desktopVersion together with msix_version');
+        reason:
+            'Change AppConstants.desktopVersion together with msix_version');
   });
 }
