@@ -19,14 +19,20 @@ void main() {
   ];
 
   for (final n in names) {
-    test('$n.xml exists, has title + time, and none of the tall-view parts',
+    test('$n.xml has app name, both logos, title and time (no "until" row)',
         () {
       final x = read('$layouts/$n.xml');
-      expect(x, contains('@+id/notification_title'));
-      expect(x, contains('@+id/notification_time'));
-      // The service never fills these on the collapsed view, so they must not exist.
-      expect(x, isNot(contains('notification_header')));
-      expect(x, isNot(contains('notification_logo')));
+      // The collapsed card repeats the expanded card's app name and logo (owner request).
+      for (final id in [
+        'notification_small_icon',
+        'notification_header',
+        'notification_logo',
+        'notification_title',
+        'notification_time',
+      ]) {
+        expect(x, contains('@+id/$id'), reason: '$n: $id');
+      }
+      // The service never fills this on the collapsed view, so it must not exist there.
       expect(x, isNot(contains('notification_until')));
       expect(x, contains('android:maxLines="1"'));
     });

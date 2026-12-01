@@ -573,8 +573,10 @@ class PrayerForegroundService : Service() {
                 val untilText = if (isArabic) "حتى موعد الأذان" else "Until Azan"
 
                 val contentView = buildContentView(isArabic)
-                contentView.setTextViewText(R.id.notification_header, if (isArabic) "هالة - $nextPrayerText" else "Aura - $nextPrayerText")
-                loadPrayerIcon()?.let { contentView.setImageViewBitmap(R.id.notification_logo, it) } // clock-based for normal mode
+                val normalHeader = if (isArabic) "هالة - $nextPrayerText" else "Aura - $nextPrayerText"
+                val normalLogo = loadPrayerIcon() // clock-based for normal mode
+                contentView.setTextViewText(R.id.notification_header, normalHeader)
+                normalLogo?.let { contentView.setImageViewBitmap(R.id.notification_logo, it) }
                 contentView.setTextViewText(R.id.notification_title, prayerName)
                 contentView.setTextViewText(R.id.notification_time, timeString)
                 contentView.setViewVisibility(R.id.notification_until, android.view.View.VISIBLE)
@@ -582,7 +584,7 @@ class PrayerForegroundService : Service() {
 
                 notificationBuilder
                     .setContentTitle("Aura - $nextPrayerText")
-                    .setCustomContentView(buildCollapsedView(isArabic, prayerName, timeString))
+                    .setCustomContentView(buildCollapsedView(isArabic, normalHeader, normalLogo, prayerName, timeString))
                     .setCustomBigContentView(contentView)
 
                 Log.d(TAG, "📱 [NOTIFICATION] Normal mode: $prayerName in $timeString")
@@ -610,7 +612,8 @@ class PrayerForegroundService : Service() {
         contentView.setTextViewText(R.id.notification_header, headerText)
 
         // Prayer icon — always mosque icon during adhan mode (iqama countdown + after)
-        loadMosqueIcon()?.let { contentView.setImageViewBitmap(R.id.notification_logo, it) }
+        val adhanLogo = loadMosqueIcon()
+        adhanLogo?.let { contentView.setImageViewBitmap(R.id.notification_logo, it) }
 
         // Prayer name — show Jumu'ah on Fridays for Zuhr
         val displayName = getDisplayPrayerName(prayerName, prayerNameAr, isArabic)
@@ -650,7 +653,7 @@ class PrayerForegroundService : Service() {
 
         builder
             .setContentTitle(headerText)
-            .setCustomContentView(buildCollapsedView(isArabic, displayName, timeText))
+            .setCustomContentView(buildCollapsedView(isArabic, headerText, adhanLogo, displayName, timeText))
             .setCustomBigContentView(contentView)
 
         Log.d(TAG, "📱 [ADHAN_MODE] $prayerName | iqamaArrived=$isIqamaArrived | time=$timeText")
@@ -671,7 +674,8 @@ class PrayerForegroundService : Service() {
         contentView.setTextViewText(R.id.notification_header, headerText)
 
         // Mosque icon for reminder mode
-        loadMosqueIcon()?.let { contentView.setImageViewBitmap(R.id.notification_logo, it) }
+        val reminderLogo = loadMosqueIcon()
+        reminderLogo?.let { contentView.setImageViewBitmap(R.id.notification_logo, it) }
 
         val displayName = getDisplayPrayerName(prayerName, prayerNameAr, isArabic)
         val reminderPrefs = getSharedPreferences("aura_prayer_times", Context.MODE_PRIVATE)
@@ -684,7 +688,7 @@ class PrayerForegroundService : Service() {
             contentView.setViewVisibility(R.id.notification_until, android.view.View.GONE)
             builder
                 .setContentTitle(headerText)
-                .setCustomContentView(buildCollapsedView(isArabic, preTitle, preBody))
+                .setCustomContentView(buildCollapsedView(isArabic, headerText, reminderLogo, preTitle, preBody))
                 .setCustomBigContentView(contentView)
             Log.d(TAG, "⏰ [REMINDER_MODE] pre-prayer $prayerName (information only)")
             return
@@ -712,7 +716,7 @@ class PrayerForegroundService : Service() {
 
         builder
             .setContentTitle(headerText)
-            .setCustomContentView(buildCollapsedView(isArabic, titleText, timeText))
+            .setCustomContentView(buildCollapsedView(isArabic, headerText, reminderLogo, titleText, timeText))
             .setCustomBigContentView(contentView)
 
         Log.d(TAG, "⏰ [REMINDER_MODE] $prayerName | ${minsRemaining}min until azan")
@@ -730,8 +734,16 @@ class PrayerForegroundService : Service() {
      * usual layout. Both fill the same text ids, so every mode sets its data the
      * same way and the data stays when the buttons go.
      */
-    private fun buildCollapsedView(isArabic: Boolean, title: CharSequence, time: CharSequence): RemoteViews {
+    private fun buildCollapsedView(
+        isArabic: Boolean,
+        header: CharSequence,
+        logo: Bitmap?,
+        title: CharSequence,
+        time: CharSequence
+    ): RemoteViews {
         val view = RemoteViews(packageName, collapsedLayoutId(isDarkTheme(), isArabic))
+        view.setTextViewText(R.id.notification_header, header)
+        logo?.let { view.setImageViewBitmap(R.id.notification_logo, it) }
         view.setTextViewText(R.id.notification_title, title)
         view.setTextViewText(R.id.notification_time, time)
         return view

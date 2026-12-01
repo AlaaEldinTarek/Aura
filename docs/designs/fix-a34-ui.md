@@ -26,8 +26,13 @@ view about 64 dp, and One UI crops the rest. The card also draws its own header 
 under the system's app row, so the information is repeated.
 
 ### Fix (proposal)
-- Add a compact collapsed layout (target 64 dp or less): prayer name above the countdown, as two short single-line rows
-  (changed from "one row" during A34-1: the reminder texts are sentences and a single row would truncate them), with no header and no logo,
+- Add a compact collapsed layout (target 64 dp or less, built: about 56 dp). AMENDED by the owner on 2026-12-01 after seeing
+  it on the A34: the collapsed card must also show the app name and both logos, like the expanded card. So it is two rows:
+  a header row (small logo + "هالة - الصلاة القادمة") and a content row (prayer logo, prayer name, countdown). Name and
+  countdown share one line; a long reminder sentence is cut with "…" when collapsed and shown in full when expanded. Earlier
+  drafts had no header and no logo; that was decision 1 (default), now overridden.
+  The system's own app name ("Aura - هالة") and big app icon are drawn by Android around the card; the collapsed card shows
+  the icon but not the name, and an app cannot change that,
   in the same four variants as today (dark / light x LTR / RTL): `notification_collapsed*.xml`.
 - Use it for `setCustomContentView` only. `setCustomBigContentView` keeps the current layouts (the expanded card looks
   right and keeps the Stop / Keep Vibration buttons).
@@ -111,3 +116,71 @@ Nothing is reported as passed unless it ran.
 
 ## Open
 - More A34 findings (other screens, other notifications) are added as separate phases once the owner has shown them.
+
+## Effect on the nova 5T (Android 10, 360 dp) and other phones
+The owner asked (2026-12-01) whether these edits change the look made for the nova 5T. Answer, by phase:
+- A34-2 (sheet): no change where there is no bottom inset (the test pins the 32 dp padding without a bar). With a bar or
+  gesture inset it moves up by the inset. The list scrolls only if taller than 90% of the screen.
+- A34-1 (collapsed notification): it DOES change the nova 5T's collapsed card, because the new layout is used on every
+  Android version. How the old tall layout looked collapsed on Android 10 is `UNKNOWN` (not seen). Decision 4 below.
+- A34-3 (RTL flag) and A34-4 (card color): written so the nova 5T look does not change (see their gates).
+
+### Decision 4 (owner): who gets the compact collapsed card?
+(a) Every phone (current build; simplest, one layout path), or (b) Android 12+ only (`Build.VERSION.SDK_INT >= 31`), so
+older phones such as the nova 5T keep exactly today's collapsed card. Default if the owner does not choose: (a), but the
+owner must see it on the nova 5T before merge; if it looks worse there, switch to (b), a one-line gate in
+`collapsedLayoutId` call sites.
+
+## A34-3: the notification frame is drawn left-to-right in Arabic (VERIFIED on device, cause strong)
+
+### Problem
+With the phone set to Arabic, other apps' notifications mirror (logo on the right, expand arrow on the left). Aura's card has
+the logo on the left and the arrow on the right.
+
+### Cause
+The manifest has no `android:supportsRtl="true"`; the installed package shows no RTL flag. Without it Android runs the app in
+RTL-compatibility mode: it draws the system frame left-to-right and IGNORES every `android:layoutDirection` / `textDirection`
+in the app's layouts. Consequence for any fix: the 12 `*_rtl.xml` notification layouts were hand-ordered for a left-to-right
+render (their `layoutDirection="rtl"` is ignored today), and the 15 layouts without a direction would start to follow the
+phone's language. Turning the flag on without care would mirror and break every native card, widget and activity.
+
+### Fix (proposal, only if the owner wants the frame mirrored)
+- Add `android:supportsRtl="true"` to `<application>`.
+- In the same commit pin every layout in `res/layout/` (57 files) with `android:layoutDirection="ltr"` on its root, so the
+  inside of each card, widget and native screen renders exactly as today. Only the system frame then mirrors.
+  The `layoutDirection="rtl"` / `textDirection="rtl"` on the 12 RTL files change to `ltr` / are removed (they are ignored
+  today, and must stay ignored).
+- Programmatic views need a look: `AzkarFullScreenActivity.kt` sets `window.decorView.layoutDirection = RTL` (line 90) and
+  LTR on two views (lines 215, 233), and `FocusModeService.kt` / `PostCheckPopupActivity.kt` add views in code. Under the flag
+  these lines start to work, so each must be checked on a device (`UNKNOWN` until then).
+- Test (source): every `res/layout/*.xml` root has `layoutDirection="ltr"`; the manifest has `supportsRtl="true"`.
+
+### Risk and decision 5 (owner)
+Blast radius is the whole native UI (about 57 layouts, 3 programmatic screens) for a cosmetic gain (logo side of the frame).
+It also changes the nova 5T's native screens if anything is missed. Options: (a) do it with the pin and a full device pass on
+BOTH phones (cost: high), or (b) skip it and accept the left-to-right frame. Recommended: (b) unless the owner wants it.
+
+## A34-4: the system gray card around Aura's black layout (VERIFIED on device)
+
+### Problem
+On the A34 the custom view (own black background) sits inside the system's gray notification card, so there is a black box
+in a gray frame. The frame is drawn by Android / One UI from Android 12; an app cannot recolor it (`setColor` is ignored).
+
+### Fix (proposal, Android 12+ only)
+- On API 31+, use layouts with NO background drawable and system text styles
+  (`@android:style/TextAppearance.Material.Notification.Title` / `.Line2`) so the card's own color shows through and the text
+  is readable in light and dark. The gold countdown (#F5B301) stays.
+- On API 30 and below (nova 5T) keep today's layouts and black background: before Android 12 there is no system card around a
+  custom view, so the black fill is the intended look there.
+- The card then follows the PHONE's theme, not Aura's light/dark setting. Decision 6 below.
+- Applies to the collapsed and expanded layouts of this notification only; the other notifications (azkar, daily summary,
+  jumuah, post-check, task reminder) are not changed in this phase.
+
+### Decision 6 (owner)
+(a) Transparent on Android 12+ (card follows the phone's theme; recommended, simplest), or (b) keep the black box and only
+shrink its margin to the gray frame (not possible with RemoteViews margins on every device; `UNKNOWN`).
+
+### Tests and verification
+Source test: the Android 12+ layouts under `res/layout-v31/` have no `android:background`; the default layouts keep theirs;
+`collapsedLayoutId`-style picker returns v31 layouts only when `SDK_INT >= 31`. Device: A34 collapsed and expanded in light and
+dark phone themes, AND the nova 5T unchanged.
