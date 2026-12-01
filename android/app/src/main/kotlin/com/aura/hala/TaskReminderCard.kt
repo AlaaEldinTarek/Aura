@@ -137,6 +137,35 @@ object TaskReminderCard {
         return ids.joinToString(",")
     }
 
+    /**
+     * F51t: true when a notification is the task card of [taskId]: it carries the card mark and the same task id in its
+     * own extras. A blank [taskId] never matches (a card posted without an id must not be cancelled by accident).
+     */
+    fun isCardOfTask(isCard: Boolean, cardTaskId: String?, taskId: String): Boolean =
+        isCard && taskId.isNotBlank() && cardTaskId == taskId
+
+    /**
+     * F51t: remove the task card of [taskId] when the user says Done in Focus Mode. The card id is Dart's
+     * (`4000 + hash % 1000`), which native code cannot compute, so the card is found by its own extras and cancelled
+     * through [TaskReminderReceiver.cancel], the same call the card's Done button uses (card plus any pending
+     * Remind Later alarm). The task itself is completed by the app later (`focus_completed_task_id`).
+     */
+    fun cancelForTask(context: Context, taskId: String) {
+        if (taskId.isBlank() || Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
+        try {
+            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+            for (sbn in nm.activeNotifications) {
+                if (sbn.packageName != context.packageName) continue
+                val extras = sbn.notification.extras
+                if (!isCardOfTask(extras.getBoolean(EXTRA_MARK, false), extras.getString(EXTRA_TASK_ID), taskId)) continue
+                TaskReminderReceiver.cancel(context, sbn.id)
+                Log.d(TAG, "🗑️ Focus Done: cancelled task card id=${sbn.id} task=$taskId")
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "❌ cancelForTask failed: ${e.message}")
+        }
+    }
+
     fun layoutId(dark: Boolean, isArabic: Boolean): Int = ThemedNotification.pickLayout(
         dark, isArabic,
         R.layout.notification_task_reminder, R.layout.notification_task_reminder_dark,

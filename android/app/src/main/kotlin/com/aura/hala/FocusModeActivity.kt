@@ -480,6 +480,8 @@ class FocusModeActivity : AppCompatActivity() {
             .putBoolean("focus_task_was_completed", true)
             .apply()
         Log.d(TAG, "[FOCUS] Task $taskId marked done in SharedPreferences")
+        // F51t: the task is completed by the app later; remove its reminder card now.
+        TaskReminderCard.cancelForTask(this, taskId)
     }
 
     // --- Restart Options ---

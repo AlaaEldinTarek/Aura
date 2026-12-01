@@ -31,5 +31,8 @@ Verified against code 2026-11-07 (reference/2026-11-07_DRIFT_REPORT.md). Native 
 ## Prefs
 - `${packageName}_preferences` is used ONLY by Focus Mode (native handoff): `focus_completed_task_id`,
   `focus_task_was_completed` (read and cleared by `getFocusCompletedTaskId`).
+- **Focus "Done"** (`FocusModeActivity.markTaskDone`, `FocusModeService` `ACTION_TASK_DONE`): saves the completion for the app and
+  removes the task's reminder card at once (`TaskReminderCard.cancelForTask`: finds the card by its own extras, cancels via
+  `TaskReminderReceiver.cancel`, F51t). The task itself is completed when the Tasks screen next opens, with `onlyComplete: true`.
 - `aura_focus_state`: start timestamp (write-only, F51q). `aura_focus_mode` (`completed_task_id`, `completed_at`) is
   written only by the dead branch. See contracts/prefs-keys.md.

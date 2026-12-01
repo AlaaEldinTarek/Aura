@@ -36,7 +36,7 @@ Navigation in: FAB tap → `_QuickAddSheet`; FAB long-press / Edit → `/task_fo
 - **Calendar view** (`table_calendar`, month only, now ±365 days) shows all tasks and ignores the category, tag and
   search filters. The list and calendar are the only view modes; `_buildTaskGrid` is a Column, not a grid.
 - **Day rollover**: `_midnightTimer` fires at local 00:00 and on resume after a date change, then invalidates both
-  providers. On resume `_checkFocusTaskCompleted` completes a task that native Focus Mode finished.
+  providers. On resume `_checkFocusTaskCompleted` completes a task that native Focus Mode finished (`onlyComplete: true`: an already completed task stays completed, F51t).
 - **Completion** (`_toggleTask`): there is a single screen-wide `_isToggling` guard. A completed id stays visible for
   1.5 s (`_recentlyCompleted`). The celebration shows when the last incomplete task that is due today or undated is
   completed. It runs 800 ms later and is removed after 3 s. Recurrence is handled inside `TaskService.toggleTaskCompletion`.
