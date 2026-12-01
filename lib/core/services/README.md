@@ -33,7 +33,6 @@ Native names used here are contracts: [method-channels](/.project-docs/contracts
 | `prayer_widget_service.dart` | `PrayerWidgetService.savePrayerTimes` (prayer home widgets) |
 | `task_widget_service.dart` | `TaskWidgetService.saveTasks`, `refreshWidget` (tasks widget) |
 | `adhan_player_service.dart` | `AdhanPlayerService`: play/stop adhan, enabled/vibration flags, custom adhan |
-| `silent_mode_service.dart` | `SilentModeService`: `setEnabled`, `setDuration`, `cancelAll` (no importer found — findings F9) |
 | `platform_channel_service.dart` | `PlatformChannelService` (static): battery-optimization + exact-alarm checks/settings |
 | `location_service.dart` | `LocationService`: permission, GPS, manual location, `getBestLocation` (desktop: manual > 24 h cache `desktop_ip_*` > IP lookup via ipapi.co > stale cache > Mecca), `detectDesktopLocation`; `LocationData`; top-level `getLocalizedCityName` |
 | `geocoding_service.dart` | `GeocodingService`: `searchCity`, `getLocalizedCityName`; `CityResult` |
@@ -85,7 +84,7 @@ Native names used here are contracts: [method-channels](/.project-docs/contracts
 
 ### Side Effects
 - **MethodChannels**: `prayer_alarms` (NotificationService ×2 objects, PrayerAlarmService, PlatformChannelService),
-  `background_service`, `widgets`, `adhan`, `focus_mode`, `silent_mode` (no native handler). Methods: see the contract.
+  `background_service`, `widgets`, `adhan`, `focus_mode`. Methods: see the contract.
 - **Local notifications**: `flutter_local_notifications` on mobile non-native paths; Windows toasts via `local_notifier`.
 - **Firestore**: `users/{uid}` and its subcollections `tasks`, `prayer_records`, `achievements`, `dhikr_sessions`, `wird/data`, `wird/marker`,
   plus offline-queue replay to `{collection}` (the queue is never filled — findings F16).

@@ -17,7 +17,6 @@ code): CLAUDE.md Rules.
 
 ## Native files (`android/app/src/main/kotlin/com/aura/hala/`, 30 `.kt`)
 - `MainActivity.kt` — FlutterActivity; registers 8 MethodChannels (contracts/method-channels.md); notification channels.
-  Dart also calls `com.aura.hala/silent_mode`, which has no handler (F9).
 - `PrayerAlarmReceiver.kt` — prayer alarm → adhan + notification + vibrate window (`RINGER_MODE_VIBRATE`, duration from
   FlutterPrefs `silent_mode_duration`, default 20) + post-prayer check (30 min) + azkar alarm. Do NOT modify its
   notification IDs. After Fajr/Isha → `PrayerForegroundService.requestFlutterUpdateStatic` → `NativePrayerCalculator`.
