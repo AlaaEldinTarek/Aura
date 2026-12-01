@@ -1,6 +1,6 @@
 # Fix F51q (rest) — dead Kotlin code in live receivers and services
 
-- **Status:** Decisions made 2026-12-01 (all five as recommended). P1 and P2 both approved and implemented 2026-12-01 on `fix/f51q-rest`, PR #191 (seven commits, not merged). Device checks D1, D2, D3 NOT run.
+- **Status:** Decisions made 2026-12-01 (all five as recommended). P1 and P2 both approved and implemented 2026-12-01 on `fix/f51q-rest`, PR #191 (not merged); P2 reduced, see the first amendment (the two `FocusModeService` actions stay). Device checks D1, D2, D3 NOT run.
 - **Date:** 2026-12-01
 - **Level:** C for the code (needs this spec approved and one "approve phase" per phase); this document is level A
 - **Branch:** `fix/f51q-rest` (to be created from `main`); P1 and P2 are separate sets of commits, approved separately
@@ -93,6 +93,16 @@ Docs on the docs branch afterwards (not in the PR): `findings.md` F51q, `work-qu
 
 Not changed: notification IDs in use, channel ids in use, MethodChannel names, prefs keys in use, `aura_focus_state`,
 `${packageName}_preferences`, Dart code, UI, strings, `PrayerAlarmReceiver.kt`, `DailySummaryReceiver.kt`.
+
+## Amendment 2026-12-01 (P2 reduced after #180 merged)
+
+While PR #191 was open, #180 (F51t) merged. It added `TaskReminderCard.cancelForTask` inside `FocusModeService`'s
+`ACTION_TASK_DONE` branch and a Kotlin test (`TaskCardCancelTest`) that pins that branch. Merging `main` into #191 therefore
+took `main`'s `FocusModeService.kt` unchanged: **commit 6 of this spec (removing `ACTION_TASK_DONE` and
+`ACTION_TASK_NOT_DONE`) is dropped; both actions stay.** Nothing sends them (searched again on the merged `main`), so
+removing them later is possible but also edits `TaskCardCancelTest`; that is left to the owner. The `FocusModeReceiver`
+removal, the contract changes (5999, `focus_mode`, `aura_focus_mode` RESERVED) and the `aura_focus_state` correction are
+unchanged. `contracts/prefs-keys.md` keeps the `FocusModeService` writer in the `${packageName}_preferences` row.
 
 ## Amendment 2026-12-01 (found while coding P1)
 
