@@ -51,8 +51,6 @@ and `.project-docs/modules/tasks.md`. Behavior-preserving rule: no UI or logic c
   are skipped. `onDone` calls `setTutorialCompleted(true)`. A manual replay skips the completed check.
 - **Localization**: almost all strings are inline `isArabic ? '…' : '…'`. Only `app_tagline`, the tutorial keys and
   the `InfoTipIcon` keys use translation keys (findings F33).
-- **Unused code**: `_buildDailyProgressRing`, `_buildRecentActivity` / `_getRecentRecords` and `_getPrayerEmoji`
-  have no callers (P6 cleanup candidates).
 
 ### Side Effects
 - `dailyPrayerStatusProvider.notifier`: `load(fajrTime:)` once in `initState`; `markToday` when marking a prayer.
