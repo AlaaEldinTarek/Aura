@@ -1,6 +1,6 @@
 # Fix adhan-stop — the Windows tray "Stop Adhan" item and the 30 s stop timeout
 
-- **Status:** Draft, not approved. Needs the owner's answers in "Decisions" and then the phrase "approve phase adhan-stop".
+- **Status:** Decisions made 2026-12-01 (all four as recommended) — awaiting "approve phase adhan-stop".
 - **Date:** 2026-12-01
 - **Level:** C for the code (needs this spec approved and "approve phase adhan-stop"); this document is level A
 - **Branch:** `fix/adhan-stop` (to be created from `main`)
@@ -173,6 +173,9 @@ Not run until approved: all of D1-D6, both builds, `flutter test`.
 --------------------------------------------------------------------------------
 
 ## Decisions (owner)
+
+**Answered 2026-12-01: all four as recommended** (1 one branch, two commits; 2 Option A, player state; 3 skip the
+reproduction; 4 the A1 limit stays until D2 is observed).
 
 1. **One branch with two commits, or two branches?** The timeout fix is a one-line removal on the same stop path.
    Recommended: one branch `fix/adhan-stop`, commit 1 (timeout), commit 2 (tray).
