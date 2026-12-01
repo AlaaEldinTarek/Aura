@@ -31,7 +31,9 @@
 
 ## Phase 2 — MEDIUM fixes
 
-- [ ] F51f — adhan beats Focus Mode (pending S28)
+- [ ] F51f — adhan beats Focus Mode: bug confirmed (S28, 2026-11-29); fix 11090cb on `fix/f51f`, PR #178 open (not merged); screen behavior VERIFIED after the fix (Zuhr 11:42, Asr 14:43, 2026-11-30); audio, buttons, S28b and S44 UNVERIFIED
+- [ ] F51s — silent-mode restore leaves the phone silent after Focus Mode: fix e01e352 on `fix/silent-restore`, PR #179 open (not merged); unit-tested only, device checks D1–D5 not run
+- [ ] F51t — task card stays after Done in Focus Mode: fix 4427578 on `fix/focus-done-card`, PR #180 open (not merged); unit-tested only, device checks D1–D4 and full `flutter test` not run
 - [x] F48a — Qibla accuracy (P1 + P2 vibration merged via PR #142, eb5b789, 2026-11-28; device-checked)
 - [ ] F48f — Qibla accuracy part 2 (pending S24)
 - [x] F43a — Arabic meaning and source for the daily content: P1 (PR #166, af4b6f9) screen and home card, P2 (PR #167, 635b0bf) widget, 2026-11-29; Arabic wording approved by owner, verses checked against Tafsir Al-Muyassar and four reworded (PR #176), hadith explanations still unverified; device checks passed (owner-observed, APK 1.1.0+60, 2026-11-29); closes F51o item 4c
@@ -41,8 +43,8 @@
 
 ## Phase 3 — P2 fixes
 
-- [ ] F34d — spec merged with F48c (PR #148, docs/designs/fix-f34d-f48c.md); decisions answered 2026-11-28 (no timeout, Arabic text approved); ready for `approve phase P1`
-- [ ] F48c — same spec as F34d
+- [x] F34d — fixed with F48c (PR #152, merge d0f0032, 2026-11-28; spec docs/designs/fix-f34d-f48c.md); Windows check S-F34d PASS 2026-11-28 (run by Claude, not owner-observed); Android tab behavior not exercised by hand
+- [x] F48c — same PR as F34d; Windows check S-F48c PASS 2026-11-28 (message shown instead of spinner); not run: Android Qibla, the Arabic text on screen, whether Windows still asks for a location
 - [x] F51r — exact-alarm SecurityException guards at the 7 named sites (PR #157, c7dde61, 2026-11-29); failure path and device check not run; the 5 extra sites were guarded later in PR #170 (a32e183, 2026-11-29); phone check 2026-11-29: test adhan alarm (MainActivity site) fired on time, no errors; real Asr alarm armed the azkar alarm and it fired on time at 14:59 (azkar site VERIFIED); Focus Mode and manual silent-off not exercised; failure path not run
 
 ---
