@@ -94,6 +94,16 @@ Docs on the docs branch afterwards (not in the PR): `findings.md` F51q, `work-qu
 Not changed: notification IDs in use, channel ids in use, MethodChannel names, prefs keys in use, `aura_focus_state`,
 `${packageName}_preferences`, Dart code, UI, strings, `PrayerAlarmReceiver.kt`, `DailySummaryReceiver.kt`.
 
+## Amendment 2026-12-01 (found while coding P1)
+
+The pre-check below covered only the Kotlin source-text tests. Two **Dart** tests also read Kotlin sources and failed:
+`test/contracts/f51r_extra_source_test.dart` T4 (pins the `SecurityException` guard on
+`ToggleSilentModeReceiver.scheduleSilentOff`, a function reachable only from the removed `ENABLE_SILENT` branch) and T6
+(counts four files with exactly one exact-alarm site; `ToggleSilentModeReceiver.kt` now has none). The owner approved
+deleting T4 and dropping that file from T6 in chat; it is the fifth commit of PR #191. For P2, `test/` and
+`android/app/src/test` are searched for tests that read `FocusModeReceiver.kt` and `FocusModeService.kt` text before any
+code is touched.
+
 ## Tests and verification (each phase)
 
 - **T1:** `flutter analyze` (Dart is untouched; 0 errors, count not above 414) and full `flutter test`.
