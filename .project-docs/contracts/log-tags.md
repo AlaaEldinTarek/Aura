@@ -24,7 +24,7 @@ AdhanFullScreen, AdhanPlayer, AlarmCleanup (F70: `🧹 [F70]` cleanup lines), Az
 DailyContentWidget, DailyRecalcReceiver, DailySummaryReceiver, FocusMode, FocusModeReceiver, FocusModeService,
 JumuahReminder, NativeNotifReceiver, NativePrayerCalc, NextTaskWidget, PrayerAlarmReceiver, PrayerBootReceiver,
 PrayerForegroundService, PrayerRecalcWorker, PrayerRescheduleService, SessionState (F70: `🔐 [SESSION] gate caller=… active=… isGuest=… currentUserNull=…` at every re-armer), SilentMode, SilentOffReceiver, StopAdhanReceiver,
-TaskReminderReceiver, TasksWidget, ToggleSilentMode, WidgetUpdateService.
+TaskReminderReceiver, TasksWidget, ToggleSilentMode. (`WidgetUpdateService` removed with its file, F51q.)
 Inline literal tags in MainActivity: `MainActivity`, `PrayerChannel`, `FocusModeChannel`, `BackgroundService`, `AdhanChannel`.
 
 ## Emoji prefixes

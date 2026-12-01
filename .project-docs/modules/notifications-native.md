@@ -54,8 +54,8 @@ code): CLAUDE.md Rules.
 - `NativeNotificationReceiver.kt`, `TaskReminderReceiver.kt` — native delivery for Flutter-scheduled notifications
   (layer 1); set `widget_target_tab`.
 - `FlutterPrefs.kt` — read/write `FlutterSharedPreferences` with `flutter.` prefix (`putInt` stores Long).
-- Dead (F51q / F52o): `SilentModeAutomation.kt` (`SilentModeScheduler` only), `BackgroundServiceHandler.kt`,
-  `RingProgressView.kt`, `AuraAccessibilityService.kt`, `WidgetUpdateService.kt`.
+- Dead (F51q / F52o): `SilentModeAutomation.kt` (`SilentModeScheduler` only), `BackgroundServiceHandler.kt`.
+  (`RingProgressView.kt`, `AuraAccessibilityService.kt`, `WidgetUpdateService.kt` were deleted, F51q.)
 - Widgets: widgets.md · Focus Mode: focus-mode.md
 
 ## Jumu'ah reminder
