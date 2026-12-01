@@ -29,7 +29,7 @@ Behavior-preserving rule: no UI or logic change without an approved spec.
   `/dhikr_stats`, `/achievements`, `/task_form` (`Task?` passed as `arguments`), `/task_stats`, `/settings`,
   `/iqama_settings`, `/adhan_downloads`, `/qibla`, `/daily_content`, `/azkar`, `/quran`, `/quran_stats`,
   `/islamic_events`. Any other name renders the tab PageView. Mobile routes live in `main.dart`
-  `onGenerateRoute` (the same names plus `/`, auth/onboarding, `/home`, `/profile`, `/khatma_dua`); keep both tables in sync.
+  `onGenerateRoute` (the same names plus `/`, auth/onboarding, `/home`, `/profile`); keep both tables in sync.
 - Watches: `languageProvider`, `taskWidgetSyncProvider` (keeps the tasks home widget in sync), `appModeProvider`
   and `allTasksProvider` (sidebar badge), `desktopSidebarVisibleProvider`. Listens to `tabNavigationProvider`
   (requests from child screens; reset to -1 after use).
