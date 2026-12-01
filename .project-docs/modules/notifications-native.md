@@ -57,7 +57,7 @@ code): CLAUDE.md Rules.
 - `NativeNotificationReceiver.kt`, `TaskReminderReceiver.kt` — native delivery for Flutter-scheduled notifications
   (layer 1); set `widget_target_tab`.
 - `FlutterPrefs.kt` — read/write `FlutterSharedPreferences` with `flutter.` prefix (`putInt` stores Long).
-- Dead (F51q / F52o): `BackgroundServiceHandler.kt`,
+- Deleted (F51q / F52o), no sender, caller or manifest entry: `SilentModeAutomation.kt`, `StopAdhanReceiver.kt`, `BackgroundServiceHandler.kt`,
   `RingProgressView.kt`, `AuraAccessibilityService.kt`, `WidgetUpdateService.kt`.
 - Widgets: widgets.md · Focus Mode: focus-mode.md
 
@@ -82,6 +82,7 @@ code): CLAUDE.md Rules.
 ## Gotchas
 - Notification channel importance: Android won't downgrade; call `deleteNotificationChannel()` before recreating.
   Cannot delete while a foreground service is active — wrap in try-catch `SecurityException`.
-- `AndroidManifest.xml`: 24 `<uses-permission>` (23 unique, INTERNET twice), 20 receivers, 3 services, 4 activities.
-- Old backup layouts were removed (116547e). Never put backup layouts inside `res/` (breaks the resource merger); junk
-  folders with shell-command names are still tracked under `res/` (F52o).
+- `AndroidManifest.xml`: 23 `<uses-permission>` (all unique; the duplicate INTERNET line was removed, F52o), 20 receivers,
+  3 services, 4 activities.
+- Old backup layouts were removed (116547e). Never put backup layouts inside `res/` (it can break the resource merger).
+  The four tracked files with shell-command names under `res/` were deleted (F52o); their content stays in git history.

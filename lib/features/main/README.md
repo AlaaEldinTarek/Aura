@@ -5,7 +5,7 @@ The app shell after login/onboarding: `main_wrapper_screen.dart`, plus the deskt
 `desktop_shell_layout.dart` (F65). It hosts the 5 tabs, the mobile bottom
 nav or the desktop sidebar, and the desktop nested navigator with its route table. It also runs the app-level
 lifecycle work: resume refresh, widget intent hand-off, native navigation callbacks, untracked-prayer prompt,
-achievement toasts and desktop popups. It owns no data; everything goes through `../../core/` services
+achievement toasts. It owns no data; everything goes through `../../core/` services
 and providers. Native contracts: [method-channels](/.project-docs/contracts/method-channels.md),
 [intent-extras](/.project-docs/contracts/intent-extras.md), [prefs-keys](/.project-docs/contracts/prefs-keys.md).
 Cross-folder views: `.project-docs/modules/notifications-native.md`, `.project-docs/modules/desktop.md`.
@@ -16,7 +16,7 @@ Behavior-preserving rule: no UI or logic change without an approved spec.
 ### Interface
 | File | Public symbols / entry points |
 | --- | --- |
-| `main_wrapper_screen.dart` | `MainWrapperScreen({int initialIndex = 0})`; `desktopSidebarVisibleProvider` (`StateProvider<bool>`, set by `quran_reader_screen.dart`). Private: `_DesktopShell` (+ `_generateDesktopRoute`), `_DesktopSidebar`, `_NotifPopup` (data), `_AchievementToast` (scale from `desktopTextScale`, `core/utils/window_size.dart`) |
+| `main_wrapper_screen.dart` | `MainWrapperScreen({int initialIndex = 0})`; `desktopSidebarVisibleProvider` (`StateProvider<bool>`, set by `quran_reader_screen.dart`). Private: `_DesktopShell` (+ `_generateDesktopRoute`), `_DesktopSidebar`, `_AchievementToast` (scale from `desktopTextScale`, `core/utils/window_size.dart`) |
 | `desktop_shell_layout.dart` | `kCompactSidebarBelow` (800), `useCompactSidebar(windowWidth)`, `DesktopShellLayout` (sidebar/content layout of `_DesktopShell`; owns only the in-memory overlay-open flag) |
 
 - **MethodChannel `com.aura.hala/navigation`** — Dart → native: `setCurrentRoute {route: '/home' | '/tab/<i>'}` on
@@ -29,7 +29,7 @@ Behavior-preserving rule: no UI or logic change without an approved spec.
   `/dhikr_stats`, `/achievements`, `/task_form` (`Task?` passed as `arguments`), `/task_stats`, `/settings`,
   `/iqama_settings`, `/adhan_downloads`, `/qibla`, `/daily_content`, `/azkar`, `/quran`, `/quran_stats`,
   `/islamic_events`. Any other name renders the tab PageView. Mobile routes live in `main.dart`
-  `onGenerateRoute` (the same names plus `/`, auth/onboarding, `/home`, `/profile`, `/khatma_dua`); keep both tables in sync.
+  `onGenerateRoute` (the same names plus `/`, auth/onboarding, `/home`, `/profile`); keep both tables in sync.
 - Watches: `languageProvider`, `taskWidgetSyncProvider` (keeps the tasks home widget in sync), `appModeProvider`
   and `allTasksProvider` (sidebar badge), `desktopSidebarVisibleProvider`. Listens to `tabNavigationProvider`
   (requests from child screens; reset to -1 after use).
@@ -68,23 +68,20 @@ Behavior-preserving rule: no UI or logic change without an approved spec.
   5/10/15/20/30 min. In both cases only options before the next adhan are shown; when none fit, nothing is shown.
 - **Achievements**: desktop shows the in-app toast and a desktop notification. Phone shows the toast when resumed,
   otherwise `NotificationService.showAchievementNotification`. The toast lasts 3.2 s.
-- **Desktop popups**: a FIFO queue, one at a time. The window turns into a bottom-right toast (always on top,
-  without a title bar), then is restored to 900×1400, centered. Auto-dismiss is 5 min for adhan and 8 s otherwise.
-  While a popup is active, `build` returns only the popup and the shell is unmounted (findings F34). Popup "Prayed"
-  calls `DesktopNotificationService.recordPrayerOnTime` + `DesktopAdhanService.stop`; "Dismiss" does not stop the audio.
-- **Localization**: the guest-sync dialog, `press_again_to_exit` and the sidebar labels use `.tr()`. The popup,
+- **Desktop popups**: removed (F18). The desktop popup queue, the window-resizing toast and the `notificationStream`
+  that fed them never ran; desktop reminders, adhan and tasks are Windows toasts from `DesktopNotificationService`.
+- **Localization**: the guest-sync dialog, `press_again_to_exit` and the sidebar labels use `.tr()`. The
   pickers and untracked sheet use inline `isArabic ? '…' : '…'`, with a local `_toArabicNumerals`.
 
 ### Side Effects
 - Services: `TaskService` (`toggleTaskCompletion`, `rescheduleAllTaskReminders`); `PrayerAlarmService`
   (`syncNativePrayerStatuses`, `scheduleDailySummary`); `PrayerTrackingService.getPrayersForDate`;
   `SharedPreferencesService` (`isPrayerTrackingEnabled`, `getDailySummaryTime`); `AchievementService.newAchievements`;
-  `NotificationService.showAchievementNotification`; desktop: `DesktopNotificationService` (stream, achievement,
-  `recordPrayerOnTime`), `DesktopAdhanService.stop`, `windowManager`.
+  `NotificationService.showAchievementNotification`; desktop: `DesktopNotificationService` (achievement).
 - Providers: `dailyPrayerStatusProvider` (`load`, `startLiveSync`, `stopLiveSync`, `markToday`), `guestMigrationProvider`
   (`refresh` before the dialog check, `markDialogShown`, `migrate`), and the resume invalidations above.
 - SharedPreferences: read + remove the 3 widget hand-off keys. Native alarms through `prayer_alarms` (above).
-- Timers / overlays: the status-sync timer, popup auto-dismiss and the
+- Timers / overlays: the status-sync timer and the
   achievement toast; haptics on mobile swipe and back.
 
 ## Subdirectories & System Boundaries
@@ -93,16 +90,15 @@ Behavior-preserving rule: no UI or logic change without an approved spec.
 ## Global Invariants
 - Channel names, method names, argument keys, requestCode bases (7000 / 9000) and the 3 widget prefs keys are native
   contracts: change Dart + Kotlin + `contracts/` together. Tab indices are shared with native widgets.
-- This file never launches native activities. Prayer statuses are written through `dailyPrayerStatusProvider`, except
-  the desktop popup "Prayed" button (`DesktopNotificationService.recordPrayerOnTime`).
+- This file never launches native activities. Prayer statuses are written through `dailyPrayerStatusProvider`.
 
 ## Global Side Effects
-- Native alarms and the navigation route reported to `MainActivity`; on desktop, window size/position/always-on-top.
+- Native alarms and the navigation route reported to `MainActivity`.
 - Task completion and prayer statuses (via services/providers); guest-to-account migration.
 
 ## System Verification
 - Run: `flutter test` (`test/features/main/desktop_shell_layout_test.dart`, 8 cases; nothing else in this folder is
   tested). Manual checks: S41 (desktop sidebar layout, pending); `.project-docs/reference/device-checklist.md`
   S06–S10 (statuses, pickers, summary route), S14–S15 (widget tab / task hand-off), S20 (guest migration),
-  S21; desktop popups: `.project-docs/modules/desktop.md`.
+  S21.
 - Known issues: findings F34 (verified) and F35 (scout backlog).

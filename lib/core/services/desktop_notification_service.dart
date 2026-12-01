@@ -15,34 +15,13 @@ import 'desktop_adhan_service.dart';
 import 'prayer_tracking_service.dart';
 import 'task_service.dart';
 
-/// Payload for a desktop in-app notification banner.
-class DesktopInAppNotif {
-  final String title;
-  final String? body;
-  final String emoji;
-
-  const DesktopInAppNotif({
-    required this.title,
-    this.body,
-    this.emoji = '🔔',
-  });
-}
-
-/// Windows/macOS/Linux in-app notification service.
-/// Emits [DesktopInAppNotif] events to [notificationStream];
-/// [MainWrapperScreen] listens and shows the in-app banner overlay.
+/// Windows/macOS/Linux notification service (toasts through local_notifier).
 /// Prayer-time (adhan) popups are Windows toasts only, see
 /// [showAdhanNotification]; there is no in-app adhan overlay.
 class DesktopNotificationService {
   DesktopNotificationService._();
   static final DesktopNotificationService instance =
       DesktopNotificationService._();
-
-  final StreamController<DesktopInAppNotif> _notifController =
-      StreamController<DesktopInAppNotif>.broadcast();
-
-  /// Subscribe to this to display in-app banners.
-  Stream<DesktopInAppNotif> get notificationStream => _notifController.stream;
 
   // Task reminder timers: taskId → Timer
   final Map<String, Timer> _taskTimers = {};
@@ -220,13 +199,6 @@ class DesktopNotificationService {
       debugPrint('DesktopNotificationService: Failed to complete task: $e');
     }
   }
-
-  // ─── Public prayer recording ──────────────────────────────────────────────
-
-  /// Record a prayer as prayed on-time (called from the adhan layout of the
-  /// desktop popup queue in MainWrapperScreen).
-  Future<void> recordPrayerOnTime(String prayerName) =>
-      _recordPrayerStatus(prayerName, PrayerStatus.onTime);
 
   // ─── Public show methods ──────────────────────────────────────────────────
 

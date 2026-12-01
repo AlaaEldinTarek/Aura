@@ -8,7 +8,7 @@ are registered in `MainActivity.configureFlutterEngine` unless noted. Confidence
 | --- | --- | --- | --- |
 | `com.aura.hala/adhan` | `adhan_player_service.dart:15` (+ `setMethodCallHandler` :30) | `MainActivity.kt:28,353` | Verified |
 | `com.aura.hala/prayer_alarms` | `prayer_alarm_service.dart:18` (handler :31), `notification_service.dart:42,1382`, `platform_channel_service.dart:10`, `main_wrapper_screen.dart:848,1047` | `MainActivity.kt:29,394` | Verified |
-| `com.aura.hala/background_service` | `background_service_manager.dart:13`, `main_wrapper_screen.dart:847` | `MainActivity.kt:30,638`; duplicate handler in `BackgroundServiceHandler.kt:12` (no instantiation found — F10) | Verified |
+| `com.aura.hala/background_service` | `background_service_manager.dart:13`, `main_wrapper_screen.dart:847` | `MainActivity.kt:30,638` (the duplicate `BackgroundServiceHandler.kt` was deleted, F10/F52o) | Verified |
 | `com.aura.hala/widgets` | `prayer_widget_service.dart:14`, `task_widget_service.dart:11` | `MainActivity.kt:27,270` | Verified |
 | `com.aura.hala/navigation` | `main_wrapper_screen.dart:104` (handler :255) | `MainActivity.kt:26,246` | Verified |
 | `com.aura.hala/focus_mode` | `notification_service.dart:1411` | `MainActivity.kt:31,714` | Verified |

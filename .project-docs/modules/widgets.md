@@ -4,7 +4,7 @@ Verified against code 2026-11-07 (reference/2026-11-07_DRIFT_REPORT.md). Channel
 ## Widgets (4 providers in the manifest)
 - `AllPrayersWidget` (`PrayerWidgets.kt`), `TasksWidget` and `NextTaskWidget` (4×1, both in `TasksWidget.kt`),
   `DailyContentWidget` (`DailyContentWidget.kt`). Each has a `*Receiver` companion in the manifest.
-- Dart services: `prayer_widget_service`, `task_widget_service`. `WidgetUpdateService.kt` is dead (not in manifest).
+- Dart services: `prayer_widget_service`, `task_widget_service`. The unused `WidgetUpdateService.kt` was deleted (F51q).
 - Known display issues: F51h (stale next prayer), F51o.
 
 ## `PrayerWidgets.kt`

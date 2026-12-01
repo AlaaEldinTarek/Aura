@@ -20,7 +20,6 @@ import 'core/services/adhan_player_service.dart';
 import 'core/services/prayer_alarm_service.dart';
 import 'core/services/background_service_manager.dart';
 import 'core/services/task_service.dart';
-import 'core/services/quran_service.dart';
 import 'core/providers/preferences_provider.dart';
 import 'core/providers/auth_provider.dart';
 import 'features/splash/splash_screen.dart';
@@ -52,7 +51,6 @@ import 'features/daily_content/daily_content_screen.dart';
 import 'features/quran/quran_screen.dart';
 import 'features/azkar/azkar_screen.dart';
 import 'features/quran/quran_stats_screen.dart';
-import 'features/quran/khatma_dua_screen.dart';
 import 'features/islamic_events/islamic_events_screen.dart';
 
 void main(List<String> args) async {
@@ -559,11 +557,6 @@ class AuraAppMaterial extends ConsumerWidget {
       case '/islamic_events':
         return MaterialPageRoute(
           builder: (_) => const IslamicEventsScreen(),
-          settings: settings,
-        );
-      case '/khatma_dua':
-        return MaterialPageRoute(
-          builder: (_) => const KhatmaDuaScreen(),
           settings: settings,
         );
       default:
