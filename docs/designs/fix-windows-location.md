@@ -1,6 +1,6 @@
 # Fix Windows location — prayer times use Mecca unless a city is picked by hand
 
-- **Status:** Draft, not approved. Needs the owner's answers in "Decisions" and then the phrase "approve phase windows-location".
+- **Status:** Option 1 accepted by the owner 2026-12-01 — awaiting "approve phase windows-location".
 - **Date:** 2026-12-01
 - **Level:** C for the code (needs this spec approved and "approve phase windows-location"); this document is level A
 - **Branch:** `fix/windows-location` (to be created from `main`)
@@ -166,6 +166,10 @@ All of W1-W6 NOT RUN.
 --------------------------------------------------------------------------------
 
 ## Decisions (owner)
+
+**Answered 2026-12-01: "Accept Option 1"**, offered together with the recommended defaults. Recorded as: (1) Option 1;
+(3) sending the IP address to ipapi.co once per 24 h accepted; (4) wait up to 5 s only when there is no cache at all;
+(5) no warning in this fix, a possible follow-up. (2) was not answered separately; the history of c6d3b39 stays UNKNOWN.
 
 1. **Which option?** Recommended: Option 1.
 2. **Was dropping the IP lookup in c6d3b39 intentional?** The history does not say (UNKNOWN). If it was (for example
