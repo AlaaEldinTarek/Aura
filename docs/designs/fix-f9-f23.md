@@ -1,6 +1,6 @@
 # Fix F9 + F23 — remove two dead Dart-only platform channels
 
-- **Status:** Draft 2026-12-01 — awaiting the owner's decision (below), then "approve phase f9-f23".
+- **Status:** Decision made 2026-12-01 (remove the rows) — awaiting "approve phase f9-f23".
 - **Date:** 2026-12-01
 - **Level:** C for the code (needs this spec approved and "approve phase f9-f23"); this document is level A
 - **Branch:** `fix/f9-f23` (to be created from `main`)
@@ -54,7 +54,7 @@ One commit per finding (two commits).
    unprefixed `services.dart` import.
 3. **Docs (level A, same commits):**
    - `lib/core/services/README.md:36`: remove the `silent_mode_service.dart` row.
-   - `.project-docs/contracts/method-channels.md:17, :18, :41`: remove the three rows, or mark them "removed (F9/F23)".
+   - `.project-docs/contracts/method-channels.md:17, :18, :41`: remove the three rows.
    - `.project-docs/modules/notifications-native.md:20`: remove the sentence about the missing silent_mode handler.
    - `.project-docs/reference/findings.md` F9 and F23: add "FIXED on `fix/f9-f23`".
    - `.project-docs/work-queue.md`: tick F9 and F23.
@@ -74,5 +74,5 @@ None needed: neither code path ran before (no importer, no caller). A debug run 
 
 ## Decisions for the owner
 
-1. **Docs rows in `contracts/method-channels.md`:** remove the three rows (recommended: the contract lists live channels
-   only) or keep them marked "removed"?
+1. **Docs rows in `contracts/method-channels.md`:** remove the three rows (the contract lists live channels only) or keep
+   them marked "removed"? **Answered 2026-12-01: remove the rows.**
