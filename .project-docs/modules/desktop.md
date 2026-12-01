@@ -38,3 +38,7 @@ Add-AppxPackage -Path "build\windows\x64\runner\Release\aura_app.msix" -ForceApp
 - Sleep-aware timers: only the prayer minute tick (prayer.md § Next-prayer logic) — gap > 3 min reschedules prayer timers.
 - Tray, adhan, scheduler: `desktop_tray_service.dart`, `DesktopAdhanService`, `DesktopPrayerScheduler`
   (folder view `lib/core/services/README.md`).
+- Tray "Stop Adhan" (fix/adhan-stop): `DesktopAdhanService.isPlaying` (a `ValueNotifier` from the player state
+  events) drives `DesktopTrayService.setAdhanPlaying`; the scheduler does not set it. `DesktopAdhanService.stop()` does
+  not seek (a seek after a Windows stop never completes and timed out after 30 s). Device checks D1–D6 pending.
+  Spec `docs/designs/fix-adhan-stop.md`.

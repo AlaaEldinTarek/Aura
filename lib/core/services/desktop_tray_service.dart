@@ -70,6 +70,10 @@ class DesktopTrayService with TrayListener, WindowListener {
       await _rebuildMenu();
 
       _initialized = true;
+      // The "Stop Adhan" item follows the real playback state of the player.
+      DesktopAdhanService.instance.isPlaying
+          .addListener(_onAdhanPlayingChanged);
+      _onAdhanPlayingChanged();
       debugPrint('✅ [TRAY] System tray initialized');
     } catch (e) {
       debugPrint('⚠️ [TRAY] Init error: $e');
@@ -99,7 +103,16 @@ class DesktopTrayService with TrayListener, WindowListener {
     return '$h:$m ${t.hour >= 12 ? "PM" : "AM"}';
   }
 
-  /// Call when adhan starts/stops to show or hide the Stop Adhan menu item.
+  Future<void> _onAdhanPlayingChanged() async {
+    try {
+      await setAdhanPlaying(DesktopAdhanService.instance.isPlaying.value);
+    } catch (e) {
+      debugPrint('⚠️ [TRAY] Stop Adhan item update failed: $e');
+    }
+  }
+
+  /// Shows or hides the Stop Adhan menu item. Driven by
+  /// `DesktopAdhanService.isPlaying`; the menu is only resent when it changes.
   Future<void> setAdhanPlaying(bool playing) async {
     if (_adhanPlaying == playing) return;
     _adhanPlaying = playing;
@@ -191,6 +204,8 @@ class DesktopTrayService with TrayListener, WindowListener {
 
   void dispose() {
     if (!isDesktop) return;
+    DesktopAdhanService.instance.isPlaying
+        .removeListener(_onAdhanPlayingChanged);
     trayManager.removeListener(this);
     windowManager.removeListener(this);
   }
