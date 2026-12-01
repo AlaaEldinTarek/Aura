@@ -26,7 +26,8 @@ view about 64 dp, and One UI crops the rest. The card also draws its own header 
 under the system's app row, so the information is repeated.
 
 ### Fix (proposal)
-- Add a compact collapsed layout (target 64 dp or less): prayer name and countdown on ONE row, with no header and no logo,
+- Add a compact collapsed layout (target 64 dp or less): prayer name above the countdown, as two short single-line rows
+  (changed from "one row" during A34-1: the reminder texts are sentences and a single row would truncate them), with no header and no logo,
   in the same four variants as today (dark / light x LTR / RTL): `notification_collapsed*.xml`.
 - Use it for `setCustomContentView` only. `setCustomBigContentView` keeps the current layouts (the expanded card looks
   right and keeps the Stop / Keep Vibration buttons).

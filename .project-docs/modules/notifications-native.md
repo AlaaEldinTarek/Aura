@@ -72,6 +72,7 @@ code): CLAUDE.md Rules.
 - START_STICKY; 60 s tick. Channel `prayer_foreground_channel_v4`, IMPORTANCE_HIGH, VISIBILITY_PUBLIC, PRIORITY_MAX,
   CATEGORY_ALARM; deleted and recreated only when its importance is below HIGH (F51p).
 - 4 layouts: `notification_large` (LTR), `notification_large_rtl`, `notification_large_dark`, `notification_large_dark_rtl`.
+- Collapsed view (A34-1): 4 compact layouts `notification_collapsed`, `_rtl`, `_dark`, `_dark_rtl` (title + time only, about 57 dp), picked by `PrayerForegroundService.collapsedLayoutId` and passed to `setCustomContentView`; the `large` / `actions` layouts stay the `setCustomBigContentView` view. A collapsed custom view gets about 64 dp, the large layouts are about 100 dp (they were cut off on the Galaxy A34).
   RTL: `notification_until` before `notification_time` in XML; time uses `textDirection="ltr"`.
 - Normal mode: "1h 45m" / "45m" ("Xس Yد" in Arabic, Eastern numerals). Adhan mode: "Iqama in Xm Ys" + 2 action buttons.
 - Normal-mode icon by **phone clock hour** (NOT prayer times): 0–4 Isha, 5–6 Fajr, 7–15 Dhuhr, 16–17 Asr, 18–19 Maghrib,
