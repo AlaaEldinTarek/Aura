@@ -34,7 +34,6 @@
 -keep public class com.aura.hala.MainActivity
 -keep public class com.aura.hala.AdhanFullScreenActivity
 -keep public class com.aura.hala.FocusModeActivity
--keep public class com.aura.hala.AuraAccessibilityService
 -keep public class com.aura.hala.PrayerForegroundService
 -keep public class com.aura.hala.FocusModeService
 -keep public class com.aura.hala.PrayerAlarmReceiver
