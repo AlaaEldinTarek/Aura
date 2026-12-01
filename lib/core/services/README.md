@@ -35,7 +35,7 @@ Native names used here are contracts: [method-channels](/.project-docs/contracts
 | `adhan_player_service.dart` | `AdhanPlayerService`: play/stop adhan, enabled/vibration flags, custom adhan |
 | `silent_mode_service.dart` | `SilentModeService`: `setEnabled`, `setDuration`, `cancelAll` (no importer found — findings F9) |
 | `platform_channel_service.dart` | `PlatformChannelService` (static): battery-optimization + exact-alarm checks/settings |
-| `location_service.dart` | `LocationService`: permission, GPS, manual location, `getBestLocation`; `LocationData`; top-level `getLocalizedCityName` |
+| `location_service.dart` | `LocationService`: permission, GPS, manual location, `getBestLocation` (desktop: manual > 24 h cache `desktop_ip_*` > IP lookup via ipapi.co > stale cache > Mecca), `detectDesktopLocation`; `LocationData`; top-level `getLocalizedCityName` |
 | `geocoding_service.dart` | `GeocodingService`: `searchCity`, `getLocalizedCityName`; `CityResult` |
 | `desktop_notification_service.dart` | `DesktopNotificationService`: toasts (pre-prayer, adhan, post-check, task, wird), timer-based task/wird/digest scheduling |
 | `desktop_prayer_scheduler.dart` | `DesktopPrayerScheduler`: `schedulePrayerTimers`, `prayerTimeStream`, `fireTestAdhan`, `cancelAll` |
