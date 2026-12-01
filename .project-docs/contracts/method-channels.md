@@ -14,7 +14,6 @@ are registered in `MainActivity.configureFlutterEngine` unless noted. Confidence
 | `com.aura.hala/focus_mode` | `notification_service.dart:1411` | `MainActivity.kt:31,714` | Verified |
 | `com.aura.hala/ringer_mode` | none found | `MainActivity.kt:24,204` | Partial (Kotlin only — F10) |
 | `com.aura.hala/app_control` | none found | `MainActivity.kt:25,225` (`openUrl`) | Partial (Kotlin only — F5/F10) |
-| `flutter/vibration` | `haptic_feedback.dart:14` (`vibrate`) | none in `android/`; not a Flutter engine channel → no-op (F23) | Partial (Dart only) |
 
 Old CLAUDE.md said `ringer_mode` ↔ `SilentModeAutomation.kt`; the handler is in MainActivity and Dart has no caller (the
 unused Dart `silent_mode` channel was removed, F9). Silent-mode automation actually runs natively from `PrayerAlarmReceiver` + prefs (see prefs-keys).
