@@ -20,7 +20,7 @@ Add-AppxPackage -Path "build\windows\x64\runner\Release\aura_app.msix" -ForceApp
   Pre-prayer, post-prayer check, adhan, task, wird and daily-digest toasts; action buttons record prayer status /
   complete tasks through an attached `ProviderContainer`. In-process `Timer`s: task reminders (default 30 min before,
   9:00 without time), wird reminders (today's remaining times), digest 08:00 — not re-armed after sleep or next day (F52j).
-  `notificationStream` feeds in-app banners; `showAchievementNotification` is a no-op.
+  The in-app banner stream and the popup system behind it were removed (F18); `showAchievementNotification` is a no-op.
 - `lib/core/services/windows_startup_service.dart` — writes/removes HKCU `…\CurrentVersion\Run` value "Aura" via `reg`
   (`"<exe>" --startup`). Pref `windows_startup_enabled` defaults to **true** (F52m); `registerIfEnabled()` runs every
   launch (exe path changes per MSIX update). With `--startup`, `main.dart` starts hidden, tray only. Toggle: Settings →
