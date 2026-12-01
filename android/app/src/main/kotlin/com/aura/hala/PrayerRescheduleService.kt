@@ -147,30 +147,4 @@ class PrayerRescheduleService : Service() {
             Log.d(TAG, "✅ [RESCHEDULE] Scheduled $scheduled prayer alarms from real times")
         }
     }
-
-    // Kept as dead code reference only — replaced by reading real times from SharedPreferences
-    @Suppress("unused")
-    private fun calculatePrayerTimes(dateMillis: Long, latitude: Double, longitude: Double): List<PrayerTime> {
-        val calendar = java.util.Calendar.getInstance()
-        calendar.timeInMillis = dateMillis
-        val baseTime = calendar.apply {
-            set(java.util.Calendar.HOUR_OF_DAY, 6)
-            set(java.util.Calendar.MINUTE, 0)
-            set(java.util.Calendar.SECOND, 0)
-        }.timeInMillis
-        return listOf(
-            PrayerTime("Fajr", "الفجر", baseTime),
-            PrayerTime("Sunrise", "الشروق", baseTime + 1800000),
-            PrayerTime("Zuhr", "الظهر", baseTime + 21600000),
-            PrayerTime("Asr", "العصر", baseTime + 36000000),
-            PrayerTime("Maghrib", "المغرب", baseTime + 46800000),
-            PrayerTime("Isha", "العشاء", baseTime + 57600000)          // 8:00 PM
-        )
-    }
-
-    data class PrayerTime(
-        val name: String,
-        val nameAr: String,
-        val time: Long
-    )
 }
