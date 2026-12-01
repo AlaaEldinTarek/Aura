@@ -34,7 +34,6 @@
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32"/>
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>
-    <uses-permission android:name="android.permission.INTERNET"/>
 
     <!-- allowBackup=false: cloud backup/Phone Clone restores a stale Firebase
          auth token on reinstall, which Firebase rejects -> silent logout -->

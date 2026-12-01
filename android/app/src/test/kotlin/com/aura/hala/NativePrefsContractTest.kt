@@ -51,7 +51,7 @@ class NativePrefsContractTest {
 
     @Test
     fun `startService callers are on allowlist`() {
-        val allowlist = setOf("PrayerForegroundService.kt", "MainActivity.kt", "BackgroundServiceHandler.kt")
+        val allowlist = setOf("PrayerForegroundService.kt", "MainActivity.kt")
         val violations = mutableListOf<String>()
         for (file in kotlinFiles()) {
             if (file.name in allowlist) continue

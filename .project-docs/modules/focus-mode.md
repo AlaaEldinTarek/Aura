@@ -11,7 +11,7 @@ Verified against code 2026-11-07 (reference/2026-11-07_DRIFT_REPORT.md). Native 
   `5cedaf3`, S44 PASS on 2026-11-10). `onKeyDown` routes VOLUME_UP to `volumeExitDetector.recordPress()` and calls
   `performExit(isEarly = true)` (`FocusModeActivity.kt:225-228`); BACK/HOME/APP_SWITCH/RECENT_APPS stay swallowed.
   The task form text promising "press volume up 3 times" is correct. See `STATE.md:23`.
-- Accessibility auto-click is gone: `AuraAccessibilityService` is not in the manifest; `isAccessibilityServiceEnabled`
+- Accessibility auto-click is gone: `AuraAccessibilityService` is gone (class, xml config, string and proguard rule deleted, F51q); `isAccessibilityServiceEnabled`
   always returns false, `requestAccessibilityPermission` is a no-op. `focus_a11y_ever_enabled` removed (bc765f6).
 
 ## Native files

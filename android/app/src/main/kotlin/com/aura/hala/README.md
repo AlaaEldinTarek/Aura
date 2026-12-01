@@ -44,10 +44,6 @@ package, see its README), home-screen widgets, and full-screen activities shown 
 | `TasksWidget.kt` | `TasksWidget`, `NextTaskWidget` (+ receivers, 30-min tick): render `aura_tasks_widget`, complete / add hand-off |
 | `DailyContentWidget.kt` | `DailyContentWidget.updateAppWidget`, `scheduleWidgetUpdate`: hard-coded 20-item ayah/hadith list |
 | `FlutterPrefs.kt` | `FlutterPrefs` (object): typed get/put on `FlutterSharedPreferences` with the `flutter.` prefix (ints stored as Long) |
-| `BackgroundServiceHandler.kt` | duplicate `background_service` handler; never instantiated (findings F10) |
-| `WidgetUpdateService.kt` | widget refresh service; not declared in the manifest, never started (findings F51) |
-| `AuraAccessibilityService.kt` | removed service; not declared in the manifest (findings F51) |
-| `RingProgressView.kt` | ring progress `View`; no references (findings F51) |
 
 ## Invariants
 - **Never launch `MainActivity` from native code** at adhan time or for stale times; only notification tap
