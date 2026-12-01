@@ -146,4 +146,68 @@ void main() {
       expect(calls, [('Asr', 'missed')]);
     });
   });
+
+  group('UntrackedPrayersSheet layout (A34-2)', () {
+    for (final locale in const [Locale('en'), Locale('ar')]) {
+      testWidgets(
+          'Later sits at least 32 dp above a 48 dp navigation bar '
+          '(${locale.languageCode})', (tester) async {
+        await _openSheet(
+          tester,
+          locale: locale,
+          prayers: [_p('Isha', 'العشاء')],
+          onRecord: (n, s) async {},
+          onAllHandled: () {},
+          viewPadding: const EdgeInsets.only(bottom: 48),
+        );
+
+        final later = find.widgetWithText(
+            TextButton, locale.languageCode == 'ar' ? 'لاحقاً' : 'Later');
+        final bottom = tester.getBottomLeft(later).dy;
+        expect(bottom, lessThanOrEqualTo(760 - 48 - 32 + 0.5));
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('without a navigation bar the 32 dp bottom padding is kept',
+        (tester) async {
+      await _openSheet(
+        tester,
+        locale: const Locale('en'),
+        prayers: [_p('Isha', 'العشاء')],
+        onRecord: (n, s) async {},
+        onAllHandled: () {},
+      );
+      final bottom =
+          tester.getBottomLeft(find.widgetWithText(TextButton, 'Later')).dy;
+      expect(bottom, closeTo(760 - 32, 0.5));
+    });
+
+    testWidgets(
+        'five prayers at text scale 1.3 on a short screen scroll, '
+        'do not overflow, and Later stays reachable', (tester) async {
+      await _openSheet(
+        tester,
+        locale: const Locale('en'),
+        prayers: _five,
+        onRecord: (n, s) async {},
+        onAllHandled: () {},
+        height: 420,
+        textScale: 1.3,
+        viewPadding: const EdgeInsets.only(bottom: 48),
+      );
+
+      expect(tester.takeException(), isNull);
+      await tester.scrollUntilVisible(
+        find.widgetWithText(TextButton, 'Later'),
+        100,
+        scrollable: find.descendant(
+          of: find.byType(UntrackedPrayersSheet),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(find.widgetWithText(TextButton, 'Later'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
 }
