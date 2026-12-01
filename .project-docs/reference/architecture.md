@@ -35,7 +35,7 @@ lib/
 ```
 
 ## Routes — 25 `case` entries in `lib/main.dart` (VERIFIED 2026-11-06)
-`/` splash, `/login`, `/signup`, `/onboarding`, `/mode_selection`, `/home`, `/prayer`, `/prayer_tracking`, `/prayer_report`,
+`/` splash, `/login`, `/signup`, `/onboarding`, `/home`, `/prayer`, `/prayer_tracking`, `/prayer_report`,
 `/dhikr`, `/dhikr_stats`, `/achievements`, `/task_stats`, `/task_form`, `/profile`, `/settings`, `/iqama_settings`,
 `/adhan_downloads`, `/qibla`, `/daily_content`, `/quran`, `/azkar`, `/quran_stats`, `/islamic_events`, `/khatma_dua`.
 

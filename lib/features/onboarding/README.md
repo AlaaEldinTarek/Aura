@@ -5,15 +5,13 @@ The first-run setup wizard. `preference_screen.dart` is the live flow (route `/o
 launch, and Login/Signup open it after a sign-in only on the first launch on this device; returning users go to
 `/home` ([auth](../auth/README.md)). It collects language,
 theme and app mode, shows a mode-specific feature carousel, saves through the preference providers
-([providers](../../core/providers/README.md)) and replaces itself with `/home`. `mode_selection_screen.dart` is an
-older standalone mode picker that nothing navigates to. Behavior-preserving rule: no UI or logic change without an
+([providers](../../core/providers/README.md)) and replaces itself with `/home`. Behavior-preserving rule: no UI or logic change without an
 approved spec.
 
 ## Interface
 | File | Public symbols / entry points |
 | --- | --- |
 | `preference_screen.dart` | `PreferenceScreen()` (route `/onboarding`). Private: `_PreferenceScreenState`, step widgets `_LanguageStep`, `_ThemeStep`, `_ModeStep`, `_CarouselStep`, `_AllSetStep` (+ `_Slide`, `_Feature`, `_LangCard`, `_ThemeOpt`, `_ModeOpt`, `_SlideView`, `_SummaryItem`) |
-| `mode_selection_screen.dart` | `ModeSelectionScreen()` (route `/mode_selection` in `main.dart`; no caller found). Private: `_ModeOption` |
 
 - Writes (in `_finish`, in this order): language via `applyAppLanguage` (EasyLocalization locale, then
   `languageProvider.setLanguage`; F61), `themeModeProvider.setThemeMode`,
@@ -32,8 +30,6 @@ approved spec.
 - **Finish**: after saving, requests `Permission.notification` on Android/iOS only, then
   `pushReplacementNamed('/home', result: true)`. Any exception is swallowed (`catch (_) {}`) and the user stays on
   the screen. `result: true` completes Login's awaited guest push so Login keeps guest mode (F41a).
-- **`ModeSelectionScreen`** (unused): tapping a card writes `appModeProvider.setMode` immediately; "Get Started" →
-  `/home`.
 
 ## Side Effects
 - SharedPreferences through the providers: language, theme mode, `app_mode`, first-launch flag, rating install date.

@@ -117,11 +117,6 @@ class AzkarNotifier extends StateNotifier<AzkarState> {
     );
     _save();
   }
-
-  Future<void> resetDay() async {
-    state = AzkarState.empty();
-    await _save();
-  }
 }
 
 final azkarProvider = StateNotifierProvider<AzkarNotifier, AzkarState>(
