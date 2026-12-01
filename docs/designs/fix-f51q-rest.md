@@ -1,6 +1,6 @@
 # Fix F51q (rest) — dead Kotlin code in live receivers and services
 
-- **Status:** Draft 2026-12-01 — awaiting the owner's decisions (below), then "approve phase f51q-p1" / "approve phase f51q-p2".
+- **Status:** Decisions made 2026-12-01 (all five as recommended) — awaiting "approve phase f51q-p1" and, separately, "approve phase f51q-p2".
 - **Date:** 2026-12-01
 - **Level:** C for the code (needs this spec approved and one "approve phase" per phase); this document is level A
 - **Branch:** `fix/f51q-rest` (to be created from `main`); P1 and P2 are separate sets of commits, approved separately
@@ -126,16 +126,16 @@ literal) would not show in a type search, so the action strings were searched as
 and manifest filters match). The builds, 186 unit tests and D1 to D3 are the proof. Splitting P1 and P2 keeps the
 contract changes (5999, `focus_mode`, `aura_focus_mode`) away from the rest.
 
-## Decisions for the owner
+## Decisions for the owner (all answered 2026-12-01: accept all five recommendations)
 
 1. **Focus Mode contract items (P2):** remove the dead path and mark 5999, `focus_mode` and `aura_focus_mode` "reserved,
-   unused" in the contracts (recommended), or leave P2 out and do P1 only?
-2. **`PrayerAlarmReceiver.ACTION_STOP_ADHAN`** (`:34`, unused after P1): leave it (recommended, no edit in an
-   "edit carefully" file) or remove it too?
-3. **Phases:** approve P1 and P2 separately, one set of commits each, so a failed device check blocks only its phase
-   (recommended), or approve them together?
-4. **Consequential removals:** may I also remove a private helper or import that a removal leaves unused (named in
-   decision-time list above: `scheduleSilentOff`, `showSilentModeToast`, imports), checking callers by search? Anything
-   else found stays and is reported.
-5. **Verification builds:** may I run the debug build, one release build and the Kotlin unit tests for each phase? No
-   install on a phone.
+   unused" in the contracts, or leave P2 out and do P1 only? **Answered: do P2 as written.**
+2. **`PrayerAlarmReceiver.ACTION_STOP_ADHAN`** (`:34`, unused after P1): leave it (no edit in an "edit carefully" file) or
+   remove it too? **Answered: leave it.** It is noted as unused in the docs.
+3. **Phases:** approve P1 and P2 separately, one set of commits each, so a failed device check blocks only its phase, or
+   approve them together? **Answered: separately.** P1 needs "approve phase f51q-p1", P2 needs "approve phase f51q-p2".
+4. **Consequential removals:** may I also remove a private helper or import that a removal leaves unused (for example
+   `scheduleSilentOff`, `showSilentModeToast`, imports), checking callers by search? **Answered: yes.** Limit: only what a
+   removal leaves unused, proven by search; anything else found stays and is reported.
+5. **Verification builds:** may I run the debug build, one release build and the Kotlin unit tests for each phase?
+   **Answered: yes.** No install on a phone.
