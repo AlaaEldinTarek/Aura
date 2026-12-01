@@ -42,7 +42,6 @@
 -keep public class com.aura.hala.JumuahReminderReceiver
 -keep public class com.aura.hala.PrayerBootReceiver
 -keep public class com.aura.hala.FocusModeReceiver
--keep public class com.aura.hala.StopAdhanReceiver
 -keep public class com.aura.hala.ToggleSilentModeReceiver
 -keep public class com.aura.hala.SilentOffReceiver
 -keep public class com.aura.hala.DailyRecalcReceiver

@@ -23,7 +23,7 @@ adb logcat | grep "🕌"
 AdhanFullScreen, AdhanPlayer, AlarmCleanup (F70: `🧹 [F70]` cleanup lines), AzkarAlarmReceiver, AzkarFullScreen, BackgroundServiceHandler, CombinedPrayerWidget,
 DailyContentWidget, DailyRecalcReceiver, DailySummaryReceiver, FocusMode, FocusModeReceiver, FocusModeService,
 JumuahReminder, NativeNotifReceiver, NativePrayerCalc, NextTaskWidget, PrayerAlarmReceiver, PrayerBootReceiver,
-PrayerForegroundService, PrayerRecalcWorker, PrayerRescheduleService, SessionState (F70: `🔐 [SESSION] gate caller=… active=… isGuest=… currentUserNull=…` at every re-armer), SilentMode, SilentOffReceiver, StopAdhanReceiver,
+PrayerForegroundService, PrayerRecalcWorker, PrayerRescheduleService, SessionState (F70: `🔐 [SESSION] gate caller=… active=… isGuest=… currentUserNull=…` at every re-armer), SilentMode, SilentOffReceiver,
 TaskReminderReceiver, TasksWidget, ToggleSilentMode, WidgetUpdateService.
 Inline literal tags in MainActivity: `MainActivity`, `PrayerChannel`, `FocusModeChannel`, `BackgroundService`, `AdhanChannel`.
 

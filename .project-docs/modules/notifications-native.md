@@ -50,7 +50,6 @@ code): CLAUDE.md Rules.
 - `PrayerBootReceiver.kt` — after boot/update: `PrayerRescheduleService` (dataSync foreground service), recalc worker,
   `rescheduleJumuahReminder()`, foreground service via `startServiceIfAllowed` (F51i fixed; F51l).
 - `ToggleSilentModeReceiver.kt` (also contains `SilentOffReceiver`) — vibrate-window actions.
-  `StopAdhanReceiver.kt` — declared, nothing sends `STOP_ADHAN` (F51q).
 - `NativeNotificationReceiver.kt`, `TaskReminderReceiver.kt` — native delivery for Flutter-scheduled notifications
   (layer 1); set `widget_target_tab`.
 - `FlutterPrefs.kt` — read/write `FlutterSharedPreferences` with `flutter.` prefix (`putInt` stores Long).
