@@ -16,7 +16,11 @@ Verified against code 2026-11-07 (reference/2026-11-07_DRIFT_REPORT.md). Native 
 
 ## Native files
 - `FocusModeService.kt` — START_STICKY, overlay (TYPE_APPLICATION_OVERLAY, full-screen, not focusable), countdown,
-  relaunch monitor (F51f), restores its saved ringer mode on destroy.
+  relaunch monitor, restores its saved ringer mode on destroy. F51f fix (`docs/designs/fix-f51f.md`): while
+  `AdhanFullScreenActivity` or `AzkarFullScreenActivity` is visible (`isActivityVisible`, read through
+  `FocusModeService.isAdhanOrAzkarVisible()`) the monitor does not relaunch and the touch blocker switches to
+  `FLAG_NOT_TOUCHABLE`, for at most `MAX_PAUSE_MS` (20 min); a relaunch needs the focus screen invisible for
+  `DEBOUNCE_MS` (500 ms). Device checks S28 rerun and S28b are still pending.
 - `FocusModeActivity.kt` — `startLockTask()` / `stopLockTask()` (`onCountdownComplete`, `finishFocusMode`); DND restore
   forces filter ALL + `RINGER_MODE_NORMAL` (F51m).
 - `FocusModeReceiver.kt` — alarm entry; its `ACTION_FOCUS_COMPLETE` branch is dead (F51q).

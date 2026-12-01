@@ -13,6 +13,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import android.util.Log
 import android.view.Gravity
 import android.view.WindowManager
@@ -50,6 +51,23 @@ class FocusModeService : Service() {
 
         var isRunning: Boolean = false
             private set
+
+        /**
+         * F51f: the relaunch monitor only fires after the focus screen has been invisible (and no
+         * adhan/azkar screen is covering it) for this long. Covers the adhan-to-azkar handoff gap.
+         */
+        internal const val DEBOUNCE_MS = 500L
+
+        /**
+         * F51f: longest time the monitor and touch blocker step aside for the adhan/azkar screen.
+         * Neither screen has a timeout of its own, so a stuck overlay must not leave Focus Mode unlocked.
+         */
+        internal const val MAX_PAUSE_MS = 20 * 60 * 1000L
+
+        /** True while the adhan or the post-prayer azkar screen is in front (F51f). */
+        fun isAdhanOrAzkarVisible(): Boolean {
+            return AdhanFullScreenActivity.isActivityVisible || AzkarFullScreenActivity.isActivityVisible
+        }
 
         fun start(context: Context, taskId: String, taskTitle: String, taskDesc: String, durationMinutes: Int, language: String) {
             val intent = Intent(context, FocusModeService::class.java).apply {
@@ -104,12 +122,39 @@ class FocusModeService : Service() {
     private val monitorHandler = Handler(Looper.getMainLooper())
     private val monitorInterval = 100L
 
+    // F51f: SystemClock.elapsedRealtime() when the adhan/azkar screen first covered the focus screen (0 = not paused)
+    private var pausedSince: Long = 0L
+    // F51f: SystemClock.elapsedRealtime() when the focus screen first became invisible with nothing covering it
+    private var invisibleSince: Long = 0L
+    // F51f: true while the touch blocker lets touches through to the adhan/azkar screen
+    private var blockerPassThrough: Boolean = false
+
     private val monitorRunnable = object : Runnable {
         override fun run() {
             if (!isTimerFinished && isRunning) {
-                if (!FocusModeActivity.isActivityVisible) {
-                    Log.w(TAG, "[FOCUS] Activity escaped! Relaunching immediately")
-                    relaunchActivity()
+                val now = SystemClock.elapsedRealtime()
+                // F51f: step aside while the adhan/azkar screen is in front, for at most MAX_PAUSE_MS
+                val overlayVisible = isAdhanOrAzkarVisible()
+                if (overlayVisible) {
+                    if (pausedSince == 0L) {
+                        pausedSince = now
+                        Log.d(TAG, "[FOCUS] Adhan/azkar screen visible - pausing relaunch and touch blocker")
+                    }
+                } else if (pausedSince != 0L) {
+                    pausedSince = 0L
+                    Log.d(TAG, "[FOCUS] Adhan/azkar screen closed - resuming Focus Mode")
+                }
+                val paused = overlayVisible && now - pausedSince < MAX_PAUSE_MS
+                setBlockerPassThrough(paused)
+
+                if (paused || FocusModeActivity.isActivityVisible) {
+                    invisibleSince = 0L
+                } else {
+                    if (invisibleSince == 0L) invisibleSince = now
+                    if (now - invisibleSince >= DEBOUNCE_MS) {
+                        Log.w(TAG, "[FOCUS] Activity escaped! Relaunching")
+                        relaunchActivity()
+                    }
                 }
                 // Re-add touch blocker if removed by system
                 if (touchBlocker == null) addTouchBlocker()
@@ -136,6 +181,8 @@ class FocusModeService : Service() {
                 language = intent.getStringExtra(EXTRA_LANGUAGE) ?: "en"
                 isArabic = language == "ar"
                 isTimerFinished = false
+                pausedSince = 0L
+                invisibleSince = 0L
 
                 focusStartedAt = intent.getLongExtra(EXTRA_STARTED_AT, 0L)
                 if (focusStartedAt == 0L) {
@@ -297,10 +344,7 @@ class FocusModeService : Service() {
                 WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.MATCH_PARENT,
                 type,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                    WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
-                    WindowManager.LayoutParams.FLAG_FULLSCREEN,
+                blockerFlags(blockerPassThrough),
                 PixelFormat.TRANSLUCENT
             ).apply {
                 gravity = Gravity.TOP or Gravity.START
@@ -311,6 +355,34 @@ class FocusModeService : Service() {
             Log.d(TAG, "[FOCUS] Full-screen touch blocker added - ALL input blocked")
         } catch (e: Exception) {
             Log.w(TAG, "[FOCUS] Could not add touch blocker: ${e.message}")
+        }
+    }
+
+    /** Window flags of the touch blocker; [passThrough] adds FLAG_NOT_TOUCHABLE so touches reach the screen below. */
+    private fun blockerFlags(passThrough: Boolean): Int {
+        val base = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+            WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
+            WindowManager.LayoutParams.FLAG_FULLSCREEN
+        return if (passThrough) base or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE else base
+    }
+
+    /**
+     * F51f: lets touches through the blocker while the adhan/azkar screen is in front (so its close and
+     * vibrate buttons work) and restores full blocking afterwards. Re-adding the view would not change the
+     * flags of an existing blocker, so the existing view is updated in place.
+     */
+    private fun setBlockerPassThrough(passThrough: Boolean) {
+        if (passThrough == blockerPassThrough) return
+        blockerPassThrough = passThrough
+        val view = touchBlocker ?: return // addTouchBlocker() honours blockerPassThrough when it adds the view
+        try {
+            val params = view.layoutParams as WindowManager.LayoutParams
+            params.flags = blockerFlags(passThrough)
+            windowManager.updateViewLayout(view, params)
+            Log.d(TAG, "[FOCUS] Touch blocker pass-through = $passThrough")
+        } catch (e: Exception) {
+            Log.w(TAG, "[FOCUS] Could not update touch blocker: ${e.message}")
         }
     }
 
