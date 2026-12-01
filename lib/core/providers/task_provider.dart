@@ -20,8 +20,8 @@ final currentUserIdProvider = Provider<String>((ref) {
   return user?.uid ?? 'guest_user';
 });
 
-/// Tasks list provider with real-time updates
-/// Uses autoDispose to free memory when not in use
+/// Tasks list provider with real-time updates, one stream per filter
+/// (not autoDispose, unlike the providers below)
 final tasksProvider = StreamProvider.family<List<Task>, TaskFilterParams>(
   (ref, params) {
     final service = ref.watch(taskServiceProvider);
