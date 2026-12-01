@@ -1,6 +1,6 @@
 # Fix P6 unused `/khatma_dua` route and a stale comment — F52o (part)
 
-- **Status:** Draft 2026-12-01 — awaiting the owner's decision (below), then "approve phase p6-khatma-route".
+- **Status:** Decision made 2026-12-01 (remove the route) — awaiting "approve phase p6-khatma-route".
 - **Date:** 2026-12-01
 - **Level:** C for the code (needs this spec approved and "approve phase p6-khatma-route"); this document is level A
 - **Branch:** `fix/p6-khatma-route` (to be created from `main`)
@@ -77,5 +77,5 @@ Very low. The only way this changes behavior is if something pushes `'/khatma_du
 
 ## Decision for the owner
 
-1. **Remove the named route** (recommended; it is unused and the screen has a working direct path) or keep it as a
-   future deep-link entry point? Keeping it means only the comment fix is done.
+1. **Remove the named route** (it is unused and the screen has a working direct path) or keep it as a future deep-link
+   entry point? Keeping it means only the comment fix is done. **Answered 2026-12-01: remove it.**
