@@ -20,7 +20,7 @@ widgets, the foreground service and desktop timers. Edit it carefully (CLAUDE.md
 | `guest_migration_provider.dart` | `GuestMigrationState`, `GuestMigrationNotifier` / `guestMigrationProvider` | `refresh()`, `migrate()`, `markDialogShown()` |
 | `wird_provider.dart` | `quranStatsProvider`, `WirdNotifier` / `wirdStateProvider` | goals, reminders, `markComplete` / `undoComplete`, juz toggle + khatma (`resetJuzForKhatma`), marker actions (`placeMarker`, `moveMarker`, `undoMove`, `completeKhatma`, `restartWird`), `resetAllProgress` |
 | `quran_provider.dart` | `quranDataProvider`, `surahListProvider`, `juzListProvider`, `quranBookmarksProvider`, `quranReadingProgressProvider`, `quranSearchProvider`, `surahAyahsProvider` | `addBookmark`, `removeBookmark`, `replaceBookmark`, `saveProgress` |
-| `azkar_provider.dart` | `AzkarNotifier` / `azkarProvider` | `toggleItem(id, category)`, `resetDay()` |
+| `azkar_provider.dart` | `AzkarNotifier` / `azkarProvider` | `toggleItem(id, category)` |
 | `connectivity_provider.dart` | `ConnectivityStatus` {online, offline}, `ConnectivityNotifier` / `connectivityProvider`, `isOnlineProvider` | — |
 | `background_service_provider.dart` | `backgroundServiceProvider`, `foregroundServiceRunningProvider`, `backgroundServiceInitProvider` | — |
 | `islamic_events_provider.dart` | `islamicEventsProvider` | — |
