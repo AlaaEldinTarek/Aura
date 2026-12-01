@@ -83,6 +83,14 @@ Not changed: the Windows toasts (adhan, pre-prayer, post-prayer check, tasks, wi
 `DesktopAdhanService`, the achievement in-app toast (`_showAchievementToast`), startup window sizing in `main.dart`,
 `window_size.dart`, prefs keys, notification IDs, strings, Kotlin.
 
+## Amendment 2026-12-01 (found while coding)
+
+`test/features/main/f34e_source_test.dart` (F34e) asserts that `main_wrapper_screen.dart` still contains the popup guard,
+`popupOverlay =` and `Stack(children: [shell, popupOverlay])`. This spec did not list it, and it failed once the popup
+system was removed. The owner approved deleting it in chat; it is the third commit of the PR (`598f80a`). Also found: the
+`window_size.dart` import must stay in `main_wrapper_screen.dart` (the sidebar uses `desktopTextScale`), so only three
+imports were removed there, not four.
+
 ## Tests and verification
 
 - **T1:** `flutter analyze` has 0 errors and no more issues than before (baseline 414 on `main`; expect it to drop).

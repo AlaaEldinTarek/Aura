@@ -62,7 +62,7 @@
 
 - [ ] F9 — SilentModeService removed: PR #185 open (not merged), 2026-12-01; spec docs/designs/fix-f9-f23.md; full `flutter test` 1044 pass, analyze 0 errors; no device check applies
 - [ ] F16 (if S19 passes) — blocked on device check S19
-- [ ] F18 — NOT started. Spec docs/designs/fix-p6-dead-routes.md (owner chose to defer, 2026-12-01): removing the dead stream also makes the whole desktop popup system in `main_wrapper_screen.dart` unreachable (about 300 lines, `windowManager` resize/move code); needs its own spec, a Windows build and a run
+- [ ] F18 — dead desktop banner stream and the unreachable popup system (about 310 lines of `windowManager` window code) removed: PR #189 open (not merged), 2026-12-01; spec docs/designs/fix-f18.md (all three decisions accepted by the owner); also removed `recordPrayerOnTime` and the obsolete `test/features/main/f34e_source_test.dart` (not in the spec; deleted with the owner's go-ahead). Full `flutter test` 1043 pass, analyze 410 issues / 0 errors, Android debug build and Windows release build built (exe not launched); Windows device checks D1–D3 NOT run
 - [ ] F23 — HapticFeedback.notify and the flutter/vibration channel removed: PR #185 open (not merged), 2026-12-01
 - [ ] F28 — desktopVersion set to 1.0.3.114 plus a drift test against msix_version: PR #184 open (not merged), 2026-12-01; spec docs/designs/fix-f28.md; test passes; device check D1 (Windows Settings → About) not run
 - [ ] F32e — PR #186 open (not merged), 2026-12-01; spec docs/designs/fix-p6-unused-screens.md; full `flutter test` 1044 pass, analyze 401 issues / 0 errors
@@ -73,8 +73,8 @@
 - [ ] F46c — ModeSelectionScreen and the /mode_selection route removed: PR #187 open (not merged), 2026-12-01; spec docs/designs/fix-p6-dead-routes.md; full `flutter test` 1044 pass, analyze 413 issues / 0 errors
 - [ ] F47e — PR #186 (same PR as F32e)
 - [ ] F50a — PR #186 (same PR as F32e)
-- [ ] F51q
-- [ ] F52o
+- [ ] F51q — files part done: `AuraAccessibilityService` (+ xml, string, proguard rule), `WidgetUpdateService` and `RingProgressView` deleted, PR #188 open (not merged), 2026-12-01; spec docs/designs/fix-p6-android-dead.md. NOT done: the dead branches inside live Kotlin receivers and services (`ACTION_FOCUS_COMPLETE`, channel `focus_mode`, notification 5999, `aura_focus_state`, and the rest of the list); they touch contracts or "edit carefully" files and need their own spec
+- [ ] F52o — part done in PR #188 (open, not merged): `BackgroundServiceHandler.kt`, the duplicate `INTERNET` permission, the unused `quran_service` import, four junk files under `res/`. NOT done: `PrayerTimesNotifier.updateNextPrayer` (edit-carefully file), the `/khatma_dua` claim (the route is registered and its screen is imported, so the finding needs a re-check), the dead variable `y` in `WirdService.undoComplete`, stale comments. PR #188 checks: full `flutter test` 1044 pass, analyze 413 / 0 errors, debug and release APK built, Kotlin unit tests 186 pass
 
 ---
 

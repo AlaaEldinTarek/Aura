@@ -93,7 +93,7 @@ Created 2026-11-06 from analyzer run at 75d38b9 and the CLAUDE.md relocation.
 - `DesktopNotificationService._notifController` (`desktop_notification_service.dart:39`) is never `add`ed to, but
   `main_wrapper_screen.dart:175` subscribes to `notificationStream` → in-app banners never show on desktop.
 - Decision (user): dead code → **P6 cleanup**.
-- **Status 2026-12-01: NOT fixed, deferred (owner chose Option B in `docs/designs/fix-p6-dead-routes.md`).** Larger than this finding says: the stream's only listener feeds the whole desktop popup system in `main_wrapper_screen.dart` (`_enqueuePopup`, `_showPopupWindow` with `windowManager` resize/move, the overlay in `build`, `_NotifPopup`; about 300 lines), which is unreachable only because the stream never emits. Removing it needs its own spec, a Windows build and a run.
+- **Status 2026-12-01: FIXED on `fix/f18` (e9f15ad, 05fd47a, 598f80a), PR #189, not merged** (spec `docs/designs/fix-f18.md`, after the owner deferred it from `docs/designs/fix-p6-dead-routes.md`). Larger than this finding said: the stream's only listener fed the whole desktop popup system in `main_wrapper_screen.dart` (`_enqueuePopup`, `_showPopupWindow` with `windowManager` resize/move, the overlay in `build`, `_NotifPopup`; about 310 lines), unreachable only because the stream never emitted. All of it is removed, plus `recordPrayerOnTime` and `f34e_source_test.dart`. Windows device checks D1–D3 NOT run.
 
 ## F19 — Cleanup deletes prayers marked within 20 min of adhan — code VERIFIED, impact UNVERIFIED
 - **Tag: likely user-visible bug → fix track** (with F7, F15; needs an approved spec; do not fix during refactor phases).
@@ -722,6 +722,7 @@ calculator method/madhab strings equal Dart enum `.name` values (`prayer_setting
   `DailyContentWidget.ACTION_DAILY_UPDATE`; `AdhanPlayer.playbackLock` / empty `unregisterVolumeReceiver`;
   unreachable Sunrise checks in `PrayerAlarmReceiver.onReceive`; stale comments (StopAdhan KDoc, "20 min",
   "opens app picker", "updates every second").
+  **Status 2026-12-01: files part FIXED on `fix/p6-android-dead`, PR #188, not merged** (`AuraAccessibilityService.kt` + xml/string/proguard, `WidgetUpdateService.kt`, `RingProgressView.kt` deleted). The code items inside live receivers and services and the stale comments are NOT done (contracts or edit-carefully files; need their own spec).
 - **(r) Platform guards** — **Tag: P2.** `setExactAndAllowWhileIdle` without try/catch in `PrayerAlarmReceiver`,
   `NativeNotificationReceiver`, `TaskReminderReceiver` (manifest declares `USE_EXACT_ALARM`, so low risk);
   foreground-service self-restart uses `PendingIntent.getService` on O+; `openExactAlarmSettings` reports success on
@@ -804,6 +805,7 @@ drift check also re-confirmed F16, F25, F30a/b/f, F32a/d, F36a/c, F38a/c, F42, F
   `main_wrapper_screen.dart:59` ("1.8×", formula gives 1.53; formula and comment replaced by F63 A-1, 2026-11-09), `AdhanFullScreenActivity.kt:300` ("Stop Vibrate" closes),
   `task_provider.dart:23–25` ("autoDispose"), `PrayerAlarmReceiver.kt:587–590` (placeholder times), `FocusModeReceiver`
   KDoc (fullScreenIntent).
+  **Status 2026-12-01: part FIXED on `fix/p6-android-dead`, PR #188, not merged:** `BackgroundServiceHandler.kt`, duplicate INTERNET permission, unused `quran_service` import, the four junk files under `res/`. NOT done: `updateNextPrayer` (edit-carefully file), `/khatma_dua` (UNVERIFIED claim: the route is registered at `main.dart:570` and its screen is imported by `khatma_celebration_screen.dart`, so "never pushed by name" needs a re-check), the dead variable `y` in `WirdService.undoComplete`, the stale comments.
 - **(p) Dart and native `proportional` differ** — **Tag: P3 (two calc engines; memory "next-prayer architecture").**
   Dart maps it to MWL 18°/17° (`prayer_times_service.dart:272–274`), native uses 15°/15°
   (`NativePrayerCalculator.kt:235`). Not selectable in the UI today.
