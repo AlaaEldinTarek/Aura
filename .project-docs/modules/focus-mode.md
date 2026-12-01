@@ -19,7 +19,7 @@ Verified against code 2026-11-07 (reference/2026-11-07_DRIFT_REPORT.md). Native 
   relaunch monitor (F51f), restores its saved ringer mode on destroy.
 - `FocusModeActivity.kt` — `startLockTask()` / `stopLockTask()` (`onCountdownComplete`, `finishFocusMode`); DND restore
   forces filter ALL + `RINGER_MODE_NORMAL` (F51m).
-- `FocusModeReceiver.kt` — alarm entry; its `ACTION_FOCUS_COMPLETE` branch is dead (F51q).
+- `FocusModeReceiver.kt` — alarm entry (its dead `ACTION_FOCUS_COMPLETE` branch, notification 5999 and the unused `focus_mode` channel code were removed, F51q).
 - Channel `com.aura.hala/focus_mode` (in `MainActivity`): `scheduleFocusAlarm`, `cancelFocusAlarm`, `canDrawOverlays`,
   `requestOverlayPermission`, `getFocusCompletedTaskId`, `isAccessibilityServiceEnabled`,
   `requestAccessibilityPermission`, `hasDndAccess`, `requestDndAccess`.

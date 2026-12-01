@@ -20,7 +20,7 @@ daily-summary notifications always English, daily summary time reverting to 21:0
 | `aura_prefs` | 0 | none | Verified. All readers removed by settings-bridge: `adhan_enabled` W/R (now `FlutterSharedPreferences`); `language` reader (F49h); `customAdhanPath` (F49b: resolved from `selected_adhan_id`); `notifications_enabled` dead check (F49i, commit 4). File is vestigial — no writer, no reader |
 | `aura_tasks_widget` | 3 (`TasksWidget.kt:19,261`, `MainActivity.kt:323`) | TasksWidget, MainActivity `updateTasksWidget` | Partial — undocumented before Step 2 |
 | `aura_focus_state` | 2 (`FocusModeService.kt:33`) | FocusModeService (`duration_minutes`, `started_at`, …) | Partial — undocumented before Step 2 |
-| `aura_focus_mode` | 1 | FocusModeReceiver (`completed_task_id`, `completed_at`) | Partial |
+| `aura_focus_mode` | 0 | RESERVED, never written on devices: only the removed `ACTION_FOCUS_COMPLETE` branch wrote it (`completed_task_id`, `completed_at`; F51q) | Removed |
 | `FlutterSharedPreferences` (`flutter.`) | via `FlutterPrefs.kt` | Flutter plugin + Kotlin | Verified |
 | `${packageName}_preferences` | 3 (`FocusModeActivity.kt:455`, `FocusModeService.kt:172`, `MainActivity.kt:760`) | Focus Mode ONLY: native writes, MainActivity reads for `getFocusCompletedTaskId` — do NOT use for anything else | Verified |
 
