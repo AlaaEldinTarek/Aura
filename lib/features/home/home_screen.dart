@@ -24,15 +24,12 @@ import '../../core/widgets/greeting_widget.dart';
 import '../../core/widgets/permission_dialog.dart';
 import '../../core/widgets/task_card.dart';
 import '../../core/utils/number_formatter.dart';
-import '../../core/services/prayer_tracking_service.dart';
 import '../../core/services/task_service.dart';
 import '../../core/models/task.dart';
 import '../../core/models/prayer_record.dart';
 import '../../core/models/daily_content.dart';
 import '../../core/services/daily_content_service.dart';
 import '../../core/widgets/prayer_status_dialog.dart';
-import '../../core/services/prayer_tracking_service.dart'
-    show PrayerTrackingService;
 import '../../core/services/rating_service.dart';
 import '../../core/utils/prayer_time_rules.dart';
 import '../../core/providers/islamic_events_provider.dart';
@@ -242,26 +239,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     if (isArabic)
       text = NumberFormatter.withArabicNumeralsByLanguage(text, 'ar');
     return text;
-  }
-
-  String _getPrayerEmoji(String name) {
-    switch (name.toLowerCase()) {
-      case 'fajr':
-        return '🌙';
-      case 'sunrise':
-        return '🌅';
-      case 'dhuhr':
-      case 'zuhr':
-        return '☀️';
-      case 'asr':
-        return '🌤️';
-      case 'maghrib':
-        return '🌇';
-      case 'isha':
-        return '🌃';
-      default:
-        return '🕌';
-    }
   }
 
   String _getPrayerIconAsset(String name) {
@@ -1733,210 +1710,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       return 0;
     }
     return count;
-  }
-
-  Widget _buildDailyProgressRing(BuildContext context, bool isDark,
-      bool isArabic, int completed, int total) {
-    final ts = MediaQuery.textScalerOf(context);
-    final progress = total > 0 ? completed / total : 0.0;
-    final percentage = (progress * 100).round();
-    final displayPercentage = isArabic
-        ? NumberFormatter.withArabicNumerals('$percentage')
-        : '$percentage';
-
-    return Container(
-      padding: EdgeInsets.all(ts.scale(AppConstants.paddingMedium)),
-      decoration: BoxDecoration(
-        color: AppConstants.card(isDark),
-        borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
-        border: Border.all(color: AppConstants.border(isDark)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            isArabic ? 'تقدم اليوم' : "Today's Progress",
-            style: Theme.of(context)
-                .textTheme
-                .titleMedium
-                ?.copyWith(fontWeight: FontWeight.bold),
-          ),
-          SizedBox(height: ts.scale(AppConstants.paddingMedium)),
-          Row(
-            children: [
-              // Progress ring
-              SizedBox(
-                width: ts.scale(80.0),
-                height: ts.scale(80.0),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    CircularProgressIndicator(
-                      value: progress,
-                      strokeWidth: 6,
-                      backgroundColor: AppConstants.divider(isDark),
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        progress >= 1.0
-                            ? Colors.green
-                            : AppConstants.getPrimary(isDark),
-                      ),
-                    ),
-                    Center(
-                      child: Text(
-                        '$displayPercentage%',
-                        style: AppTypography.bodyL.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: AppConstants.textPrimary(isDark),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(width: ts.scale(AppSpacing.base)),
-              // Prayer dots
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: kPrayerNames.map((name) {
-                    final displayName =
-                        getPrayerDisplayName(name, isArabic: isArabic);
-                    return Padding(
-                      padding: EdgeInsets.symmetric(vertical: ts.scale(2.0)),
-                      child: Row(
-                        children: [
-                          Image.asset(_getPrayerIconAsset(name),
-                              width: ts.scale(16.0), height: ts.scale(16.0)),
-                          SizedBox(width: ts.scale(6.0)),
-                          Text(displayName,
-                              style: AppTypography.caption.copyWith(
-                                  color: isDark
-                                      ? Colors.white70
-                                      : Colors.black54)),
-                        ],
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildRecentActivity(
-      BuildContext context, bool isDark, bool isArabic) {
-    final ts = MediaQuery.textScalerOf(context);
-    return FutureBuilder<List<PrayerRecord>>(
-      future: _getRecentRecords(),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData || snapshot.data!.isEmpty) {
-          return const SizedBox.shrink();
-        }
-
-        final records = snapshot.data!.take(3).toList();
-
-        return Container(
-          padding: EdgeInsets.all(
-              MediaQuery.textScalerOf(context).scale(AppSpacing.base)),
-          decoration: BoxDecoration(
-            color: AppConstants.card(isDark),
-            borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
-            border: Border.all(color: AppConstants.border(isDark)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                isArabic ? 'النشاط الأخير' : 'Recent Activity',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              SizedBox(height: ts.scale(AppSpacing.sm)),
-              ...records.map((record) {
-                final statusIcon = record.status == PrayerStatus.onTime
-                    ? Icons.check_circle
-                    : record.status == PrayerStatus.late
-                        ? Icons.schedule
-                        : Icons.cancel;
-                final statusColor = record.status == PrayerStatus.onTime
-                    ? Colors.green
-                    : record.status == PrayerStatus.late
-                        ? Colors.orange
-                        : Colors.red;
-                final statusText = record.status == PrayerStatus.onTime
-                    ? (isArabic ? 'في الوقت' : 'On Time')
-                    : record.status == PrayerStatus.late
-                        ? (isArabic ? 'متأخر' : 'Late')
-                        : (isArabic ? 'معذور' : 'Excused');
-                final timeStr =
-                    '${record.prayedAt.hour}:${record.prayedAt.minute.toString().padLeft(2, '0')}';
-                final displayTime = isArabic
-                    ? NumberFormatter.withArabicNumerals(timeStr)
-                    : timeStr;
-
-                return Padding(
-                  padding: EdgeInsets.symmetric(vertical: ts.scale(4.0)),
-                  child: Row(
-                    children: [
-                      Image.asset(_getPrayerIconAsset(record.prayerName),
-                          width: ts.scale(20.0), height: ts.scale(20.0)),
-                      SizedBox(width: ts.scale(8.0)),
-                      Expanded(
-                        child: Text(
-                          isArabic ? record.prayerName : record.prayerName,
-                          style: AppTypography.bodyS.copyWith(
-                              fontWeight: FontWeight.w500,
-                              color: AppConstants.textPrimary(isDark)),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      SizedBox(width: ts.scale(4.0)),
-                      Icon(statusIcon,
-                          color: statusColor, size: ts.scale(16.0)),
-                      SizedBox(width: ts.scale(4.0)),
-                      Flexible(
-                        child: Text(
-                          statusText,
-                          style: AppTypography.caption.copyWith(
-                              color: statusColor, fontWeight: FontWeight.w600),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      SizedBox(width: ts.scale(6.0)),
-                      Text(
-                        displayTime,
-                        style: AppTypography.caption
-                            .copyWith(color: AppConstants.textDisabled(isDark)),
-                      ),
-                    ],
-                  ),
-                );
-              }),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Future<List<PrayerRecord>> _getRecentRecords() async {
-    try {
-      final userId = getCurrentUserId();
-      final now = DateTime.now();
-      final startOfDay = DateTime(now.year, now.month, now.day);
-      return await PrayerTrackingService.instance.getPrayersForDateRange(
-        userId: userId,
-        startDate: startOfDay,
-        endDate: now,
-      );
-    } catch (_) {
-      return [];
-    }
   }
 }
 

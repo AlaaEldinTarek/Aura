@@ -24,7 +24,6 @@ Gregorian date, Hijri date and a countdown. Data comes from `islamicEventsProvid
   primary, else grey. The day count goes through `NumberFormatter.withArabicNumeralsByLanguage`.
 - **Language**: name and description use `nameAr`/`descriptionAr` or `nameEn`/`descriptionEn`; title and empty
   state use `events_title` / `events_no_events`; countdown words are inline `isArabic ? '…' : '…'`.
-- **Unused**: the local `isDesktop` (and its `Platform` / `kIsWeb` imports) is computed but never read.
 
 ## Side Effects
 - None (pure computation; no I/O, notifications or prefs).

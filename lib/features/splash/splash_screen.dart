@@ -7,7 +7,6 @@ import 'package:lottie/lottie.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/providers/auth_provider.dart';
 import '../../core/providers/preferences_provider.dart';
-import '../../core/services/notification_service.dart';
 import '../../core/utils/start_route.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -32,16 +31,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     );
     // Notification permission is requested contextually after onboarding
     _startNavigationTimer();
-  }
-
-  /// Request notification permission on app start
-  Future<void> _requestNotificationPermission() async {
-    try {
-      final granted = await NotificationService.instance.requestPermissions();
-      debugPrint('SplashScreen: Notification permission ${granted ? "granted" : "denied"}');
-    } catch (e) {
-      debugPrint('SplashScreen: Error requesting notification permission - $e');
-    }
   }
 
   @override

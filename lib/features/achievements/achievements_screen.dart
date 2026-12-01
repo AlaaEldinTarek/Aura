@@ -21,7 +21,6 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
   final AchievementService _achievementService = AchievementService.instance;
   bool _isLoading = true;
   List<Achievement> _earnedAchievements = [];
-  int _totalAchievements = 0;
   final Set<AchievementCategory> _collapsedCategories = {};
 
   @override
@@ -40,7 +39,6 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
       if (mounted) {
         setState(() {
           _earnedAchievements = earned;
-          _totalAchievements = AchievementDefinitions.all.length;
           _isLoading = false;
         });
       }
