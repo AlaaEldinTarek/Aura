@@ -1,6 +1,6 @@
 # Fix P6 unused code in screens — F32e, F40c, F41d, F45c, F47e, F50a
 
-- **Status:** Draft 2026-12-01 — awaiting the owner's decision (below), then "approve phase p6-unused-screens".
+- **Status:** Decision made 2026-12-01 (remove consequential leftovers) — awaiting "approve phase p6-unused-screens".
 - **Date:** 2026-12-01
 - **Level:** C for the code (needs this spec approved and "approve phase p6-unused-screens"); this document is level A
 - **Branch:** `fix/p6-unused-screens` (to be created from `main`)
@@ -71,4 +71,6 @@ diff is reviewed hunk by hunk.
 ## Decision for the owner
 
 1. **Consequential removals:** if deleting a member leaves a private helper or import unused, may I remove that too in the
-   same commit (recommended; the analyzer lists exactly which), or must I stop and ask each time?
+   same commit (the analyzer lists exactly which), or must I stop and ask each time? **Answered 2026-12-01: yes, remove
+   them.** Limit: only what the analyzer reports as unused because of the removal; anything else found stays and is
+   reported.
