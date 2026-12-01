@@ -1,6 +1,6 @@
 # Fix P6 Android dead files and small cleanups — F51q (files), F52o (part)
 
-- **Status:** Draft 2026-12-01 — awaiting the owner's decisions (below), then "approve phase p6-android-dead".
+- **Status:** Decisions made 2026-12-01 (all three as recommended) — awaiting "approve phase p6-android-dead".
 - **Date:** 2026-12-01
 - **Level:** C for the code (needs this spec approved and "approve phase p6-android-dead"); this document is level A
 - **Branch:** `fix/p6-android-dead` (to be created from `main`)
@@ -90,11 +90,11 @@ Low for the Dart import and the manifest line. Medium for the Kotlin and resourc
 reference (a string-named lookup) would not show up in a search; the build and unit tests in T3 and T4 are what rule that
 out, so the PR must not be opened before they pass. Deleting the junk files is reversible from git history.
 
-## Decisions for the owner
+## Decisions for the owner (all answered 2026-12-01: accept all three recommendations)
 
 1. **`NativePrefsContractTest.kt:54`:** remove the stale `"BackgroundServiceHandler.kt"` entry from the allowlist
-   (recommended; one string in a test case) or leave it (harmless but stale)?
-2. **Junk files:** delete the four (recommended; unreferenced old copies, still in git history) or leave them?
+   (one string in a test case) or leave it (harmless but stale)? **Answered: remove it.**
+2. **Junk files:** delete the four (unreferenced old copies, still in git history) or leave them? **Answered: delete.**
 3. **Verification builds:** may I run `flutter build apk --debug`, one release build, and the Kotlin unit tests
-   (`./gradlew :app:testDebugUnitTest`) as part of this phase? No install. (Your standing rule is to build only when
-   asked; this is the question.)
+   (`./gradlew :app:testDebugUnitTest`) as part of this phase? No install. **Answered: yes.** The permission covers
+   these three runs only, not installing on a phone.
