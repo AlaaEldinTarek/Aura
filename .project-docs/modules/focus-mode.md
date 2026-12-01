@@ -27,5 +27,4 @@ Verified against code 2026-11-07 (reference/2026-11-07_DRIFT_REPORT.md). Native 
 ## Prefs
 - `${packageName}_preferences` is used ONLY by Focus Mode (native handoff): `focus_completed_task_id`,
   `focus_task_was_completed` (read and cleared by `getFocusCompletedTaskId`).
-- `aura_focus_state`: start timestamp (write-only, F51q). `aura_focus_mode` (`completed_task_id`, `completed_at`) is
-  written only by the dead branch. See contracts/prefs-keys.md.
+- `aura_focus_state`: the service persists its start time, task and the saved ringer and DND filter, and reads the saved audio state back on a restart (`FocusModeService.enableSilentMode`, F51m / F51s); it is not write-only. `aura_focus_mode` is reserved and unused since the dead `ACTION_FOCUS_COMPLETE` branch was removed (F51q). See contracts/prefs-keys.md.

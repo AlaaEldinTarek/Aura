@@ -44,8 +44,6 @@ class FocusModeService : Service() {
         const val EXTRA_LANGUAGE = "language"
         const val EXTRA_STARTED_AT = "started_at"
 
-        const val ACTION_TASK_DONE = "com.aura.hala.FOCUS_TASK_DONE"
-        const val ACTION_TASK_NOT_DONE = "com.aura.hala.FOCUS_TASK_NOT_DONE"
         const val ACTION_RESTART_FOCUS = "com.aura.hala.FOCUS_RESTART"
 
         var isRunning: Boolean = false
@@ -162,23 +160,6 @@ class FocusModeService : Service() {
             }
 
             ACTION_STOP -> {
-                stopFocusMode()
-                return START_NOT_STICKY
-            }
-
-            ACTION_TASK_DONE -> {
-                Log.d(TAG, "[FOCUS] User marked task as DONE")
-                val prefs = getSharedPreferences("${packageName}_preferences", Context.MODE_PRIVATE)
-                prefs.edit()
-                    .putString("focus_completed_task_id", taskId)
-                    .putBoolean("focus_task_was_completed", true)
-                    .apply()
-                stopFocusMode()
-                return START_NOT_STICKY
-            }
-
-            ACTION_TASK_NOT_DONE -> {
-                Log.d(TAG, "[FOCUS] User said task NOT done")
                 stopFocusMode()
                 return START_NOT_STICKY
             }
