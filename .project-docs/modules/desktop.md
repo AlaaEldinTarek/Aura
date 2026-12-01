@@ -35,6 +35,10 @@ Add-AppxPackage -Path "build\windows\x64\runner\Release\aura_app.msix" -ForceApp
   right RTL) with a scrim; content does not move. Closes on scrim, item, ☰, `Esc`, or the window becoming ≥ 800.
   ≥ 800 (and maximized): inline 260 / 72 sidebar, ☰ toggles inline. Open/collapsed state in memory only (no prefs).
   Device check S41 pending.
+- Desktop location (fix/windows-location): `LocationService.getBestLocation` uses manual city > cache `desktop_ip_*`
+  (24 h) > IP lookup (`ipapi.co`, 5 s, retry gap 10 min) > stale cache > Mecca. The dialog's Auto-detect calls
+  `detectDesktopLocation()` (null on failure, never Mecca). Device checks W1–W6 pending.
+  Spec `docs/designs/fix-windows-location.md`.
 - Sleep-aware timers: only the prayer minute tick (prayer.md § Next-prayer logic) — gap > 3 min reschedules prayer timers.
 - Tray, adhan, scheduler: `desktop_tray_service.dart`, `DesktopAdhanService`, `DesktopPrayerScheduler`
   (folder view `lib/core/services/README.md`).

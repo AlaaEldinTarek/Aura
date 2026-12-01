@@ -10,6 +10,29 @@ import 'geocoding_service.dart';
 bool get _isDesktop =>
     !kIsWeb && (Platform.isWindows || Platform.isMacOS || Platform.isLinux);
 
+/// Last-resort desktop location when nothing else is known.
+final LocationData _meccaDefault =
+    LocationData(latitude: 21.4225, longitude: 39.8262, cityName: 'Mecca');
+
+/// Desktop location priority (docs/designs/fix-windows-location.md):
+/// manual > fresh cache (<= 24 h) > IP lookup > stale cache > Mecca.
+@visibleForTesting
+LocationData chooseDesktopLocation({
+  LocationData? manual,
+  LocationData? fresh,
+  LocationData? detected,
+  LocationData? stale,
+}) =>
+    manual ?? fresh ?? detected ?? stale ?? _meccaDefault;
+
+/// Minimum time between two automatic IP lookups. A failed lookup (offline)
+/// must not make every prayer calculation wait for the timeout again.
+const Duration _kIpRetryGap = Duration(minutes: 10);
+
+@visibleForTesting
+bool ipLookupAllowed(DateTime? lastAttempt, DateTime now) =>
+    lastAttempt == null || now.difference(lastAttempt) >= _kIpRetryGap;
+
 /// Service for getting user's location for prayer time calculations
 class LocationService {
   LocationService._();
@@ -106,12 +129,18 @@ class LocationService {
   static const _kDesktopTs = 'desktop_ip_ts';
   static const _kDesktopCacheTtl = Duration(hours: 24);
 
-  Future<LocationData?> _getCachedDesktopLocation() async {
+  /// The saved desktop location, or null when none is saved or it is older
+  /// than [maxAge]. Pass `maxAge: null` to accept any age (stale cache).
+  Future<LocationData?> _getCachedDesktopLocation(
+      {Duration? maxAge = _kDesktopCacheTtl}) async {
     final prefs = await _preferences;
     final ts = prefs.getInt(_kDesktopTs);
     if (ts == null) return null;
-    final age = DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(ts));
-    if (age > _kDesktopCacheTtl) return null;
+    if (maxAge != null) {
+      final age =
+          DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(ts));
+      if (age > maxAge) return null;
+    }
     final lat = prefs.getDouble(_kDesktopLat);
     final lon = prefs.getDouble(_kDesktopLon);
     final city = prefs.getString(_kDesktopCity) ?? 'Unknown City';
@@ -127,27 +156,51 @@ class LocationService {
     await prefs.setInt(_kDesktopTs, DateTime.now().millisecondsSinceEpoch);
   }
 
-  /// Tries IP geolocation in background and saves result for next app start.
+  DateTime? _lastIpAttempt;
+  Future<LocationData?>? _ipLookup;
+
+  /// Refreshes the desktop cache from the IP address a few seconds later, so a
+  /// stale cache is used at once and renewed without delaying the caller.
+  /// Skipped when a lookup ran in the last [_kIpRetryGap].
   void _updateIpLocationInBackground() {
+    if (!ipLookupAllowed(_lastIpAttempt, DateTime.now())) return;
     Future.delayed(const Duration(seconds: 3), () async {
-      final loc = await _getIpLocation();
+      if (!ipLookupAllowed(_lastIpAttempt, DateTime.now())) return;
+      final loc = await detectDesktopLocation();
       if (loc != null) {
-        await _saveDesktopLocation(loc);
         debugPrint('LocationService: Background IP location saved: ${loc.cityName}');
       }
     });
   }
 
-  /// Get location from IP address using HTTPS (desktop fallback).
+  /// IP lookup for desktop; saves the result as the desktop cache. Returns null
+  /// when it fails (offline, service down) and never falls back to Mecca, so
+  /// "Auto-detect" can tell the user it failed. Concurrent calls share one
+  /// request.
+  Future<LocationData?> detectDesktopLocation() {
+    if (!_isDesktop) return Future.value(null);
+    return _ipLookup ??= _runIpLookup().whenComplete(() => _ipLookup = null);
+  }
+
+  Future<LocationData?> _runIpLookup() async {
+    _lastIpAttempt = DateTime.now();
+    final loc = await _getIpLocation();
+    if (loc != null) await _saveDesktopLocation(loc);
+    return loc;
+  }
+
+  /// Get location from IP address using HTTPS (desktop fallback). 5 s limit.
   Future<LocationData?> _getIpLocation() async {
     try {
       debugPrint('LocationService: Trying IP-based geolocation...');
       final dio = Dio(BaseOptions(
-        connectTimeout: const Duration(seconds: 8),
-        receiveTimeout: const Duration(seconds: 10),
+        connectTimeout: const Duration(seconds: 5),
+        receiveTimeout: const Duration(seconds: 5),
         headers: {'User-Agent': 'AuraApp/1.0'},
       ));
-      final response = await dio.get<Map<String, dynamic>>('https://ipapi.co/json/');
+      final response = await dio
+          .get<Map<String, dynamic>>('https://ipapi.co/json/')
+          .timeout(const Duration(seconds: 5));
       debugPrint('LocationService: IP response received (${response.statusCode})');
       if (response.statusCode == 200 && response.data != null) {
         final data = response.data!;
@@ -178,17 +231,30 @@ class LocationService {
       return manualLocation;
     }
 
-    // On desktop, use cached location first, then IP geolocation
+    // On desktop: fresh cache (<= 24 h), then IP lookup, then stale cache,
+    // then Mecca. A stale cache is returned at once and refreshed in the
+    // background; only "no cache at all" waits for the lookup (5 s limit).
     if (_isDesktop) {
-      // Use recently saved location (within 24 h) to avoid HTTP request on every start
-      final cached = await _getCachedDesktopLocation();
-      if (cached != null) {
-        debugPrint('LocationService: Using saved desktop location: ${cached.cityName}');
-        return cached;
+      final fresh = await _getCachedDesktopLocation();
+      LocationData? stale;
+      LocationData? detected;
+      if (fresh == null) {
+        stale = await _getCachedDesktopLocation(maxAge: null);
+        if (stale != null) {
+          _updateIpLocationInBackground();
+        } else if (ipLookupAllowed(_lastIpAttempt, DateTime.now()) ||
+            _ipLookup != null) {
+          detected = await detectDesktopLocation();
+        }
       }
-      // Default to Mecca — user can set actual location in Settings
-      debugPrint('LocationService: No cached location, using Mecca default');
-      return LocationData(latitude: 21.4225, longitude: 39.8262, cityName: 'Mecca');
+      final result = chooseDesktopLocation(
+        fresh: fresh,
+        detected: detected,
+        stale: stale,
+      );
+      debugPrint('LocationService: Desktop location: ${result.cityName} '
+          '(${fresh != null ? "saved" : detected != null ? "IP lookup" : stale != null ? "stale cache" : "default"})');
+      return result;
     }
 
     // Fall back to GPS
