@@ -45,5 +45,5 @@ Verified against code 2026-11-07 (reference/2026-11-07_DRIFT_REPORT.md). Wird (d
 - `/quran_stats` → `QuranStatsScreen` (`quran_stats_screen.dart`): wird stats from `quranStatsProvider` (totals, khatm
   count, 7-day chart, current/best streak over 90 days, daily average, khatm circle); opened from the Wird tab; also in
   the desktop nested navigator.
-- `/khatma_dua` → `KhatmaDuaScreen`: fixed khatm du'a + `khatmCount` / `khatmDates`; reached only via `MaterialPageRoute`
+- `KhatmaDuaScreen`: fixed khatm du'a + `khatmCount` / `khatmDates`; reached only via `MaterialPageRoute` (the `/khatma_dua` named route was removed, F52o)
   from `KhatmaCelebrationScreen` (named route unused, F52o).

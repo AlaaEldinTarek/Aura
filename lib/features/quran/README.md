@@ -22,7 +22,7 @@ and the khatma celebration and dua screens. Data comes from `../../core/` and is
 | `quran_search_screen.dart` | `QuranSearchScreen()`, opened only from the `QuranScreen` AppBar (`MaterialPageRoute`) |
 | `quran_stats_screen.dart` | `QuranStatsScreen()`: route `/quran_stats` (Wird streak card) |
 | `khatma_celebration_screen.dart` | `KhatmaCelebrationScreen({required khatmCount, required date})`, pushed by the reader (page mode) and Wird tab (juz mode) |
-| `khatma_dua_screen.dart` | `KhatmaDuaScreen()`: route `/khatma_dua`, also pushed from the celebration screen. Private consts `_duaArabic`, `_duaEnglish` |
+| `khatma_dua_screen.dart` | `KhatmaDuaScreen()`: pushed from the celebration screen with a `MaterialPageRoute` (the unused `/khatma_dua` named route was removed, F52o). Private consts `_duaArabic`, `_duaEnglish` |
 
 ### Invariants
 - **Opening the reader**: start page = `initialPage`, else `initialJuz` via `kJuzStartPages` (`quran_service.dart`)
