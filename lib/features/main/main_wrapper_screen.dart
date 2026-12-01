@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:window_manager/window_manager.dart';
 import 'dart:io' show Platform;
 import '../../core/widgets/bottom_nav_bar.dart';
 import '../../core/utils/haptic_feedback.dart' as app_haptic;
@@ -21,7 +20,6 @@ import '../../core/services/task_service.dart';
 import '../../core/services/achievement_service.dart';
 import '../../core/services/notification_service.dart';
 import '../../core/services/desktop_notification_service.dart';
-import '../../core/services/desktop_adhan_service.dart';
 import '../../core/services/prayer_alarm_service.dart';
 import '../../core/services/prayer_tracking_service.dart';
 import '../../core/utils/prayer_time_rules.dart';
@@ -54,7 +52,6 @@ import '../quran/quran_stats_screen.dart';
 import '../islamic_events/islamic_events_screen.dart';
 import '../../core/models/task.dart';
 import '../../core/theme/app_typography.dart';
-import '../../core/widgets/aura_button.dart';
 
 /// Desktop-only: controls sidebar visibility (false = hidden, e.g. during Quran reading)
 final desktopSidebarVisibleProvider = StateProvider<bool>((ref) => true);
@@ -74,16 +71,6 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
   late TabController _tabController;
   late int _currentIndex;
   StreamSubscription<Achievement>? _achievementSub;
-  StreamSubscription<DesktopInAppNotif>? _desktopNotifSub;
-
-  // Desktop notification popup queue (replaces in-app banners)
-  _NotifPopup? _activePopup;
-  final List<_NotifPopup> _popupQueue = [];
-  bool _isShowingPopup = false;
-  bool _popupDismissing = false;
-  bool _popupWasVisible = false;
-  Timer? _autoDismissTimer;
-  AnimationController? _popupAnimCtrl;
   Timer? _prayerSyncTimer;
 
   // PageController for smooth page transitions
@@ -161,19 +148,6 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
         if (mounted) {
           ref.read(dailyPrayerStatusProvider.notifier).startLiveSync();
         }
-      });
-    }
-
-    // Desktop: show in-app banners for reminders/tasks/wird.
-    if (_isDesktop) {
-      _desktopNotifSub = DesktopNotificationService.instance.notificationStream
-          .listen((notif) {
-        if (!mounted) return;
-        _enqueuePopup(_NotifPopup(
-          emoji: notif.emoji,
-          title: notif.title,
-          body: notif.body,
-        ));
       });
     }
 
@@ -289,11 +263,8 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
 
   @override
   void dispose() {
-    _autoDismissTimer?.cancel();
     _prayerSyncTimer?.cancel();
-    _popupAnimCtrl?.dispose();
     _achievementSub?.cancel();
-    _desktopNotifSub?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _tabController.dispose();
     _pageController.dispose();
@@ -311,134 +282,6 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
       ),
     );
     overlay.insert(entry);
-  }
-
-  // ── Desktop popup queue ──────────────────────────────────────────────────
-
-  void _enqueuePopup(_NotifPopup popup) {
-    _popupQueue.add(popup);
-    if (!_isShowingPopup) _processNextPopup();
-  }
-
-  Future<void> _processNextPopup() async {
-    if (_popupQueue.isEmpty || !mounted) {
-      _isShowingPopup = false;
-      return;
-    }
-    _isShowingPopup = true;
-    final popup = _popupQueue.removeAt(0);
-    await _showPopupWindow(popup);
-  }
-
-  Future<void> _showPopupWindow(_NotifPopup popup) async {
-    _popupWasVisible = await windowManager.isVisible();
-
-    const windowW = 360.0;
-    final windowH =
-        popup.isAdhan ? 190.0 : (popup.body != null ? 155.0 : 120.0);
-
-    try {
-      double screenW = 1920, screenH = 1080;
-      try {
-        final view = WidgetsBinding.instance.platformDispatcher.views.first;
-        final dpr = view.devicePixelRatio;
-        screenW = view.display.size.width / dpr;
-        screenH = view.display.size.height / dpr;
-      } catch (_) {}
-
-      const taskbarH = 52.0;
-      const margin = 12.0;
-
-      await windowManager
-          .setTitleBarStyle(TitleBarStyle.hidden); // remove title bar
-      await windowManager
-          .setMinimumSize(const Size(1, 1)); // allow small resize
-      await windowManager.setAlwaysOnTop(true);
-      await windowManager.setSize(Size(windowW, windowH));
-      await windowManager.setPosition(Offset(
-        screenW - windowW - margin,
-        screenH - windowH - taskbarH - margin,
-      ));
-      await windowManager.setSkipTaskbar(false);
-      // show() is called after setState so popup content renders first (no flash)
-    } catch (e) {
-      debugPrint('⚠️ [DESKTOP] showPopupWindow failed: $e');
-    }
-
-    if (!mounted) return;
-
-    // Set popup content BEFORE showing the window (prevents flash of main app content)
-    _popupAnimCtrl?.dispose();
-    _popupAnimCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 320),
-    );
-    setState(() => _activePopup = popup);
-    _popupDismissing = false;
-
-    // Wait one frame so popup content renders while window is still hidden
-    await Future.delayed(const Duration(milliseconds: 32));
-    if (!mounted) return;
-
-    try {
-      await windowManager.show();
-    } catch (_) {}
-
-    // Start slide-up after window is visible
-    _popupAnimCtrl?.forward();
-
-    _autoDismissTimer?.cancel();
-    _autoDismissTimer = Timer(
-      popup.isAdhan ? const Duration(minutes: 5) : const Duration(seconds: 8),
-      () {
-        if (mounted && _activePopup == popup) _dismissCurrentPopup();
-      },
-    );
-  }
-
-  Future<void> _dismissCurrentPopup() async {
-    if (_popupDismissing) return;
-    _popupDismissing = true;
-    _autoDismissTimer?.cancel();
-
-    // Slide-down before hiding
-    if (_popupAnimCtrl != null && mounted) {
-      await _popupAnimCtrl!.reverse();
-    }
-    _popupAnimCtrl?.dispose();
-    _popupAnimCtrl = null;
-
-    if (!mounted) return;
-
-    try {
-      if (!_popupWasVisible) {
-        // Hide FIRST so the main app content never flashes
-        await windowManager.hide();
-      }
-      await windowManager.setTitleBarStyle(TitleBarStyle.normal);
-      await windowManager.setAlwaysOnTop(false);
-      // Size from the current monitor's work area, max 900 x 1400; the
-      // minimum never exceeds it (F63). center() uses the same work area.
-      final size = adaptiveWindowSize(await currentWorkArea());
-      await windowManager
-          .setMinimumSize(fitMinimumSize(const Size(400, 600), size));
-      await windowManager.setSize(size);
-      await windowManager.center();
-      if (_popupWasVisible) {
-        await windowManager.setSkipTaskbar(false);
-      } else {
-        await windowManager.setSkipTaskbar(true);
-      }
-    } catch (e) {
-      debugPrint('⚠️ [DESKTOP] dismissCurrentPopup failed: $e');
-    }
-
-    setState(() => _activePopup = null);
-    _popupDismissing = false;
-
-    _isShowingPopup = false;
-    await Future.delayed(const Duration(milliseconds: 300));
-    _processNextPopup();
   }
 
   Future<void> _handleWidgetIntent() async {
@@ -1214,136 +1057,6 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
     // Keep task widget synced
     ref.watch(taskWidgetSyncProvider);
 
-    // Desktop notification popup — overlaid on shell to preserve mount state
-    Widget? popupOverlay;
-    if (_isDesktop && _activePopup != null && _popupAnimCtrl != null) {
-      final popup = _activePopup!;
-      final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-      final isDark = Theme.of(context).brightness == Brightness.dark;
-      final primary =
-          isDark ? const Color(0xFFF5B301) : const Color(0xFFB5821B);
-      final bgColor = isDark ? const Color(0xFF1A1B1E) : Colors.white;
-
-      final title = popup.isAdhan
-          ? (isArabic ? 'حان وقت الصلاة' : 'Prayer Time')
-          : popup.title;
-      final body = popup.isAdhan
-          ? (isArabic
-              ? 'حان موعد صلاة ${popup.prayerNameAr ?? popup.prayerName}'
-              : "It's time for ${popup.prayerName} prayer")
-          : popup.body;
-
-      final slideAnim = Tween<Offset>(
-        begin: const Offset(0, 1), // starts below (from taskbar)
-        end: Offset.zero,
-      ).animate(CurvedAnimation(
-        parent: _popupAnimCtrl!,
-        curve: Curves.easeOutCubic,
-      ));
-
-      popupOverlay = Align(
-        alignment: Alignment.bottomRight,
-        child: SizedBox(
-          width: 360,
-          child: SlideTransition(
-            position: slideAnim,
-            child: Container(
-              decoration: BoxDecoration(
-                color: bgColor,
-                border: Border.all(color: primary.withOpacity(0.4), width: 1.5),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(popup.emoji, style: const TextStyle(fontSize: 22)),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            title,
-                            style: AppTypography.headingS.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: primary,
-                            ),
-                          ),
-                        ),
-                        GestureDetector(
-                          onTap: _dismissCurrentPopup,
-                          child: Icon(Icons.close,
-                              size: 18,
-                              color: isDark ? Colors.white54 : Colors.black45),
-                        ),
-                      ],
-                    ),
-                    if (body != null) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        body,
-                        style: AppTypography.bodyS.copyWith(
-                          color: isDark ? Colors.white70 : Colors.black87,
-                        ),
-                      ),
-                    ],
-                    if (popup.isAdhan) ...[
-                      const SizedBox(height: 12),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          TextButton(
-                            onPressed: _dismissCurrentPopup,
-                            style: TextButton.styleFrom(
-                              foregroundColor:
-                                  isDark ? Colors.white54 : Colors.black45,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 6),
-                            ),
-                            child: Text(isArabic ? 'إغلاق' : 'Dismiss'),
-                          ),
-                          const SizedBox(width: 8),
-                          TextButton(
-                            onPressed: () {
-                              DesktopAdhanService.instance.stop();
-                              _dismissCurrentPopup();
-                            },
-                            style: TextButton.styleFrom(
-                              foregroundColor:
-                                  isDark ? Colors.white54 : Colors.black45,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 6),
-                            ),
-                            child: Text(isArabic ? 'إيقاف الأذان' : 'Stop Adhan'),
-                          ),
-                          const SizedBox(width: 8),
-                          AuraButton(
-                            label: isArabic ? 'صليت ✓' : 'Prayed ✓',
-                            onPressed: () async {
-                              final name = popup.prayerName ?? '';
-                              if (name.isNotEmpty) {
-                                await DesktopNotificationService.instance
-                                    .recordPrayerOnTime(name);
-                              }
-                              DesktopAdhanService.instance.stop();
-                              _dismissCurrentPopup();
-                            },
-                            verticalPadding: 6,
-                            fontSize: 12,
-                          ),
-                        ],
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
     final appMode = ref.watch(appModeProvider);
     final pageView = PageView(
       controller: _pageController,
@@ -1388,9 +1101,6 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
               ),
             ),
     );
-    if (popupOverlay != null) {
-      return Stack(children: [shell, popupOverlay]);
-    }
     return shell;
   }
 }
@@ -1824,25 +1534,6 @@ class _DesktopSidebar extends ConsumerWidget {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-
-/// Internal model for a desktop notification popup.
-class _NotifPopup {
-  final String emoji;
-  final String title;
-  final String? body;
-  final bool isAdhan;
-  final String? prayerName;
-  final String? prayerNameAr;
-
-  const _NotifPopup({
-    this.emoji = '🔔',
-    this.title = '',
-    this.body,
-    this.isAdhan = false,
-    this.prayerName,
-    this.prayerNameAr,
-  });
-}
 
 class _AchievementToast extends StatefulWidget {
   final Achievement achievement;
