@@ -1,16 +1,12 @@
 package com.aura.hala
 
 import android.app.AlarmManager
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.util.Log
-import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationManagerCompat
 import kotlin.math.abs
 
 /**
@@ -31,12 +27,9 @@ class FocusModeReceiver : BroadcastReceiver() {
         const val EXTRA_LANGUAGE = "language"
 
         private const val ACTION_FOCUS_ALARM = "com.aura.hala.FOCUS_MODE_ALARM"
-        const val ACTION_FOCUS_COMPLETE = "com.aura.hala.FOCUS_TASK_COMPLETE"
 
         private const val REQUEST_CODE_BASE = 5000
         private const val REQUEST_CODE_SLOTS = 10_000
-        private const val FOCUS_NOTIFICATION_CHANNEL = "focus_mode"
-        private const val FOCUS_NOTIFICATION_ID = 5999
 
         fun scheduleFocusAlarm(
             context: Context,
@@ -147,51 +140,6 @@ class FocusModeReceiver : BroadcastReceiver() {
                     Log.e(TAG, "❌ [FOCUS] Activity launch failed: ${e.message}")
                 }
             }
-
-            ACTION_FOCUS_COMPLETE -> {
-                val taskId = intent.getStringExtra(EXTRA_TASK_ID) ?: return
-                Log.d(TAG, "✅ [FOCUS] Task completed: $taskId")
-
-                // Stop the foreground service
-                FocusModeService.stop(context)
-
-                // Cancel the notification
-                val notificationManager = NotificationManagerCompat.from(context)
-                notificationManager.cancel(FOCUS_NOTIFICATION_ID)
-
-                // Save completion to SharedPreferences
-                val prefs = context.getSharedPreferences("aura_focus_mode", Context.MODE_PRIVATE)
-                prefs.edit()
-                    .putString("completed_task_id", taskId)
-                    .putLong("completed_at", System.currentTimeMillis())
-                    .apply()
-
-                // Send broadcast to Flutter
-                val flutterIntent = Intent("com.aura.hala.FOCUS_TASK_DONE")
-                flutterIntent.setPackage(context.packageName)
-                flutterIntent.putExtra(EXTRA_TASK_ID, taskId)
-                context.sendBroadcast(flutterIntent)
-
-                Log.d(TAG, "✅ [FOCUS] Task completion broadcast sent")
-            }
-        }
-    }
-
-    private fun createNotificationChannel(context: Context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                FOCUS_NOTIFICATION_CHANNEL,
-                "Focus Mode",
-                NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                description = "Focus mode notifications"
-                enableVibration(true)
-                lockscreenVisibility = NotificationCompat.VISIBILITY_PUBLIC
-                setBypassDnd(true)
-            }
-            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            manager.createNotificationChannel(channel)
-            Log.d(TAG, "✅ [FOCUS] Notification channel created")
         }
     }
 }

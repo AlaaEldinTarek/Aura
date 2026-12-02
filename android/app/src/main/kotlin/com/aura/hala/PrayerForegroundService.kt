@@ -842,20 +842,6 @@ class PrayerForegroundService : Service() {
     // Mosque icon — shown during adhan mode
     private fun loadMosqueIcon(): Bitmap? = loadIcon(R.drawable.ic_mosque)
 
-    // Prayer-specific icon — matches the actual prayer name
-    private fun loadPrayerIconForPrayer(prayerName: String): Bitmap? {
-        val resId = when (prayerName) {
-            "Fajr"    -> R.drawable.ic_prayer_fajr
-            "Sunrise" -> R.drawable.ic_prayer_fajr
-            "Zuhr", "Dhuhr" -> R.drawable.ic_prayer_dhuhr
-            "Asr"     -> R.drawable.ic_prayer_afternoon
-            "Maghrib" -> R.drawable.ic_prayer_maghrib
-            "Isha"    -> R.drawable.ic_prayer_isha
-            else      -> R.drawable.ic_mosque
-        }
-        return loadIcon(resId)
-    }
-
     private fun loadPrayerIcon(): Bitmap? {
         // Icon based on phone clock time, not prayer times
         val calendar = java.util.Calendar.getInstance()

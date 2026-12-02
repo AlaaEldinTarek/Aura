@@ -21,7 +21,7 @@ channel or FlutterSharedPreferences.
 `started_at`, `tap_tab`, `task_desc`, `task_id`, `task_title`, `title`. Per-constant owner map: Step 2.4 READMEs.
 
 ## Broadcast actions (AndroidManifest.xml)
-`com.aura.hala.PRAYER_TIME_ALARM`, `STOP_ADHAN`, `TOGGLE_SILENT`, `DAILY_PRAYER_SUMMARY`, `DAILY_RECALC`, `AZKAR_ALARM`,
+`com.aura.hala.PRAYER_TIME_ALARM`, `TOGGLE_SILENT`, `DAILY_PRAYER_SUMMARY`, `DAILY_RECALC`, `AZKAR_ALARM`,
 `FOCUS_MODE_ALARM`, `ACTION_SWITCH_TAB`; system: `BOOT_COMPLETED`, `ACTION_BOOT_COMPLETED`, `QUICKBOOT_POWERON` (+HTC),
 `REBOOT`, `MY_PACKAGE_REPLACED`, `APPWIDGET_UPDATE`.
 
