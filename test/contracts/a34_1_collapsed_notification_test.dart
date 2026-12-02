@@ -38,11 +38,24 @@ void main() {
     });
   }
 
-  test('rtl variants set rtl direction; ltr variants do not', () {
+  test(
+      'the rtl variants are a fixed right-to-left order (ltr direction, time at the left end); '
+      'the ltr variants have no direction attribute', () {
     for (final n in names) {
       final x = read('$layouts/$n.xml');
-      expect(x.contains('android:layoutDirection="rtl"'), n.endsWith('_rtl'),
+      // The system's RTL handling was not applied on the first post, so the
+      // rtl variants no longer use layoutDirection="rtl".
+      expect(x.contains('android:layoutDirection="rtl"'), isFalse, reason: n);
+      expect(x.contains('android:layoutDirection="ltr"'), n.endsWith('_rtl'),
           reason: n);
+      if (n.endsWith('_rtl')) {
+        final time = RegExp(
+                r'<TextView\s+android:id="@\+id/notification_time".*?/>',
+                dotAll: true)
+            .firstMatch(x)!
+            .group(0)!;
+        expect(time, contains('android:gravity="left"'), reason: n);
+      }
     }
   });
 
@@ -54,14 +67,21 @@ void main() {
         RegExp(r'\.setCustomContentView\(([^\n]*)\)\n').allMatches(s).toList();
     expect(small.length, 4);
     for (final m in small) {
-      expect(m.group(1), startsWith('buildCollapsedView('));
+      final arg = m.group(1)!;
+      if (arg.startsWith('buildCollapsedView(')) continue;
+      // Or a variable that was built by buildCollapsedView(...).
+      expect(
+          RegExp('val $arg = buildCollapsedView\\(').hasMatch(s), isTrue,
+          reason: arg);
     }
-    // The expanded view is still the full one at every site.
+    // The expanded view is the same compact card, except while the vibration
+    // buttons show (only the full layout holds them).
     expect(
-        RegExp(r'\.setCustomBigContentView\(contentView\)')
+        RegExp(r'\.setCustomBigContentView\(bigViewFor\(\w+, contentView\)\)')
             .allMatches(s)
             .length,
         4);
+    expect(s, contains('private fun bigViewFor('));
   });
 
   test('notification id 9999 and channel are untouched', () {
