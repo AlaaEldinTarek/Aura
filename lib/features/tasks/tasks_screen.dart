@@ -2606,7 +2606,8 @@ class _TaskSettingsSheet extends ConsumerWidget {
     final options = [5, 10, 15, 30, 45, 60];
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+      padding: EdgeInsets.fromLTRB(
+          20, 16, 20, 32 + MediaQuery.of(context).viewPadding.bottom),
       decoration: BoxDecoration(
         color: AppConstants.surface(isDark),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
@@ -2758,7 +2759,14 @@ class _QuickAddSheetState extends State<_QuickAddSheet> {
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+        padding: EdgeInsets.fromLTRB(
+            20,
+            16,
+            20,
+            24 +
+                (MediaQuery.of(context).viewInsets.bottom > 0
+                    ? 0
+                    : MediaQuery.of(context).viewPadding.bottom)),
         decoration: BoxDecoration(
           color: AppConstants.surface(isDark),
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),

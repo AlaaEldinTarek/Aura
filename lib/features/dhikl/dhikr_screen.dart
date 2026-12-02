@@ -295,7 +295,13 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen>
                   },
                 ),
 
-                SizedBox(height: MediaQuery.of(context).viewInsets.bottom + 16),
+                SizedBox(
+                  height: (MediaQuery.of(context).viewInsets.bottom >
+                              MediaQuery.of(context).viewPadding.bottom
+                          ? MediaQuery.of(context).viewInsets.bottom
+                          : MediaQuery.of(context).viewPadding.bottom) +
+                      16,
+                ),
               ],
             ),
           );
@@ -456,7 +462,12 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen>
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (context) => Container(
-        padding: const EdgeInsets.all(AppConstants.paddingLarge),
+        padding: EdgeInsets.fromLTRB(
+          AppConstants.paddingLarge,
+          AppConstants.paddingLarge,
+          AppConstants.paddingLarge,
+          AppConstants.paddingLarge + MediaQuery.of(context).viewPadding.bottom,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
