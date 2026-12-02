@@ -11,7 +11,7 @@
     android:paddingEnd="16dp"
     android:paddingTop="4dp"
     android:paddingBottom="6dp"
-    android:layoutDirection="rtl"
+    android:layoutDirection="ltr"
     android:textDirection="rtl">
 
     <!-- Header: small logo + app name -->
@@ -21,26 +21,27 @@
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:paddingBottom="2dp"
-        android:layoutDirection="rtl">
-
-        <ImageView
-            android:id="@+id/notification_small_icon"
-            android:layout_width="14dp"
-            android:layout_height="14dp"
-            android:src="@drawable/ic_notification"
-            android:scaleType="centerCrop" />
+        android:layoutDirection="ltr">
 
         <TextView
             android:id="@+id/notification_header"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="6dp"
+            android:layout_marginEnd="6dp"
+            android:gravity="right"
             android:maxLines="1"
             android:ellipsize="end"
             android:text="Aura"
             android:textSize="11sp"
             android:textColor="#99FFFFFF" />
+
+        <ImageView
+            android:id="@+id/notification_small_icon"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:src="@drawable/ic_notification"
+            android:scaleType="fitCenter" />
 
     </LinearLayout>
 
@@ -50,14 +51,15 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:layoutDirection="rtl">
+        android:layoutDirection="ltr">
 
         <TextView
             android:id="@+id/notification_time"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:gravity="left"
             android:maxLines="1"
             android:ellipsize="end"
             android:text="9h 30m"
@@ -68,7 +70,7 @@
             android:id="@+id/notification_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
             android:maxLines="1"
             android:text="Fajr"
             android:textSize="17sp"
@@ -76,11 +78,10 @@
             android:textColor="#FFFFFF" />
         <ImageView
             android:id="@+id/notification_logo"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:layout_marginStart="10dp"
-            android:src="@mipmap/ic_launcher"
-            android:scaleType="centerCrop"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+                        android:src="@mipmap/ic_launcher"
+            android:scaleType="fitCenter"
             android:contentDescription="Prayer Icon" />
 
     </LinearLayout>

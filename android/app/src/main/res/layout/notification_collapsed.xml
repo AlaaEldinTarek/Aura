@@ -22,10 +22,10 @@
 
         <ImageView
             android:id="@+id/notification_small_icon"
-            android:layout_width="14dp"
-            android:layout_height="14dp"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
             android:src="@drawable/ic_notification"
-            android:scaleType="centerCrop" />
+            android:scaleType="fitCenter" />
 
         <TextView
             android:id="@+id/notification_header"
@@ -50,10 +50,10 @@
 
         <ImageView
             android:id="@+id/notification_logo"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
             android:src="@mipmap/ic_launcher"
-            android:scaleType="centerCrop"
+            android:scaleType="fitCenter"
             android:contentDescription="Prayer Icon" />
         <TextView
             android:id="@+id/notification_title"
@@ -71,12 +71,13 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginStart="8dp"
+            android:gravity="end"
             android:maxLines="1"
             android:ellipsize="end"
             android:text="9h 30m"
             android:textSize="15sp"
             android:textStyle="bold"
-            android:textColor="#F5B301" />
+            android:textColor="#B5821B" />
 
     </LinearLayout>
 

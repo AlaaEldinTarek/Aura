@@ -504,7 +504,9 @@ class PrayerForegroundService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        val primaryColor = 0xFFF5B301.toInt()
+        // Same colour as the custom layer's background (bg_notification[_dark]),
+        // so the card around the layer is not the system's own colour.
+        val cardColor = if (isDarkTheme()) 0xFF1A1B1E.toInt() else 0xFFFFF8EB.toInt()
         val isArabic = currentLanguage == "ar"
 
         val notificationBuilder = NotificationCompat.Builder(this, CHANNEL_ID)
@@ -515,7 +517,8 @@ class PrayerForegroundService : Service() {
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(pendingIntent)
-            .setColor(primaryColor)
+            .setColor(cardColor)
+            .setColorized(true)
             .setShowWhen(false)
 
         // Check if adhan is currently active
@@ -588,10 +591,12 @@ class PrayerForegroundService : Service() {
                 contentView.setViewVisibility(R.id.notification_until, android.view.View.VISIBLE)
                 contentView.setTextViewText(R.id.notification_until, untilText)
 
+                // Same compact card for collapsed and expanded, so the default (expanded) state shows our UI.
+                val compactView = buildCollapsedView(isArabic, normalHeader, normalLogo, prayerName, timeString, contentView)
                 notificationBuilder
                     .setContentTitle("Aura - $nextPrayerText")
-                    .setCustomContentView(buildCollapsedView(isArabic, normalHeader, normalLogo, prayerName, timeString, contentView))
-                    .setCustomBigContentView(contentView)
+                    .setCustomContentView(compactView)
+                    .setCustomBigContentView(compactView)
 
                 Log.d(TAG, "📱 [NOTIFICATION] Normal mode: $prayerName in $timeString")
             }
