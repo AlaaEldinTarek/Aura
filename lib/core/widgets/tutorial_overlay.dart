@@ -305,9 +305,17 @@ void showTutorial({
             bool alreadyVisible = false;
             if (renderBox != null && renderBox.hasSize) {
               final offset = renderBox.localToGlobal(Offset.zero);
-              final screenSize = MediaQuery.sizeOf(nextContext);
+              final mq = MediaQuery.of(nextContext);
               final targetRect = offset & renderBox.size;
-              final screenRect = Offset.zero & screenSize;
+              // The bottom nav bar (65 px) and the system navigation inset
+              // sit on top of the page, so a target hidden behind them is
+              // not visible and the tour must scroll it into view.
+              final screenRect = Rect.fromLTRB(
+                0,
+                mq.viewPadding.top,
+                mq.size.width,
+                mq.size.height - mq.viewPadding.bottom - 65.0,
+              );
               alreadyVisible = targetRect.top >= screenRect.top &&
                   targetRect.bottom <= screenRect.bottom &&
                   targetRect.left >= screenRect.left &&
