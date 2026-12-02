@@ -235,12 +235,19 @@ class _OverlayPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // The frame sits 4 px outside the target. A target that spans the full
+    // width (nav bar, tab bars, stats row) would push the border past the
+    // screen edge and clip it, so keep the frame inside the screen.
+    var frame = targetRect.inflate(4);
+    final clamped = frame.intersect((Offset.zero & size).deflate(3));
+    if (clamped.width > 0 && clamped.height > 0) frame = clamped;
+
     // ── 1. Dark overlay with clear cutout ────────────────────────────────────
     canvas.saveLayer(Rect.fromLTWH(0, 0, size.width, size.height), Paint());
     canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height),
         Paint()..color = overlayColor);
     canvas.drawRRect(
-      RRect.fromRectAndRadius(targetRect.inflate(4), Radius.circular(radius)),
+      RRect.fromRectAndRadius(frame, Radius.circular(radius)),
       Paint()..blendMode = BlendMode.clear,
     );
     canvas.restore();
@@ -249,7 +256,7 @@ class _OverlayPainter extends CustomPainter {
 
     // ── 2. Solid border ───────────────────────────────────────────────────────
     canvas.drawRRect(
-      RRect.fromRectAndRadius(targetRect.inflate(4), Radius.circular(radius)),
+      RRect.fromRectAndRadius(frame, Radius.circular(radius)),
       Paint()
         ..color = borderColor
         ..style = PaintingStyle.stroke
@@ -262,7 +269,7 @@ class _OverlayPainter extends CustomPainter {
     if (pulse > 0.01) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          targetRect.inflate(4 + expand),
+          frame.inflate(expand),
           Radius.circular(radius + expand),
         ),
         Paint()
