@@ -1,7 +1,7 @@
 # Project State — 2026-11-26
 - App: Aura 1.1.0+60 on main (286593a), tag `v1.1.0` = 9ce26e2 (MSIX 1.0.3.114) | Analyze: 414 issues (0 errors) | Tests: 1044 Dart pass (2026-11-29); Kotlin unit tests 186 pass, 0 failing (2026-11-29, after PR #173; run: `./gradlew :app:testDebugUnitTest`)
-- Baseline commit: 75d38b9 | Flutter 3.38.7 / Dart 3.10.7 (frozen) | Android minSdk 24 / target 36 / compile 36
-- Support target: current minSdk and newer (Android 10 must keep working; test device nova 5T = API 29)
+- Baseline commit: 75d38b9 | Flutter 3.38.7 / Dart 3.10.7 (frozen) | Android minSdk 29 (MIN-1, was 24 from Flutter) / target 36 / compile 36
+- Support target: Android 10 (API 29) and newer; minSdk set to 29 in `build.gradle.kts` (MIN-1, owner 2026-12-01); test device nova 5T = API 29
 - Phase: Fix track before refactor (ADR 0001); bootstrap Steps 0–2.5 + Step 6 report done | Refactor Steps 3–4 after CRITICAL/HIGH fixes
 - Done (Step 2): contracts/* verified Dart↔Kotlin; device-checklist.md (S01–S26 + emulator E01–E04); findings F4–F14
 - Done (EGM): all `lib/core/*` folder READMEs; features tasks, home, main (7d5682b), prayer (e87448c), quran, achievements, auth, azkar (eca7bcc), daily_content, dhikl (2cf79a7), islamic_events, onboarding (9e07c1e), profile, qibla (88a6551), settings (be29b87), splash (569d651) — all feature folders done; android kotlin (`com/aura/hala`, F51), parents `lib/core` + `lib/features`; rules + progress: INDEX.md; drift report on modules/ + all 15 modules rewritten from code (6f83153, findings F52)
