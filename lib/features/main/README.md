@@ -17,6 +17,7 @@ Behavior-preserving rule: no UI or logic change without an approved spec.
 | File | Public symbols / entry points |
 | --- | --- |
 | `main_wrapper_screen.dart` | `MainWrapperScreen({int initialIndex = 0})`; `desktopSidebarVisibleProvider` (`StateProvider<bool>`, set by `quran_reader_screen.dart`). Private: `_DesktopShell` (+ `_generateDesktopRoute`), `_DesktopSidebar`, `_AchievementToast` (scale from `desktopTextScale`, `core/utils/window_size.dart`) |
+| `untracked_prayers_sheet.dart` | `UntrackedPrayersSheet({prayers, onRecord, onAllHandled})`, the body of the untracked-prayers bottom sheet |
 | `desktop_shell_layout.dart` | `kCompactSidebarBelow` (800), `useCompactSidebar(windowWidth)`, `DesktopShellLayout` (sidebar/content layout of `_DesktopShell`; owns only the in-memory overlay-open flag) |
 
 - **MethodChannel `com.aura.hala/navigation`** — Dart → native: `setCurrentRoute {route: '/home' | '/tab/<i>'}` on
@@ -64,6 +65,9 @@ Behavior-preserving rule: no UI or logic change without an approved spec.
   are compared by lowercase name with today's `PrayerTrackingService.getPrayersForDate`. The sheet records
   `on_time` / `late` / `missed` through `_recordPrayerStatusFromNotification` → `dailyPrayerStatusProvider.markToday`.
   There is no 20-minute check here (findings F34).
+  The sheet body is the public widget `untracked_prayers_sheet.dart` (`UntrackedPrayersSheet`): it keeps the bottom
+  system inset (`viewPaddingOf.bottom`) below "Later" because the app draws edge-to-edge, and scrolls when the list is
+  taller than 90% of the screen (A34-2, spec `docs/designs/fix-a34-ui.md`).
 - **Remind-later pickers**: before adhan the options are 5/10/15/20/25/30 min; after the prayer they are
   5/10/15/20/30 min. In both cases only options before the next adhan are shown; when none fit, nothing is shown.
 - **Achievements**: desktop shows the in-app toast and a desktop notification. Phone shows the toast when resumed,

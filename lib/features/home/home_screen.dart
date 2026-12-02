@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_typography.dart';
@@ -84,7 +85,38 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     });
   }
 
-  void _onPermissionsDone() {
+  /// Android 13+ only posts notifications once the user grants
+  /// POST_NOTIFICATIONS. The onboarding request can be dropped when it
+  /// collides with the location prompt, so ask again here, after the home
+  /// screen is up. Tried at most twice (Android stops showing the prompt
+  /// after two denials anyway).
+  Future<void> _ensureNotificationPermission() async {
+    if (kIsWeb || !Platform.isAndroid) return;
+    try {
+      if (!await Permission.notification.isDenied) return;
+      final prefs = await SharedPreferences.getInstance();
+      const asksKey = 'notification_permission_home_asks';
+      final asks = prefs.getInt(asksKey) ?? 0;
+      if (asks >= 2) return;
+      // Two permission requests at once make permission_handler drop one of
+      // them, so wait for the location prompt (prayer times) to finish.
+      for (var i = 0; i < 8 && await Permission.location.isDenied; i++) {
+        await Future.delayed(const Duration(seconds: 1));
+      }
+      if (!mounted) return;
+      await prefs.setInt(asksKey, asks + 1);
+      await Permission.notification.request().timeout(
+            const Duration(seconds: 30),
+            onTimeout: () => PermissionStatus.denied,
+          );
+    } catch (e) {
+      debugPrint('HomeScreen: notification permission request failed - $e');
+    }
+  }
+
+  Future<void> _onPermissionsDone() async {
+    if (!mounted) return;
+    await _ensureNotificationPermission();
     if (!mounted) return;
     if (!SharedPreferencesService.instance.isTutorialCompleted()) {
       _pendingTutorialLaunch = true;

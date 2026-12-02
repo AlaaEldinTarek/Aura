@@ -1313,6 +1313,8 @@ class _BookmarkReplaceSheet extends StatelessWidget {
           Expanded(
             child: ListView.builder(
               controller: scrollController,
+              padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(context).viewPadding.bottom),
               itemCount: bookmarks.length,
               itemBuilder: (_, i) {
                 final bm = bookmarks[i];

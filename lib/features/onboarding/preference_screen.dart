@@ -230,7 +230,15 @@ class _PreferenceScreenState extends ConsumerState<PreferenceScreen> {
         await RatingService.instance.recordInstallDateIfNeeded();
         // Request notification permission now — user has context after onboarding
         if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
-          await Permission.notification.request();
+          // On Android 13+ this can collide with another permission request
+          // (the location prompt) and never answer, which left the button
+          // spinning forever. Give up after a few seconds and carry on.
+          await Permission.notification
+              .request()
+              .timeout(
+                const Duration(seconds: 5),
+                onTimeout: () => PermissionStatus.denied,
+              );
         }
         // result: true tells a waiting Login (guest flow) that onboarding
         // finished, so it keeps guest mode (F41a).

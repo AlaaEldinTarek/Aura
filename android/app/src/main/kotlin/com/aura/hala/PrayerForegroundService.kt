@@ -92,6 +92,24 @@ class PrayerForegroundService : Service() {
         fun vibrationButtonsVisible(isActive: Boolean, endTime: Long, now: Long): Boolean =
             isActive && endTime > 0 && now < endTime
 
+        /**
+         * Compact layout for the COLLAPSED notification (A34-1). The expanded
+         * layouts are about 100 dp tall; a collapsed custom view gets about 64 dp
+         * and the rest is cut off, so the collapsed card uses its own short one.
+         */
+        fun collapsedLayoutId(isDark: Boolean, isArabic: Boolean): Int = when {
+            isDark && isArabic -> R.layout.notification_collapsed_dark_rtl
+            isDark -> R.layout.notification_collapsed_dark
+            isArabic -> R.layout.notification_collapsed_rtl
+            else -> R.layout.notification_collapsed
+        }
+
+        /**
+         * Only Android 12+ gets the compact collapsed card (owner decision 4, A34-1). Older phones
+         * (nova 5T, API 29) keep the one full layout for both states, exactly as before.
+         */
+        fun useCompactCollapsed(sdkInt: Int): Boolean = sdkInt >= Build.VERSION_CODES.S
+
         fun nudge() {
             val svc = instance ?: return
             val h = svc.handler ?: return
@@ -486,7 +504,9 @@ class PrayerForegroundService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        val primaryColor = 0xFFF5B301.toInt()
+        // Same colour as the custom layer's background (bg_notification[_dark]),
+        // so the card around the layer is not the system's own colour.
+        val cardColor = if (isDarkTheme()) 0xFF1A1B1E.toInt() else 0xFFFFF8EB.toInt()
         val isArabic = currentLanguage == "ar"
 
         val notificationBuilder = NotificationCompat.Builder(this, CHANNEL_ID)
@@ -497,7 +517,8 @@ class PrayerForegroundService : Service() {
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(pendingIntent)
-            .setColor(primaryColor)
+            .setColor(cardColor)
+            .setColorized(true)
             .setShowWhen(false)
 
         // Check if adhan is currently active
@@ -561,17 +582,21 @@ class PrayerForegroundService : Service() {
                 val untilText = if (isArabic) "حتى موعد الأذان" else "Until Azan"
 
                 val contentView = buildContentView(isArabic)
-                contentView.setTextViewText(R.id.notification_header, if (isArabic) "هالة - $nextPrayerText" else "Aura - $nextPrayerText")
-                loadPrayerIcon()?.let { contentView.setImageViewBitmap(R.id.notification_logo, it) } // clock-based for normal mode
+                val normalHeader = if (isArabic) "هالة - $nextPrayerText" else "Aura - $nextPrayerText"
+                val normalLogo = loadPrayerIcon() // clock-based for normal mode
+                contentView.setTextViewText(R.id.notification_header, normalHeader)
+                normalLogo?.let { contentView.setImageViewBitmap(R.id.notification_logo, it) }
                 contentView.setTextViewText(R.id.notification_title, prayerName)
                 contentView.setTextViewText(R.id.notification_time, timeString)
                 contentView.setViewVisibility(R.id.notification_until, android.view.View.VISIBLE)
                 contentView.setTextViewText(R.id.notification_until, untilText)
 
+                // Same compact card for collapsed and expanded, so the default (expanded) state shows our UI.
+                val compactView = buildCollapsedView(isArabic, normalHeader, normalLogo, prayerName, timeString, contentView)
                 notificationBuilder
                     .setContentTitle("Aura - $nextPrayerText")
-                    .setCustomContentView(contentView)
-                    .setCustomBigContentView(contentView)
+                    .setCustomContentView(compactView)
+                    .setCustomBigContentView(bigViewFor(compactView, contentView))
 
                 Log.d(TAG, "📱 [NOTIFICATION] Normal mode: $prayerName in $timeString")
             }
@@ -598,7 +623,8 @@ class PrayerForegroundService : Service() {
         contentView.setTextViewText(R.id.notification_header, headerText)
 
         // Prayer icon — always mosque icon during adhan mode (iqama countdown + after)
-        loadMosqueIcon()?.let { contentView.setImageViewBitmap(R.id.notification_logo, it) }
+        val adhanLogo = loadMosqueIcon()
+        adhanLogo?.let { contentView.setImageViewBitmap(R.id.notification_logo, it) }
 
         // Prayer name — show Jumu'ah on Fridays for Zuhr
         val displayName = getDisplayPrayerName(prayerName, prayerNameAr, isArabic)
@@ -636,10 +662,11 @@ class PrayerForegroundService : Service() {
             contentView.setViewVisibility(R.id.notification_until, android.view.View.GONE)
         }
 
+        val compact = buildCollapsedView(isArabic, headerText, adhanLogo, displayName, timeText, contentView)
         builder
             .setContentTitle(headerText)
-            .setCustomContentView(contentView)
-            .setCustomBigContentView(contentView)
+            .setCustomContentView(compact)
+            .setCustomBigContentView(bigViewFor(compact, contentView))
 
         Log.d(TAG, "📱 [ADHAN_MODE] $prayerName | iqamaArrived=$isIqamaArrived | time=$timeText")
     }
@@ -659,22 +686,23 @@ class PrayerForegroundService : Service() {
         contentView.setTextViewText(R.id.notification_header, headerText)
 
         // Mosque icon for reminder mode
-        loadMosqueIcon()?.let { contentView.setImageViewBitmap(R.id.notification_logo, it) }
+        val reminderLogo = loadMosqueIcon()
+        reminderLogo?.let { contentView.setImageViewBitmap(R.id.notification_logo, it) }
 
         val displayName = getDisplayPrayerName(prayerName, prayerNameAr, isArabic)
         val reminderPrefs = getSharedPreferences("aura_prayer_times", Context.MODE_PRIVATE)
         if (reminderPrefs.getString("reminder_kind", null) == "pre") {
             // Pre-prayer reminder: information only, fixed N (no countdown, no question)
-            contentView.setTextViewText(R.id.notification_title, ReminderLogic.title(isArabic))
-            contentView.setTextViewText(
-                R.id.notification_time,
-                ReminderLogic.body(displayName, displayName, reminderPrefs.getInt("reminder_minutes", 10), isArabic)
-            )
+            val preTitle = ReminderLogic.title(isArabic)
+            val preBody = ReminderLogic.body(displayName, displayName, reminderPrefs.getInt("reminder_minutes", 10), isArabic)
+            contentView.setTextViewText(R.id.notification_title, preTitle)
+            contentView.setTextViewText(R.id.notification_time, preBody)
             contentView.setViewVisibility(R.id.notification_until, android.view.View.GONE)
+            val compact = buildCollapsedView(isArabic, headerText, reminderLogo, preTitle, preBody, contentView)
             builder
                 .setContentTitle(headerText)
-                .setCustomContentView(contentView)
-                .setCustomBigContentView(contentView)
+                .setCustomContentView(compact)
+                .setCustomBigContentView(bigViewFor(compact, contentView))
             Log.d(TAG, "⏰ [REMINDER_MODE] pre-prayer $prayerName (information only)")
             return
         }
@@ -691,7 +719,7 @@ class PrayerForegroundService : Service() {
                 val minsAr = toEasternArabic(minsRemaining.toLong())
                 "بعد $minsAr دقيقة أذان"
             } else {
-                "$minsRemaining min until azan"
+                "$minsRemaining min to azan"
             }
         } else {
             if (isArabic) "حان وقت الأذان" else "Azan time"
@@ -699,12 +727,13 @@ class PrayerForegroundService : Service() {
         contentView.setTextViewText(R.id.notification_time, timeText)
         contentView.setViewVisibility(R.id.notification_until, android.view.View.GONE)
 
+        val compact = buildCollapsedView(isArabic, headerText, reminderLogo, titleText, timeText, contentView)
         builder
             .setContentTitle(headerText)
-            .setCustomContentView(contentView)
-            .setCustomBigContentView(contentView)
+            .setCustomContentView(compact)
+            .setCustomBigContentView(bigViewFor(compact, contentView))
 
-        Log.d(TAG, "⏰ [REMINDER_MODE] $prayerName | ${minsRemaining}min until azan")
+        Log.d(TAG, "⏰ [REMINDER_MODE] $prayerName |${minsRemaining}min until azan")
     }
 
     /** Local-timezone day key (year + day-of-year), comparable across years. */
@@ -719,6 +748,37 @@ class PrayerForegroundService : Service() {
      * usual layout. Both fill the same text ids, so every mode sets its data the
      * same way and the data stays when the buttons go.
      */
+    private fun buildCollapsedView(
+        isArabic: Boolean,
+        header: CharSequence,
+        logo: Bitmap?,
+        title: CharSequence,
+        time: CharSequence,
+        fullView: RemoteViews
+    ): RemoteViews {
+        if (!useCompactCollapsed(Build.VERSION.SDK_INT)) return fullView
+        val view = RemoteViews(packageName, collapsedLayoutId(isDarkTheme(), isArabic))
+        view.setTextViewText(R.id.notification_header, header)
+        logo?.let { view.setImageViewBitmap(R.id.notification_logo, it) }
+        view.setTextViewText(R.id.notification_title, title)
+        view.setTextViewText(R.id.notification_time, time)
+        return view
+    }
+
+    /**
+     * Expanded view: the same compact card as the collapsed one, except while the
+     * vibration buttons are showing, because only the full layout holds them.
+     */
+    private fun bigViewFor(compact: RemoteViews, full: RemoteViews): RemoteViews {
+        val silentPrefs = getSharedPreferences("aura_silent_mode", Context.MODE_PRIVATE)
+        val showButtons = vibrationButtonsVisible(
+            silentPrefs.getBoolean("is_silent_active", false),
+            silentPrefs.getLong("silent_end_time", 0L),
+            System.currentTimeMillis()
+        )
+        return if (showButtons) full else compact
+    }
+
     private fun buildContentView(isArabic: Boolean): RemoteViews {
         val isDark = isDarkTheme()
         val silentPrefs = getSharedPreferences("aura_silent_mode", Context.MODE_PRIVATE)
