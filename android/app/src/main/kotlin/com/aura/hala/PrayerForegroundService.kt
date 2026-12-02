@@ -596,7 +596,7 @@ class PrayerForegroundService : Service() {
                 notificationBuilder
                     .setContentTitle("Aura - $nextPrayerText")
                     .setCustomContentView(compactView)
-                    .setCustomBigContentView(compactView)
+                    .setCustomBigContentView(bigViewFor(compactView, contentView))
 
                 Log.d(TAG, "📱 [NOTIFICATION] Normal mode: $prayerName in $timeString")
             }
@@ -662,10 +662,11 @@ class PrayerForegroundService : Service() {
             contentView.setViewVisibility(R.id.notification_until, android.view.View.GONE)
         }
 
+        val compact = buildCollapsedView(isArabic, headerText, adhanLogo, displayName, timeText, contentView)
         builder
             .setContentTitle(headerText)
-            .setCustomContentView(buildCollapsedView(isArabic, headerText, adhanLogo, displayName, timeText, contentView))
-            .setCustomBigContentView(contentView)
+            .setCustomContentView(compact)
+            .setCustomBigContentView(bigViewFor(compact, contentView))
 
         Log.d(TAG, "📱 [ADHAN_MODE] $prayerName | iqamaArrived=$isIqamaArrived | time=$timeText")
     }
@@ -697,10 +698,11 @@ class PrayerForegroundService : Service() {
             contentView.setTextViewText(R.id.notification_title, preTitle)
             contentView.setTextViewText(R.id.notification_time, preBody)
             contentView.setViewVisibility(R.id.notification_until, android.view.View.GONE)
+            val compact = buildCollapsedView(isArabic, headerText, reminderLogo, preTitle, preBody, contentView)
             builder
                 .setContentTitle(headerText)
-                .setCustomContentView(buildCollapsedView(isArabic, headerText, reminderLogo, preTitle, preBody, contentView))
-                .setCustomBigContentView(contentView)
+                .setCustomContentView(compact)
+                .setCustomBigContentView(bigViewFor(compact, contentView))
             Log.d(TAG, "⏰ [REMINDER_MODE] pre-prayer $prayerName (information only)")
             return
         }
@@ -717,7 +719,7 @@ class PrayerForegroundService : Service() {
                 val minsAr = toEasternArabic(minsRemaining.toLong())
                 "بعد $minsAr دقيقة أذان"
             } else {
-                "$minsRemaining min until azan"
+                "$minsRemaining min to azan"
             }
         } else {
             if (isArabic) "حان وقت الأذان" else "Azan time"
@@ -725,12 +727,13 @@ class PrayerForegroundService : Service() {
         contentView.setTextViewText(R.id.notification_time, timeText)
         contentView.setViewVisibility(R.id.notification_until, android.view.View.GONE)
 
+        val compact = buildCollapsedView(isArabic, headerText, reminderLogo, titleText, timeText, contentView)
         builder
             .setContentTitle(headerText)
-            .setCustomContentView(buildCollapsedView(isArabic, headerText, reminderLogo, titleText, timeText, contentView))
-            .setCustomBigContentView(contentView)
+            .setCustomContentView(compact)
+            .setCustomBigContentView(bigViewFor(compact, contentView))
 
-        Log.d(TAG, "⏰ [REMINDER_MODE] $prayerName | ${minsRemaining}min until azan")
+        Log.d(TAG, "⏰ [REMINDER_MODE] $prayerName |${minsRemaining}min until azan")
     }
 
     /** Local-timezone day key (year + day-of-year), comparable across years. */
@@ -760,6 +763,20 @@ class PrayerForegroundService : Service() {
         view.setTextViewText(R.id.notification_title, title)
         view.setTextViewText(R.id.notification_time, time)
         return view
+    }
+
+    /**
+     * Expanded view: the same compact card as the collapsed one, except while the
+     * vibration buttons are showing, because only the full layout holds them.
+     */
+    private fun bigViewFor(compact: RemoteViews, full: RemoteViews): RemoteViews {
+        val silentPrefs = getSharedPreferences("aura_silent_mode", Context.MODE_PRIVATE)
+        val showButtons = vibrationButtonsVisible(
+            silentPrefs.getBoolean("is_silent_active", false),
+            silentPrefs.getLong("silent_end_time", 0L),
+            System.currentTimeMillis()
+        )
+        return if (showButtons) full else compact
     }
 
     private fun buildContentView(isArabic: Boolean): RemoteViews {
