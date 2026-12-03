@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Post-prayer azkar card, light LTR (English) (docs/designs/fix-themed-notifications.md, T6). Prayer icon, title, calm body, the first dhikr, and one gold Start azkar button that shares the content intent. Root forced LTR, children in mirrored order for Arabic. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/azkar_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"

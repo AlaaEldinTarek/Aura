@@ -89,6 +89,47 @@ object AzkarCard {
         return view
     }
 
+    /**
+     * The Next Prayer view [main] with the azkar row under it, as one card. The row keeps its look and Start
+     * button but drops its own opaque background so it blends into the card.
+     */
+    fun stackLayoutId(dark: Boolean, isArabic: Boolean): Int = ThemedNotification.pickLayout(
+        dark, isArabic,
+        R.layout.notification_stack, R.layout.notification_stack_dark,
+        R.layout.notification_stack_rtl, R.layout.notification_stack_dark_rtl
+    )
+
+    /** How long a new item stays on top of the collapsed card before Next Prayer returns. */
+    const val FEATURED_MS = 30_000L
+
+    /** Milliseconds left of the "just arrived" period (0 when over): the collapsed card shows the azkar row until then. */
+    fun featuredRemainingMs(mode: Mode): Long =
+        maxOf(0L, mode.endMs - MODE_DURATION_MS + FEATURED_MS - System.currentTimeMillis())
+
+    /** The azkar row alone, for the collapsed card during the "just arrived" period (no opaque box of its own). */
+    fun collapsedRow(context: Context, mode: Mode): RemoteViews {
+        val pi = openPendingIntent(context, mode.prayerName, mode.prayerNameAr)
+        val row = contentView(context, mode.prayerName, mode.prayerNameAr, pi)
+        row.setInt(R.id.azkar_root, "setBackgroundColor", android.graphics.Color.TRANSPARENT)
+        // The collapsed card is only about one row tall: one subtitle line (a second line gets clipped on small screens).
+        row.setInt(R.id.azkar_body, "setMaxLines", 1)
+        return row
+    }
+
+    /** Fills the azkar row of a stack layout (the row is <include>d, so its ids live in the same RemoteViews). */
+    fun fillRow(context: Context, view: RemoteViews, mode: Mode) {
+        val isArabic = ThemedNotification.isArabic(context)
+        val pi = openPendingIntent(context, mode.prayerName, mode.prayerNameAr)
+        view.setTextViewText(R.id.azkar_title, title(mode.prayerName, mode.prayerNameAr, isArabic, isFriday()))
+        view.setTextViewText(R.id.azkar_body, body(isArabic))
+        view.setTextViewText(R.id.azkar_dhikr, firstDhikr(isArabic))
+        view.setTextViewText(R.id.btn_azkar_start, startLabel(isArabic))
+        ThemedNotification.iconBitmap(context, mode.prayerName)?.let { view.setImageViewBitmap(R.id.azkar_icon, it) }
+        view.setOnClickPendingIntent(R.id.btn_azkar_start, pi)
+        // The row blends into the card instead of keeping its own opaque box.
+        view.setInt(R.id.azkar_root, "setBackgroundColor", android.graphics.Color.TRANSPARENT)
+    }
+
     /** Extras that let a theme/language refresh rebuild the card. */
     fun extras(prayerName: String, prayerNameAr: String, postedAtMs: Long): Bundle = Bundle().apply {
         putBoolean(EXTRA_MARK, true)

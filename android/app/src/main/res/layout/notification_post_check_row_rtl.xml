@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Post-prayer check row of the one Aura card: question on top (icon + text), the four buttons in one row under it.
+     No own background (blends into the card). Mirrored in the _rtl files (Done at the right). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/post_check_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:layoutDirection="ltr"
+    android:paddingLeft="16dp"
+    android:paddingRight="16dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginLeft="10dp"
+            android:layout_marginRight="10dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/post_check_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="right"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="Did you pray Zuhr?"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:textColor="#DE000000" />
+
+            <TextView
+                android:id="@+id/post_check_body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="right"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="Log your prayer now"
+                android:textSize="11sp"
+                android:textColor="#99000000" />
+        </LinearLayout>
+        <ImageView
+            android:id="@+id/post_check_icon"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:scaleType="centerCrop"
+            android:src="@mipmap/ic_launcher"
+            android:contentDescription="Prayer Icon" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/post_check_buttons"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:orientation="horizontal">
+            <TextView
+                android:id="@+id/btn_remind_later"
+                android:layout_width="0dp"
+                android:layout_height="28dp"
+                android:layout_weight="1.4"
+                android:layout_marginLeft="4dp"
+                android:gravity="center"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:paddingLeft="2dp"
+                android:paddingRight="2dp"
+                android:background="@drawable/bg_post_check_remind_light"
+                android:clickable="true"
+                android:focusable="true"
+                android:text="Remind Later"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:textColor="#B5821B" />
+            <TextView
+                android:id="@+id/btn_missed"
+                android:layout_width="0dp"
+                android:layout_height="28dp"
+                android:layout_weight="1"
+                android:layout_marginLeft="4dp"
+                android:gravity="center"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:paddingLeft="2dp"
+                android:paddingRight="2dp"
+                android:background="@drawable/bg_post_check_missed"
+                android:clickable="true"
+                android:focusable="true"
+                android:text="Missed"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:textColor="#F44336" />
+            <TextView
+                android:id="@+id/btn_late"
+                android:layout_width="0dp"
+                android:layout_height="28dp"
+                android:layout_weight="1"
+                android:layout_marginLeft="4dp"
+                android:gravity="center"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:paddingLeft="2dp"
+                android:paddingRight="2dp"
+                android:background="@drawable/bg_post_check_late"
+                android:clickable="true"
+                android:focusable="true"
+                android:text="Late"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:textColor="#FF9800" />
+            <TextView
+                android:id="@+id/btn_done"
+                android:layout_width="0dp"
+                android:layout_height="28dp"
+                android:layout_weight="1"
+                android:layout_marginLeft="4dp"
+                android:gravity="center"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:paddingLeft="2dp"
+                android:paddingRight="2dp"
+                android:background="@drawable/bg_post_check_done"
+                android:clickable="true"
+                android:focusable="true"
+                android:text="Done"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:textColor="#4CAF50" />
+    </LinearLayout>
+
+</LinearLayout>
