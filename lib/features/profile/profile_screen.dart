@@ -350,6 +350,9 @@ class ProfileScreen extends ConsumerWidget {
                         fireJumuah: () async {
                           await PrayerAlarmService.instance.testJumuahNow();
                         },
+                        fireDailySummary: () async {
+                          await PrayerAlarmService.instance.testDailySummaryNow();
+                        },
                       );
                     },
                   );

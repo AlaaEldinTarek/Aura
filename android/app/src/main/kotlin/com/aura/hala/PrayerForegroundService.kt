@@ -519,8 +519,12 @@ class PrayerForegroundService : Service() {
         val checkMode = PostCheckCard.activeMode(this)
         // Jumu'ah row (Friday reminder with the live countdown to Zuhr): same card, same rules.
         val jumuahMode = JumuahCard.activeMode(this)
+        // Daily summary row ("N untracked prayers today"): same card, same rules.
+        val summaryMode = DailySummaryCard.activeMode(this)
         val channelForPost = when {
-            azkarMode == null && checkMode == null && jumuahMode == null -> CHANNEL_ID
+            azkarMode == null && checkMode == null && jumuahMode == null && summaryMode == null -> CHANNEL_ID
+            summaryMode?.alertPending == true && azkarMode?.alertPending != true && checkMode?.alertPending != true &&
+                jumuahMode?.alertPending != true -> DailySummaryCard.CHANNEL_ID
             azkarMode?.alertPending == true -> AzkarCard.CHANNEL_ID
             checkMode?.alertPending == true -> { PostCheckCard.ensureChannel(this); PostCheckActions.CHANNEL_ID }
             jumuahMode?.alertPending == true -> { JumuahCard.ensureChannel(this); JumuahCard.CHANNEL_ID }
@@ -612,7 +616,7 @@ class PrayerForegroundService : Service() {
                 // Same compact card for collapsed and expanded, so the default (expanded) state shows our UI.
                 val compactView = buildCollapsedView(isArabic, normalHeader, normalLogo, prayerName, timeString, contentView)
                 var bigView = bigViewFor(compactView, contentView)
-                if (azkarMode != null || checkMode != null || jumuahMode != null) {
+                if (azkarMode != null || checkMode != null || jumuahMode != null || summaryMode != null) {
                     // One layout holding the Next Prayer row and the item rows (an <include>, no nested RemoteViews).
                     val stack = RemoteViews(packageName, AzkarCard.stackLayoutId(isDarkTheme(), isArabic))
                     stack.setTextViewText(R.id.notification_header, nextPrayerText)
@@ -630,13 +634,17 @@ class PrayerForegroundService : Service() {
                     if (jumuahMode != null) JumuahCard.fillRow(this, stack, jumuahMode)
                     stack.setViewVisibility(R.id.jumuah_root, if (jumuahMode != null) shown else gone)
                     stack.setViewVisibility(R.id.stack_div_jm, if (jumuahMode != null) shown else gone)
+                    if (summaryMode != null) DailySummaryCard.fillRow(this, stack, summaryMode)
+                    stack.setViewVisibility(R.id.daily_summary_root, if (summaryMode != null) shown else gone)
+                    stack.setViewVisibility(R.id.stack_div_ds, if (summaryMode != null) shown else gone)
                     bigView = stack
                 }
                 // Just arrived: for 30 s the collapsed card shows the newest item itself, then Next Prayer returns on top.
                 val azkarFeaturedMs = if (azkarMode != null) AzkarCard.featuredRemainingMs(azkarMode) else 0L
                 val checkFeaturedMs = if (checkMode != null) PostCheckCard.featuredRemainingMs(checkMode) else 0L
                 val jumuahFeaturedMs = if (jumuahMode != null) JumuahCard.featuredRemainingMs(jumuahMode) else 0L
-                val featuredMs = maxOf(azkarFeaturedMs, checkFeaturedMs, jumuahFeaturedMs)
+                val summaryFeaturedMs = if (summaryMode != null) DailySummaryCard.featuredRemainingMs(summaryMode) else 0L
+                val featuredMs = maxOf(azkarFeaturedMs, checkFeaturedMs, jumuahFeaturedMs, summaryFeaturedMs)
                 featuredRunnable?.let { featuredHandler.removeCallbacks(it) }
                 featuredRunnable = null
                 if (featuredMs > 0) {
@@ -644,6 +652,8 @@ class PrayerForegroundService : Service() {
                 }
                 val collapsedView = when {
                     featuredMs <= 0 -> compactView
+                    summaryMode != null && summaryFeaturedMs >= maxOf(azkarFeaturedMs, checkFeaturedMs, jumuahFeaturedMs) ->
+                        DailySummaryCard.collapsedRow(this, summaryMode)
                     jumuahMode != null && jumuahFeaturedMs >= maxOf(azkarFeaturedMs, checkFeaturedMs) -> JumuahCard.collapsedRow(this, jumuahMode)
                     checkFeaturedMs >= azkarFeaturedMs && checkMode != null -> PostCheckCard.collapsedRow(this, checkMode)
                     azkarMode != null -> AzkarCard.collapsedRow(this, azkarMode)
@@ -671,6 +681,10 @@ class PrayerForegroundService : Service() {
                         .setOnlyAlertOnce(false)
                         .setPriority(NotificationCompat.PRIORITY_HIGH)
                     JumuahCard.markAlerted(this)
+                }
+                if (summaryMode != null && summaryMode.alertPending) {
+                    notificationBuilder.setOnlyAlertOnce(false)
+                    DailySummaryCard.markAlerted(this)
                 }
 
                 Log.d(TAG, "📱 [NOTIFICATION] Normal mode: $prayerName in $timeString")
