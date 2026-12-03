@@ -758,7 +758,11 @@ class PrayerForegroundService : Service() {
     ): RemoteViews {
         if (!useCompactCollapsed(Build.VERSION.SDK_INT)) return fullView
         val view = RemoteViews(packageName, collapsedLayoutId(isDarkTheme(), isArabic))
-        view.setTextViewText(R.id.notification_header, header)
+        // The small card shows only the label ("الصلاة القادمة" / "Next Prayer"), without the app-name prefix.
+        val label = header.toString()
+            .removePrefix("هالة - ").removePrefix("هالة 🔔 ")
+            .removePrefix("Aura - ").removePrefix("Aura 🔔 ")
+        view.setTextViewText(R.id.notification_header, label)
         logo?.let { view.setImageViewBitmap(R.id.notification_logo, it) }
         view.setTextViewText(R.id.notification_title, title)
         view.setTextViewText(R.id.notification_time, time)
