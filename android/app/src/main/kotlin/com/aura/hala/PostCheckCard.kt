@@ -112,6 +112,8 @@ object PostCheckCard {
             .setContentTitle(title)
             .setContentText(body)
             .setCustomContentView(view)
+            .setColor(ThemedNotification.cardColor(context))
+            .setColorized(true)
             .setCustomBigContentView(view)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)

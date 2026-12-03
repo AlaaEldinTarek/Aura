@@ -128,6 +128,8 @@ object JumuahCard {
             .setContentTitle(titleText)
             .setContentText(bodyText)
             .setCustomContentView(view)
+            .setColor(ThemedNotification.cardColor(context))
+            .setColorized(true)
             .setCustomBigContentView(view)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)

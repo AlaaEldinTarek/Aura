@@ -302,12 +302,23 @@ class _PreferenceScreenState extends ConsumerState<PreferenceScreen> {
                     selected: _language,
                     onSelect: (v) {
                       setState(() => _language = v);
-                      context.setLocale(Locale(v));
+                      // Switch the whole app now (locale + provider), so the next
+                      // onboarding pages are Arabic / right-to-left right away (F61).
+                      applyAppLanguage(
+                        v,
+                        setLocale: context.setLocale,
+                        setLanguage: ref.read(languageProvider.notifier).setLanguage,
+                        isMounted: () => mounted,
+                      );
                     },
                   ),
                   _ThemeStep(
                     selected: _theme,
-                    onSelect: (v) => setState(() => _theme = v),
+                    onSelect: (v) {
+                      setState(() => _theme = v);
+                      // Apply the theme right away so the user sees it on the next pages.
+                      ref.read(themeModeProvider.notifier).setThemeMode(v);
+                    },
                   ),
                   _ModeStep(
                     selected: _mode,

@@ -88,6 +88,8 @@ object DailySummaryCard {
             .setContentTitle(titleText)
             .setContentText(bodyText)
             .setCustomContentView(view)
+            .setColor(ThemedNotification.cardColor(context))
+            .setColorized(true)
             .setCustomBigContentView(view)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)

@@ -97,6 +97,146 @@ object AzkarCard {
         putLong(EXTRA_POSTED_AT, postedAtMs)
     }
 
+    // ── Azkar MODE of the one Aura card (PrayerForegroundService, id 9999) ───────────────────────────────────
+    // Instead of a second notification, the Next Prayer card switches to the azkar look for 10 minutes, then back.
+    private const val PREFS = "aura_prayer_times"
+    private const val K_ACTIVE = "azkar_mode_active"
+    private const val K_PRAYER = "azkar_mode_prayer"
+    private const val K_PRAYER_AR = "azkar_mode_prayer_ar"
+    private const val K_END = "azkar_mode_end"
+    private const val K_ALERT = "azkar_mode_alert_pending"
+    const val MODE_DURATION_MS = 10 * 60 * 1000L
+
+    data class Mode(val prayerName: String, val prayerNameAr: String, val endMs: Long, val alertPending: Boolean)
+
+    /** Turn the one card into the azkar card. [alertPending]: the first post pops up and carries the full-screen intent. */
+    fun startMode(context: Context, prayerName: String, prayerNameAr: String) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(K_ACTIVE, true)
+            .putString(K_PRAYER, prayerName)
+            .putString(K_PRAYER_AR, prayerNameAr)
+            .putLong(K_END, System.currentTimeMillis() + MODE_DURATION_MS)
+            .putBoolean(K_ALERT, true)
+            .apply()
+    }
+
+    /** The current azkar mode, or null when off or past its 10 minutes (which also switches it off). */
+    fun activeMode(context: Context): Mode? {
+        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (!p.getBoolean(K_ACTIVE, false)) return null
+        val end = p.getLong(K_END, 0L)
+        val prayer = p.getString(K_PRAYER, null)
+        if (prayer == null || System.currentTimeMillis() >= end) {
+            p.edit().putBoolean(K_ACTIVE, false).apply()
+            return null
+        }
+        return Mode(prayer, p.getString(K_PRAYER_AR, prayer) ?: prayer, end, p.getBoolean(K_ALERT, false))
+    }
+
+    /** Called once the alerting post has been built, so every later refresh is quiet. */
+    fun markAlerted(context: Context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(K_ALERT, false).apply()
+    }
+
+    fun endMode(context: Context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(K_ACTIVE, false).apply()
+    }
+
+    /** Low-importance channel: refreshes of the azkar mode never pop up again. */
+    fun ensureQuietChannel(context: Context): String {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+            if (nm.getNotificationChannel(QUIET_CHANNEL_ID) == null) {
+                nm.createNotificationChannel(
+                    android.app.NotificationChannel(QUIET_CHANNEL_ID, "Post-Prayer Azkar (open)", android.app.NotificationManager.IMPORTANCE_LOW)
+                        .apply { setShowBadge(false) }
+                )
+            }
+        }
+        return QUIET_CHANNEL_ID
+    }
+
+    /** Opens the azkar screen; the same PendingIntent the receiver uses. */
+    fun openPendingIntent(context: Context, prayerName: String, prayerNameAr: String): PendingIntent =
+        PendingIntent.getActivity(
+            context,
+            AzkarAlarmReceiver.getAzkarRequestCode(prayerName),
+            AzkarFullScreenActivity.getIntent(context, prayerName, prayerNameAr),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+    /** Close the azkar state: the one card goes back to Next Prayer; also closes a separate fallback notification. */
+    fun dismiss(context: Context, id: Int) {
+        endMode(context)
+        PrayerForegroundService.getInstance()?.refreshNotification()
+        AzkarNotificationService.stop(context)
+        try {
+            NotificationManagerCompat.from(context).cancel(id)
+        } catch (e: Exception) {
+            Log.w(TAG, "⚠️ [AZKAR] dismiss failed: ${e.message}")
+        }
+    }
+
+    private const val QUIET_CHANNEL_ID = "azkar_reminder_quiet"
+
+    /**
+     * The azkar screen is open, so the heads-up pop-up on top of it only gets in the way (a full-screen-intent
+     * notification keeps its heads-up pinned). Move the card to a low-importance channel: the pop-up goes away, the
+     * card stays in the shade, same dark look, same id (the foreground-service flag is kept on an update).
+     */
+    fun hideHeadsUp(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        // The one Aura card: its alert is already marked done, so a refresh re-posts it quietly (pop-up goes away).
+        if (activeMode(context) != null) PrayerForegroundService.getInstance()?.refreshNotification()
+        try {
+            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+            if (nm.getNotificationChannel(QUIET_CHANNEL_ID) == null) {
+                nm.createNotificationChannel(
+                    android.app.NotificationChannel(QUIET_CHANNEL_ID, "Post-Prayer Azkar (open)", android.app.NotificationManager.IMPORTANCE_LOW)
+                        .apply { setShowBadge(false) }
+                )
+            }
+            for (sbn in nm.activeNotifications) {
+                if (sbn.packageName != context.packageName || sbn.id !in NOTIFICATION_IDS) continue
+                val n = sbn.notification
+                if (!n.extras.getBoolean(EXTRA_MARK, false) || n.channelId == QUIET_CHANNEL_ID) continue
+                val prayerName = n.extras.getString(EXTRA_PRAYER) ?: continue
+                val prayerNameAr = n.extras.getString(EXTRA_PRAYER_AR) ?: prayerName
+                val postedAt = n.extras.getLong(EXTRA_POSTED_AT, System.currentTimeMillis())
+                val pi = PendingIntent.getActivity(
+                    context,
+                    AzkarAlarmReceiver.getAzkarRequestCode(prayerName),
+                    AzkarFullScreenActivity.getIntent(context, prayerName, prayerNameAr),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                val view = contentView(context, prayerName, prayerNameAr, pi)
+                val isArabic = ThemedNotification.isArabic(context)
+                val quiet = NotificationCompat.Builder(context, QUIET_CHANNEL_ID)
+                    .setSmallIcon(R.drawable.ic_notification)
+                    .setContentTitle(title(prayerName, prayerNameAr, isArabic, isFriday()))
+                    .setContentText(body(isArabic))
+                    .setCustomContentView(view)
+                    .setColor(ThemedNotification.cardColor(context))
+                    .setColorized(true)
+                    .setCustomBigContentView(view)
+                    .setPriority(NotificationCompat.PRIORITY_LOW)
+                    .setCategory(NotificationCompat.CATEGORY_ALARM)
+                    .setVisibility(VISIBILITY)
+                    .setAutoCancel(true)
+                    .setContentIntent(pi)
+                    .setOnlyAlertOnce(true)
+                    .setSilent(true)
+                    .setWhen(n.`when`)
+                    .addExtras(extras(prayerName, prayerNameAr, postedAt))
+                    .build()
+                NotificationManagerCompat.from(context).notify(sbn.id, quiet)
+                Log.d(TAG, "🤲 [AZKAR] heads-up hidden while the azkar screen is open (${sbn.id})")
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "⚠️ [AZKAR] hideHeadsUp failed: ${e.message}")
+        }
+    }
+
     /**
      * Theme or language changed in the app (ThemedNotification.refreshAll): re-post the azkar card if it is showing.
      * A refresh never sets the full-screen intent and never starts the activity: it only re-skins what is on screen
@@ -126,10 +266,12 @@ object AzkarCard {
                 val view = contentView(context, prayerName, prayerNameAr, pi)
                 val isArabic = ThemedNotification.isArabic(context)
                 val notif = NotificationCompat.Builder(context, CHANNEL_ID)
-                    .setSmallIcon(R.mipmap.ic_launcher)
+                    .setSmallIcon(R.drawable.ic_notification)
                     .setContentTitle(title(prayerName, prayerNameAr, isArabic, isFriday()))
                     .setContentText(body(isArabic))
                     .setCustomContentView(view)
+                    .setColor(ThemedNotification.cardColor(context))
+                    .setColorized(true)
                     .setCustomBigContentView(view)
                     .setPriority(NotificationCompat.PRIORITY_HIGH)
                     .setCategory(NotificationCompat.CATEGORY_ALARM)

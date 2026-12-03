@@ -7,15 +7,15 @@
     android:gravity="center_vertical"
     android:background="@drawable/bg_notification"
     android:layoutDirection="ltr"
-    android:paddingLeft="16dp"
-    android:paddingRight="16dp"
-    android:paddingTop="8dp"
-    android:paddingBottom="8dp">
+    android:paddingLeft="12dp"
+    android:paddingRight="12dp"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp">
 
     <ImageView
         android:id="@+id/azkar_icon"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
         android:src="@drawable/ic_mosque"
         android:scaleType="centerInside"
         android:contentDescription="Aura" />
@@ -24,8 +24,8 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:layout_marginLeft="6dp"
-        android:layout_marginRight="8dp"
+        android:layout_marginLeft="4dp"
+        android:layout_marginRight="6dp"
         android:orientation="vertical">
 
         <TextView
@@ -36,7 +36,7 @@
             android:maxLines="1"
             android:ellipsize="end"
             android:text="Azkar after prayer"
-            android:textSize="15sp"
+            android:textSize="12sp"
             android:textStyle="bold"
             android:textColor="#DE000000" />
 
@@ -48,19 +48,20 @@
             android:maxLines="2"
             android:ellipsize="end"
             android:text="Two minutes of dhikr after prayer"
-            android:textSize="12sp"
+            android:textSize="10sp"
             android:textColor="#99000000" />
 
         <TextView
             android:id="@+id/azkar_dhikr"
+            android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
+            android:layout_marginTop="0dp"
             android:gravity="left"
             android:maxLines="1"
             android:ellipsize="end"
             android:text="Astaghfirullah"
-            android:textSize="13sp"
+            android:textSize="10sp"
             android:textStyle="bold"
             android:textColor="#B5821B" />
 
@@ -68,8 +69,8 @@
 
     <TextView
         android:id="@+id/btn_azkar_start"
-        android:layout_width="96dp"
-        android:layout_height="32dp"
+        android:layout_width="72dp"
+        android:layout_height="26dp"
         android:gravity="center"
         android:maxLines="1"
         android:ellipsize="end"
@@ -79,7 +80,7 @@
         android:clickable="true"
         android:focusable="true"
         android:text="Start azkar"
-        android:textSize="12sp"
+        android:textSize="10sp"
         android:textStyle="bold"
         android:textColor="#1C1C1E" />
 
