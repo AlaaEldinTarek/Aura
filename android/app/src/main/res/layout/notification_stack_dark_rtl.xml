@@ -29,4 +29,14 @@
 
     <include layout="@layout/notification_post_check_row_dark_rtl" />
 
+    <FrameLayout
+        android:id="@+id/stack_div_jm"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginLeft="12dp"
+        android:layout_marginRight="12dp"
+        android:background="#33808080" />
+
+    <include layout="@layout/notification_jumuah_row_dark_rtl" />
+
 </LinearLayout>

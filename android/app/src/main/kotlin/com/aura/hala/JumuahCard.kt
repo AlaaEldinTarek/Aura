@@ -61,6 +61,99 @@ object JumuahCard {
 
     fun modeFor(countdown: Boolean): Mode = if (countdown) Mode.COUNTDOWN else Mode.TEXT
 
+    // ── Jumu'ah MODE of the one Aura card (PrayerForegroundService, id 9999) ────────────────────────────────
+    private const val PREFS = "aura_prayer_times"
+    private const val K_ACTIVE = "jm_mode_active"
+    private const val K_ZUHR = "jm_mode_zuhr"
+    private const val K_START = "jm_mode_start"
+    private const val K_ALERT = "jm_mode_alert_pending"
+
+    /** [zuhrMs] = 0 when unknown (text only). */
+    data class RowMode(val zuhrMs: Long, val startMs: Long, val alertPending: Boolean) {
+        val endMs: Long get() = if (countdownAvailable(zuhrMs, startMs)) zuhrMs else startMs + NO_COUNTDOWN_TIMEOUT_MS
+    }
+
+    fun startMode(context: Context, zuhrMs: Long) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(K_ACTIVE, true)
+            .putLong(K_ZUHR, zuhrMs)
+            .putLong(K_START, System.currentTimeMillis())
+            .putBoolean(K_ALERT, true)
+            .apply()
+    }
+
+    /** The current Jumu'ah row, or null when off or past Zuhr / its half hour (which also switches it off). */
+    fun activeMode(context: Context): RowMode? {
+        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (!p.getBoolean(K_ACTIVE, false)) return null
+        val mode = RowMode(p.getLong(K_ZUHR, 0L), p.getLong(K_START, 0L), p.getBoolean(K_ALERT, false))
+        if (System.currentTimeMillis() >= mode.endMs) {
+            p.edit().putBoolean(K_ACTIVE, false).apply()
+            return null
+        }
+        return mode
+    }
+
+    fun markAlerted(context: Context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(K_ALERT, false).apply()
+    }
+
+    /** Milliseconds left of the "just arrived" period (0 when over). */
+    fun featuredRemainingMs(mode: RowMode): Long =
+        maxOf(0L, mode.startMs + AzkarCard.FEATURED_MS - System.currentTimeMillis())
+
+    fun tapPending(context: Context): PendingIntent {
+        val tapIntent = Intent(context, MainActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            putExtra("widget_target_tab", PRAYER_TAB)
+        }
+        return PendingIntent.getActivity(
+            context, TAP_REQUEST_CODE, tapIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+    /** Fills the Jumu'ah row of a stack layout (the row is <include>d, so its ids live in the same RemoteViews). */
+    fun fillRow(context: Context, view: RemoteViews, mode: RowMode) {
+        val isArabic = ThemedNotification.isArabic(context)
+        val nowMs = System.currentTimeMillis()
+        view.setTextViewText(R.id.jumuah_title, title(isArabic))
+        view.setTextViewText(R.id.jumuah_body, fallbackBody(isArabic))
+        ThemedNotification.iconBitmap(context, "Dhuhr")?.let { view.setImageViewBitmap(R.id.jumuah_icon, it) }
+        if (countdownAvailable(mode.zuhrMs, nowMs)) {
+            view.setViewVisibility(R.id.jumuah_body, View.GONE)
+            view.setViewVisibility(R.id.jumuah_countdown, View.VISIBLE)
+            view.setChronometerCountDown(R.id.jumuah_countdown, true)
+            view.setChronometer(
+                R.id.jumuah_countdown,
+                countdownBase(mode.zuhrMs, nowMs, SystemClock.elapsedRealtime()),
+                countdownFormat(isArabic), true
+            )
+        } else {
+            view.setViewVisibility(R.id.jumuah_countdown, View.GONE)
+            view.setChronometer(R.id.jumuah_countdown, SystemClock.elapsedRealtime(), null, false)
+            view.setViewVisibility(R.id.jumuah_body, View.VISIBLE)
+        }
+        view.setOnClickPendingIntent(R.id.jumuah_root, tapPending(context))
+    }
+
+    /** The Jumu'ah row alone, for the collapsed card during the "just arrived" period. */
+    fun collapsedRow(context: Context, mode: RowMode): RemoteViews {
+        val row = RemoteViews(
+            context.packageName,
+            ThemedNotification.pickLayout(
+                ThemedNotification.isDark(context), ThemedNotification.isArabic(context),
+                R.layout.notification_jumuah_row, R.layout.notification_jumuah_row_dark,
+                R.layout.notification_jumuah_row_rtl, R.layout.notification_jumuah_row_dark_rtl
+            )
+        )
+        fillRow(context, row, mode)
+        // The collapsed card is only about one row tall: trim the row's vertical padding so the countdown line is not cut.
+        val d = context.resources.displayMetrics.density
+        row.setViewPadding(R.id.jumuah_root, (16 * d).toInt(), (1 * d).toInt(), (16 * d).toInt(), (1 * d).toInt())
+        return row
+    }
+
     /** Dev tile: a fake Zuhr half an hour ahead, so the card shows 30:00 on any day of the week. */
     fun testZuhrMs(nowMs: Long): Long = nowMs + 30 * MIN_MS
 
@@ -82,6 +175,13 @@ object JumuahCard {
 
     /** [zuhrMs] = today's Zuhr (0 = unknown). [keepWhen] != null: refresh of a card that is showing (no new sound, same `when`). */
     fun show(context: Context, zuhrMs: Long, keepWhen: Long?) {
+        // The one Aura card is running: Jumu'ah becomes a row of it (the standalone card stays as the fallback).
+        val service = PrayerForegroundService.getInstance()
+        if (service != null && keepWhen == null) {
+            startMode(context, zuhrMs)
+            service.refreshNotification()
+            return
+        }
         val isArabic = ThemedNotification.isArabic(context)
         val nowMs = System.currentTimeMillis()
         val countdown = countdownAvailable(zuhrMs, nowMs)
