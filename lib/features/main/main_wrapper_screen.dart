@@ -216,7 +216,7 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
     });
 
     // Listen for app shortcut navigation from native side (Android only)
-    if (!kIsWeb && Platform.isAndroid)
+    if (!kIsWeb && Platform.isAndroid) {
       _navigationChannel.setMethodCallHandler((call) async {
         if (call.method == 'navigateToTab') {
           // Notification / widget tap while the app is running (native also queues the pref for a cold start)
@@ -259,6 +259,7 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
           }
         }
       });
+    }
   }
 
   @override
@@ -977,7 +978,7 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
 
     final shell = PopScope(
       canPop: false,
-      onPopInvoked: (didPop) async {
+      onPopInvokedWithResult: (didPop, _) async {
         if (!didPop) await _onWillPop();
       },
       child: _isDesktop

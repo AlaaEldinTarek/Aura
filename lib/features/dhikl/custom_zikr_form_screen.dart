@@ -180,9 +180,9 @@ class _CustomZikrFormScreenState extends State<CustomZikrFormScreen> {
               TextFormField(
                 controller: _targetController,
                 keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.filter_7),
-                  border: const OutlineInputBorder(),
+                decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.filter_7),
+                  border: OutlineInputBorder(),
                 ),
                 validator: (value) {
                   final num = int.tryParse(value ?? '');

@@ -269,7 +269,7 @@ class _PrayerReportScreenState extends State<PrayerReportScreen>
                 child: _ReportCard(
                   icon: Icons.check_circle,
                   label: isArabic ? 'الإتمام' : 'Completion',
-                  value: _n((_completionRate * 100).toStringAsFixed(0), isArabic: isArabic) + '%',
+                  value: '${_n((_completionRate * 100).toStringAsFixed(0), isArabic: isArabic)}%',
                   subtitle: isArabic ? '${_n(_totalCompleted, isArabic: isArabic)} من ${_n(_totalCompleted + _totalMissed, isArabic: isArabic)}' : '$_totalCompleted of ${_totalCompleted + _totalMissed}',
                   color: Colors.green,
                   isDark: isDark,
@@ -280,7 +280,7 @@ class _PrayerReportScreenState extends State<PrayerReportScreen>
                 child: _ReportCard(
                   icon: Icons.schedule,
                   label: isArabic ? 'في الوقت' : 'On Time',
-                  value: _n((_onTimeRate * 100).toStringAsFixed(0), isArabic: isArabic) + '%',
+                  value: '${_n((_onTimeRate * 100).toStringAsFixed(0), isArabic: isArabic)}%',
                   subtitle: isArabic ? '${_n(_totalOnTime, isArabic: isArabic)} صلاة' : '$_totalOnTime prayers',
                   color: AppConstants.getPrimary(isDark),
                   isDark: isDark,

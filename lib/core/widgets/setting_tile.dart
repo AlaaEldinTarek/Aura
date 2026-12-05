@@ -243,7 +243,7 @@ class SettingTileSwitch extends StatelessWidget {
                 Switch(
                   value: value,
                   onChanged: onChanged,
-                  activeColor: AppConstants.getPrimary(isDark),
+                  activeThumbColor: AppConstants.getPrimary(isDark),
                 ),
               ],
             ),

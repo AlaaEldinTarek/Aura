@@ -268,8 +268,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     } else {
       text = isArabic ? '$s ث' : '${s}s';
     }
-    if (isArabic)
+    if (isArabic) {
       text = NumberFormatter.withArabicNumeralsByLanguage(text, 'ar');
+    }
     return text;
   }
 
@@ -299,10 +300,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     // select() ensures rebuild only when the specific field changes, not the entire provider state
     final nextPrayer =
         ref.watch(prayerTimesProvider.select((s) => s.nextPrayer));
-    final _firebaseUser = ref.watch(currentUserProvider);
-    final userName = _firebaseUser?.displayName?.isNotEmpty == true
-        ? _firebaseUser!.displayName!
-        : (_firebaseUser?.email?.split('@').first ?? '');
+    final firebaseUser = ref.watch(currentUserProvider);
+    final userName = firebaseUser?.displayName?.isNotEmpty == true
+        ? firebaseUser!.displayName!
+        : (firebaseUser?.email?.split('@').first ?? '');
     final isGuest =
         ref.watch(guestModeProvider.select((async) => async.value ?? false));
     final appMode = ref.watch(appModeProvider.select((m) => m));
@@ -327,7 +328,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         (e) => !effectiveIsToday || isPrayerTimeReached(e.key, todayPrayerTimes),
       ),
     );
-    final trackablePrayers = kPrayerNames;
+    const trackablePrayers = kPrayerNames;
     final completedCount = trackablePrayers.where((p) {
       final status = prayerStatuses[p];
       return status == PrayerStatus.onTime || status == PrayerStatus.late;
@@ -436,8 +437,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           if (showPrayer)
             Builder(builder: (ctx) {
               final events = ref.watch(islamicEventsProvider);
-              if (events.isEmpty || events.first.daysUntil > 30)
+              if (events.isEmpty || events.first.daysUntil > 30) {
                 return const SizedBox.shrink();
+              }
               return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -507,8 +509,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           if (showPrayer)
             Builder(builder: (ctx) {
               final events = ref.watch(islamicEventsProvider);
-              if (events.isEmpty || events.first.daysUntil > 30)
+              if (events.isEmpty || events.first.daysUntil > 30) {
                 return const SizedBox.shrink();
+              }
               final innerTs = MediaQuery.textScalerOf(ctx);
               return Column(children: [
                 SizedBox(height: innerTs.scale(12.0).clamp(0.0, 18.0)),
@@ -1101,7 +1104,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       'assets/images/ic_prayer_maghrib.png',
       'assets/images/ic_prayer_isha.png',
     ];
-    final trackablePrayers = kPrayerNames;
+    const trackablePrayers = kPrayerNames;
 
     return Container(
       padding: EdgeInsets.all(
@@ -1649,7 +1652,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       prayerName: prayerName,
       prayerTimes: prayerTimes,
       isArabic: isArabic,
-    )) return;
+    )) {
+      return;
+    }
 
     final chosenStatus = await showPrayerStatusDialog(
       context: context,

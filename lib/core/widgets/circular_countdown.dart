@@ -210,7 +210,7 @@ class _CircularCountdownTimerState extends State<CircularCountdownTimer>
           : '$hours';
       final m = isArabic
           ? NumberFormatter.withArabicNumeralsByLanguage('$minutes', 'ar')
-          : '${minutes.toString().padLeft(2, '0')}';
+          : minutes.toString().padLeft(2, '0');
       display = isArabic ? '$h س $m د' : '${hours}h ${minutes.toString().padLeft(2, '0')}m';
     } else {
       // Show minutes and seconds
@@ -268,7 +268,7 @@ class _CountdownPainter extends CustomPainter {
     if (remaining.inSeconds > 0) {
       // Calculate progress based on seconds remaining (max 1 hour)
       final totalSeconds = remaining.inSeconds;
-      final maxSeconds = 3600; // 1 hour max
+      const maxSeconds = 3600; // 1 hour max
       final progressValue = (totalSeconds / maxSeconds).clamp(0.0, 1.0);
 
       final progressPaint = Paint()
@@ -281,7 +281,7 @@ class _CountdownPainter extends CustomPainter {
       canvas.drawArc(
         Rect.fromCircle(center: center, radius: radius),
         -math.pi / 2, // Start from top
-        sweepAngle * this.progress,
+        sweepAngle * progress,
         false,
         progressPaint,
       );

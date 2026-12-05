@@ -140,7 +140,7 @@ class PrayerCard extends StatelessWidget {
                           ],
                           if (!isWindowOpen && !isCompleted && !wasExplicitlyMarked) ...[
                             SizedBox(width: ts.scale(4.0)),
-                            InfoTipIcon(
+                            const InfoTipIcon(
                               titleKey: 'twenty_min_rule_title',
                               bodyKey: 'twenty_min_rule_body',
                             ),

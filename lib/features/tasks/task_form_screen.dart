@@ -332,7 +332,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
                     Navigator.pop(context);
                   },
                 );
-              }).toList(),
+              }),
             ],
           ),
         ),
@@ -398,7 +398,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
                       Navigator.pop(context);
                     },
                   );
-                }).toList(),
+                }),
               ],
             ),
           ),
@@ -743,7 +743,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
               ),
             ),
             value: _recurrenceEnabled,
-            activeColor: AppConstants.getPrimary(isDark),
+            activeThumbColor: AppConstants.getPrimary(isDark),
             onChanged: (val) => setState(() => _recurrenceEnabled = val),
           ),
 
@@ -831,8 +831,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
                         Expanded(
                           child: Text(
                             _recurrenceEndDate != null
-                                ? (isArabic ? 'ينتهي: ' : 'Ends: ') +
-                                    '${_recurrenceEndDate!.day}/${_recurrenceEndDate!.month}/${_recurrenceEndDate!.year}'
+                                ? '${isArabic ? 'ينتهي: ' : 'Ends: '}${_recurrenceEndDate!.day}/${_recurrenceEndDate!.month}/${_recurrenceEndDate!.year}'
                                 : (isArabic
                                     ? 'تاريخ انتهاء (اختياري)'
                                     : 'End date (optional)'),
@@ -946,7 +945,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
     final borderColor = AppConstants.border(isDark);
     final presets = [15, 30, 45, 60, 90, 120];
 
-    String _formatMins(int mins) {
+    String formatMins(int mins) {
       if (mins == 0) return isArabic ? 'بدون' : 'None';
       if (mins < 60) return isArabic ? '${NumberFormatter.withArabicNumerals('$mins')} د' : '${mins}m';
       final h = mins ~/ 60;
@@ -975,7 +974,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
               ),
               const Spacer(),
               Text(
-                _formatMins(_estimatedMinutes),
+                formatMins(_estimatedMinutes),
                 style: AppTypography.label.copyWith(
                   color: AppConstants.getPrimary(isDark),
                   fontWeight: FontWeight.bold,
@@ -1020,7 +1019,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    _formatMins(mins),
+                    formatMins(mins),
                     style: AppTypography.bodyS.copyWith(
                       fontWeight: FontWeight.w500,
                       color: _estimatedMinutes == mins ? Colors.white : AppConstants.getPrimary(isDark),
@@ -1069,7 +1068,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
               ),
             ),
             value: _focusModeEnabled,
-            activeColor: AppConstants.getPrimary(isDark),
+            activeThumbColor: AppConstants.getPrimary(isDark),
             onChanged: (val) async {
               if (val) {
                 // Check and request permissions first

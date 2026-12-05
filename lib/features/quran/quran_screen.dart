@@ -50,16 +50,20 @@ class _QuranScreenState extends ConsumerState<QuranScreen>
     final prefs = SharedPreferencesService.instance;
     Future.delayed(const Duration(milliseconds: 600), () {
       if (!mounted) return;
-      if (idx == 1 && !prefs.isTutorialJuzSeen()) _launchTabTutorial(
+      if (idx == 1 && !prefs.isTutorialJuzSeen()) {
+        _launchTabTutorial(
         titleKey: 'tutorial_juz_title',
         bodyKey: 'tutorial_juz_body',
         onDone: () => prefs.setTutorialJuzSeen(),
       );
-      if (idx == 2 && !prefs.isTutorialBookmarksSeen()) _launchTabTutorial(
+      }
+      if (idx == 2 && !prefs.isTutorialBookmarksSeen()) {
+        _launchTabTutorial(
         titleKey: 'tutorial_bookmarks_title',
         bodyKey: 'tutorial_bookmarks_body',
         onDone: () => prefs.setTutorialBookmarksSeen(),
       );
+      }
     });
   }
 

@@ -328,7 +328,7 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState> {
         // Save to widget service for home screen widgets
         if (stale()) return;
         try {
-          final language = await _prefs?.getString('language') ?? 'en';
+          final language = _prefs?.getString('language') ?? 'en';
           final localizedCityName = getLocalizedCityName(locationData.cityName, language);
           await PrayerWidgetService.instance.savePrayerTimes(
             prayerTimes: updatedPrayerTimes,
@@ -356,7 +356,7 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState> {
         // Update foreground service notification with fresh prayer times
         if (stale()) return;
         try {
-          final language = await _prefs?.getString('language') ?? 'en';
+          final language = _prefs?.getString('language') ?? 'en';
           final prayerTimesMap = <String, String>{};
           for (final p in updatedPrayerTimes) {
             final key = '${nativePrayerKey(p.name)}_time';
@@ -389,7 +389,8 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState> {
         // without today's cache its own astronomy can place Isha a few minutes
         // later than the alarm that just fired, re-arming it (double adhan).
         if (stale()) return;
-        if (!_isDesktop) try {
+        if (!_isDesktop) {
+          try {
           final cache = buildNativeCache([
             for (var i = 0; i < days.length; i++) (cacheDates[i], days[i]),
           ]);
@@ -397,22 +398,26 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState> {
         } catch (e) {
           debugPrint('PrayerTimesNotifier: Error caching future prayer times - $e');
         }
+        }
 
         // Schedule native alarms for adhan playback (Android only). Each prayer
         // at its next occurrence (today if ahead, else tomorrow): the new alarm
         // replaces the old one with the same request code, so no stale alarm
         // stays armed after a change and no cancel is needed.
         if (stale()) return;
-        if (!_isDesktop) try {
+        if (!_isDesktop) {
+          try {
           await PrayerAlarmService.instance.scheduleDailyPrayerAlarms(
               nextOccurrences(days[0], days[1], DateTime.now()));
         } catch (e) {
           debugPrint('PrayerTimesNotifier: Error scheduling adhan alarms - $e');
         }
+        }
 
         // Schedule post-prayer check alarms (Android only). Never cancelled: a
         // check whose new time + 30 min is already past keeps its old alarm.
-        if (!_isDesktop) try {
+        if (!_isDesktop) {
+          try {
           const notificationIds = {
             'Fajr': 1001, 'Sunrise': 1002, 'Zuhr': 1003,
             'Asr': 1004, 'Maghrib': 1005, 'Isha': 1006,
@@ -430,6 +435,7 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState> {
         } catch (e) {
           debugPrint('PrayerTimesNotifier: Error scheduling post-prayer checks - $e');
         }
+        }
       }
 
       () async {
@@ -440,7 +446,8 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState> {
         // Android uses ID 3999 (scheduleDailyTaskSummary, repeatDaily:true) which is
         // refreshed on every task mutation via TaskService._refreshDailySummary.
         // The old one-shot 4001 digest was retired (F20c+F52e).
-        if (_isDesktop) try {
+        if (_isDesktop) {
+          try {
           // Counts are fetched when the 8 AM timer fires — fetching here at
           // startup crashes the process (Defender blocks new exe network access)
           // and would be stale by digest time anyway.
@@ -461,6 +468,7 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState> {
           );
         } catch (e) {
           debugPrint('PrayerTimesNotifier: Error scheduling task digest - $e');
+        }
         }
 
         // Remove any prayer records created before the prayer's Adhan+20-min window.
@@ -521,7 +529,7 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState> {
 
     // Update widgets with new next prayer
     try {
-      final language = await _prefs?.getString('language') ?? 'en';
+      final language = _prefs?.getString('language') ?? 'en';
       await PrayerWidgetService.instance.savePrayerTimes(
         prayerTimes: updatedPrayerTimes,
         nextPrayer: nextPrayer,
@@ -535,7 +543,7 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState> {
 
     // Update foreground service with new next prayer
     try {
-      final language = await _prefs?.getString('language') ?? 'en';
+      final language = _prefs?.getString('language') ?? 'en';
       final prayerTimesMap = <String, String>{};
       for (final p in updatedPrayerTimes) {
         final key = '${nativePrayerKey(p.name)}_time';

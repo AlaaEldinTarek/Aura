@@ -312,10 +312,10 @@ class AuraApp extends ConsumerWidget {
           ),
         ),
       ),
-      error: (_, __) => MaterialApp(
+      error: (_, __) => const MaterialApp(
         title: 'Aura - هالة',
         debugShowCheckedModeBanner: false,
-        home: const Scaffold(
+        home: Scaffold(
           body: Center(
             child: Text('Error loading theme'),
           ),
@@ -430,7 +430,7 @@ class AuraAppMaterial extends ConsumerWidget {
         final mq = MediaQuery.of(context);
         return MediaQuery(
           data: mq.copyWith(
-            textScaler: TextScaler.linear(mq.textScaler.clamp(minScaleFactor: 0.8, maxScaleFactor: 2.0).textScaleFactor),
+            textScaler: mq.textScaler.clamp(minScaleFactor: 0.8, maxScaleFactor: 2.0),
           ),
           child: child!,
         );

@@ -353,7 +353,7 @@ class _KhatmCircle extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    '${_n(done)}/${'${_n(total)}'}',
+                    '${_n(done)}/${_n(total)}',
                     style: AppTypography.headingM.copyWith(fontWeight: FontWeight.bold),
                   ),
                   Text(

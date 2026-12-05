@@ -294,7 +294,7 @@ class _PrayerTrackingScreenState extends ConsumerState<PrayerTrackingScreen> {
                   color: AppConstants.getPrimary(isDark),
                   shape: BoxShape.circle,
                 ),
-                markerDecoration: BoxDecoration(
+                markerDecoration: const BoxDecoration(
                   color: Colors.green,
                   shape: BoxShape.circle,
                 ),
@@ -353,7 +353,7 @@ class _PrayerTrackingScreenState extends ConsumerState<PrayerTrackingScreen> {
     final isPastDay = normalizedDay.isBefore(today);
     final isToday = normalizedDay == today;
 
-    final prayerNames = kPrayerNames;
+    const prayerNames = kPrayerNames;
     final prayerDisplayNames = {
       'Fajr': isArabic ? 'الفجر' : 'Fajr',
       'Zuhr': isArabic ? 'الظهر' : 'Zuhr',

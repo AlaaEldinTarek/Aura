@@ -117,10 +117,6 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
     );
   }
 
-  @override
-  void dispose() {
-    super.dispose();
-  }
 
   Future<void> _loadPrayerTimes() async {
     // Check if provider already has valid data (from app startup init)
@@ -410,7 +406,9 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
         _explicitlyMarked.clear();
         for (final entry in next.statuses.entries) {
           if (listenEffIsToday &&
-              !isPrayerTimeReached(entry.key, currentPrayerTimes)) continue;
+              !isPrayerTimeReached(entry.key, currentPrayerTimes)) {
+            continue;
+          }
           _prayerStatuses[entry.key] = entry.value;
           _explicitlyMarked.add(entry.key);
         }
@@ -630,11 +628,11 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
     // Format Gregorian date
     final gregorianDateStr = _formatDate(date, isArabic ? 'ar' : 'en');
 
-    final _dts = MediaQuery.textScalerOf(context);
+    final dts = MediaQuery.textScalerOf(context);
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: _dts.scale(16).clamp(0, 22.0),
-        vertical: _dts.scale(8).clamp(0, 12.0),
+        horizontal: dts.scale(16).clamp(0, 22.0),
+        vertical: dts.scale(8).clamp(0, 12.0),
       ),
       decoration: BoxDecoration(
         color: AppConstants.getPrimary(isDark),
@@ -657,9 +655,9 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
                 Icon(
                   Icons.nights_stay,
                   color: Colors.white70,
-                  size: _dts.scale(14.0),
+                  size: dts.scale(14.0),
                 ),
-                SizedBox(width: _dts.scale(6.0)),
+                SizedBox(width: dts.scale(6.0)),
                 Flexible(
                   child: Text(
                     hijriDateStr,
@@ -676,10 +674,10 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
           // Today Badge (center)
           if (isToday)
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: _dts.scale(8.0)),
+              padding: EdgeInsets.symmetric(horizontal: dts.scale(8.0)),
               child: Container(
                 padding: EdgeInsets.symmetric(
-                    horizontal: _dts.scale(10.0), vertical: _dts.scale(4.0)),
+                    horizontal: dts.scale(10.0), vertical: dts.scale(4.0)),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.25),
                   borderRadius: BorderRadius.circular(AppConstants.radiusSmall),
@@ -708,11 +706,11 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                SizedBox(width: _dts.scale(6.0)),
+                SizedBox(width: dts.scale(6.0)),
                 Icon(
                   Icons.calendar_today,
                   color: Colors.white70,
-                  size: _dts.scale(14.0),
+                  size: dts.scale(14.0),
                 ),
               ],
             ),
@@ -1100,7 +1098,7 @@ class _PrayerSettingsPageState extends ConsumerState<PrayerSettingsPage> {
   // Prayer calculation settings
   String _calculationMethod = 'MuslimWorldLeague';
   String _asrMadhab = 'Shafi';
-  bool _isPlayingAdhan = false;
+  final bool _isPlayingAdhan = false;
 
   @override
   void initState() {
@@ -1292,7 +1290,7 @@ class _PrayerSettingsPageState extends ConsumerState<PrayerSettingsPage> {
                     subtitle: Text(isArabic
                         ? '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}'
                         : '${hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour)}:${minute.toString().padLeft(2, '0')} ${hour >= 12 ? 'PM' : 'AM'}'),
-                    trailing: Icon(Icons.chevron_right, color: Colors.grey),
+                    trailing: const Icon(Icons.chevron_right, color: Colors.grey),
                     onTap: () async {
                       final picked = await showTimePicker(
                         context: context,

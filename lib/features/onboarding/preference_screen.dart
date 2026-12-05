@@ -42,9 +42,9 @@ class _PreferenceScreenState extends ConsumerState<PreferenceScreen> {
     switch (_mode) {
       case AppMode.prayerOnly:
         return [
-          _Slide(
+          const _Slide(
             emoji: '🕌',
-            color: const Color(0xFF1565C0),
+            color: Color(0xFF1565C0),
             titleKey: 'onboarding_slide_prayer_1_title',
             subtitleKey: 'onboarding_slide_prayer_1_sub',
             features: [
@@ -53,9 +53,9 @@ class _PreferenceScreenState extends ConsumerState<PreferenceScreen> {
               _Feature('🔔', 'onboarding_slide_prayer_1_f3'),
             ],
           ),
-          _Slide(
+          const _Slide(
             emoji: '📿',
-            color: const Color(0xFF00695C),
+            color: Color(0xFF00695C),
             titleKey: 'onboarding_slide_prayer_2_title',
             subtitleKey: 'onboarding_slide_prayer_2_sub',
             features: [
@@ -64,9 +64,9 @@ class _PreferenceScreenState extends ConsumerState<PreferenceScreen> {
               _Feature('🌙', 'onboarding_slide_prayer_2_f3'),
             ],
           ),
-          _Slide(
+          const _Slide(
             emoji: '📊',
-            color: const Color(0xFF6A1B9A),
+            color: Color(0xFF6A1B9A),
             titleKey: 'onboarding_slide_prayer_3_title',
             subtitleKey: 'onboarding_slide_prayer_3_sub',
             features: [
@@ -79,9 +79,9 @@ class _PreferenceScreenState extends ConsumerState<PreferenceScreen> {
 
       case AppMode.tasksOnly:
         return [
-          _Slide(
+          const _Slide(
             emoji: '✅',
-            color: const Color(0xFF2E7D32),
+            color: Color(0xFF2E7D32),
             titleKey: 'onboarding_slide_tasks_1_title',
             subtitleKey: 'onboarding_slide_tasks_1_sub',
             features: [
@@ -90,9 +90,9 @@ class _PreferenceScreenState extends ConsumerState<PreferenceScreen> {
               _Feature('📌', 'onboarding_slide_tasks_1_f3'),
             ],
           ),
-          _Slide(
+          const _Slide(
             emoji: '🎯',
-            color: const Color(0xFFE65100),
+            color: Color(0xFFE65100),
             titleKey: 'onboarding_slide_tasks_2_title',
             subtitleKey: 'onboarding_slide_tasks_2_sub',
             features: [
@@ -101,9 +101,9 @@ class _PreferenceScreenState extends ConsumerState<PreferenceScreen> {
               _Feature('⏱️', 'onboarding_slide_tasks_2_f3'),
             ],
           ),
-          _Slide(
+          const _Slide(
             emoji: '🏆',
-            color: const Color(0xFF6A1B9A),
+            color: Color(0xFF6A1B9A),
             titleKey: 'onboarding_slide_tasks_3_title',
             subtitleKey: 'onboarding_slide_tasks_3_sub',
             features: [
@@ -122,14 +122,14 @@ class _PreferenceScreenState extends ConsumerState<PreferenceScreen> {
             titleKey: 'onboarding_slide_full_1_title',
             subtitleKey: 'onboarding_slide_full_1_sub',
             features: [
-              _Feature('🕌', 'onboarding_slide_full_1_f1'),
-              _Feature('✅', 'onboarding_slide_full_1_f2'),
-              _Feature('🏆', 'onboarding_slide_full_1_f3'),
+              const _Feature('🕌', 'onboarding_slide_full_1_f1'),
+              const _Feature('✅', 'onboarding_slide_full_1_f2'),
+              const _Feature('🏆', 'onboarding_slide_full_1_f3'),
             ],
           ),
-          _Slide(
+          const _Slide(
             emoji: '🌅',
-            color: const Color(0xFFE65100),
+            color: Color(0xFFE65100),
             titleKey: 'onboarding_slide_full_2_title',
             subtitleKey: 'onboarding_slide_full_2_sub',
             features: [
@@ -138,9 +138,9 @@ class _PreferenceScreenState extends ConsumerState<PreferenceScreen> {
               _Feature('🎯', 'onboarding_slide_full_2_f3'),
             ],
           ),
-          _Slide(
+          const _Slide(
             emoji: '📈',
-            color: const Color(0xFF2E7D32),
+            color: Color(0xFF2E7D32),
             titleKey: 'onboarding_slide_full_3_title',
             subtitleKey: 'onboarding_slide_full_3_sub',
             features: [
@@ -728,17 +728,17 @@ class _ModeStep extends StatelessWidget {
         subKey: 'onboarding_mode_full_sub',
         badgeKey: 'onboarding_mode_full_badge',
       ),
-      _ModeOpt(
+      const _ModeOpt(
         mode: AppMode.prayerOnly,
         emoji: '🕌',
-        color: const Color(0xFF1565C0),
+        color: Color(0xFF1565C0),
         labelKey: 'onboarding_mode_prayer_label',
         subKey: 'onboarding_mode_prayer_sub',
       ),
-      _ModeOpt(
+      const _ModeOpt(
         mode: AppMode.tasksOnly,
         emoji: '✅',
-        color: const Color(0xFF2E7D32),
+        color: Color(0xFF2E7D32),
         labelKey: 'onboarding_mode_tasks_label',
         subKey: 'onboarding_mode_tasks_sub',
       ),

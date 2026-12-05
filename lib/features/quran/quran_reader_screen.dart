@@ -575,7 +575,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
                         transform: Matrix4.identity()
                           ..setEntry(3, 2, 0.002)
                           ..rotateY(angle)
-                          ..scale(scale),
+                          ..scaleByDouble(scale, scale, scale, 1),
                         child: child,
                       ),
                     );
@@ -791,7 +791,7 @@ class _MushafPageState extends ConsumerState<_MushafPage> {
     super.initState();
     _pageFuture = _load();
     _transformController = TransformationController(
-      Matrix4.identity()..scale(widget.initialScale),
+      Matrix4.identity()..scaleByDouble(widget.initialScale, widget.initialScale, widget.initialScale, 1),
     );
     widget.scrollController?.addListener(_onScrollCommand);
   }
@@ -817,8 +817,8 @@ class _MushafPageState extends ConsumerState<_MushafPage> {
       final tx = (_lastWidth ?? 0.0) * (1 - newScale) / 2;
       final ty = _transformController.value.getTranslation().y;
       _transformController.value = Matrix4.identity()
-        ..translate(tx, ty)
-        ..scale(newScale);
+        ..translateByDouble(tx, ty, 0, 1)
+        ..scaleByDouble(newScale, newScale, newScale, 1);
       widget.onScaleChanged?.call(newScale);
       return;
     }
@@ -829,8 +829,8 @@ class _MushafPageState extends ConsumerState<_MushafPage> {
     if (scale <= 1.05) return;
     final t = _transformController.value.getTranslation();
     _transformController.value = Matrix4.identity()
-      ..translate(t.x, t.y + dy)
-      ..scale(scale);
+      ..translateByDouble(t.x, t.y + dy, 0, 1)
+      ..scaleByDouble(scale, scale, scale, 1);
   }
 
   void _retry() => setState(() => _pageFuture = _load());
@@ -990,8 +990,8 @@ class _MushafPageState extends ConsumerState<_MushafPage> {
                           : _transformController.value.getTranslation().y;
                       final tx = viewW * (1 - scale) / 2;
                       _transformController.value = Matrix4.identity()
-                        ..translate(tx, ty)
-                        ..scale(scale);
+                        ..translateByDouble(tx, ty, 0, 1)
+                        ..scaleByDouble(scale, scale, scale, 1);
                     });
                   }
 
@@ -1035,8 +1035,8 @@ class _MushafPageState extends ConsumerState<_MushafPage> {
                   final s = _transformController.value.getMaxScaleOnAxis();
                   if (s > 1.01) {
                     _transformController.value = Matrix4.identity()
-                      ..translate(viewW * (1 - s) / 2, 0.0)
-                      ..scale(s);
+                      ..translateByDouble(viewW * (1 - s) / 2, 0.0, 0, 1)
+                      ..scaleByDouble(s, s, s, 1);
                   }
                 });
               }

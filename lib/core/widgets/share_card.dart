@@ -62,7 +62,7 @@ class ShareCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = const Color(0xFFF5B301);
+    const primary = Color(0xFFF5B301);
     final countStr = NumberFormatter.withArabicNumeralsByLanguage('$count', lang);
 
     return RepaintBoundary(

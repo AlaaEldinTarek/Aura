@@ -2649,7 +2649,7 @@ class _TaskSettingsSheet extends ConsumerWidget {
               ),
             ),
             value: isEnabled,
-            activeColor: AppConstants.getPrimary(isDark),
+            activeThumbColor: AppConstants.getPrimary(isDark),
             onChanged: (val) =>
                 ref.read(taskNotificationsEnabledProvider.notifier).setEnabled(val),
           ),
