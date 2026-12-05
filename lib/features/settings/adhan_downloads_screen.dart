@@ -356,7 +356,7 @@ class _AdhanDownloadsScreenState extends ConsumerState<AdhanDownloadsScreen> {
           IconButton(
             onPressed: () async {
               final canSchedule = await PrayerAlarmService.instance.canScheduleExactAlarms();
-              if (mounted) {
+              if (context.mounted) {
                 if (!canSchedule) {
                   // Show dialog to request permission
                   showDialog(
@@ -405,7 +405,7 @@ class _AdhanDownloadsScreenState extends ConsumerState<AdhanDownloadsScreen> {
               onPressed: () async {
                 final prefs = await SharedPreferences.getInstance();
                 await prefs.remove('selected_adhan_id');
-                if (mounted) {
+                if (context.mounted) {
                   ref.read(selectedAdhanProvider.notifier).state = null;
                   final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
@@ -635,7 +635,7 @@ class _AdhanDownloadsScreenState extends ConsumerState<AdhanDownloadsScreen> {
                 if (isPlaying) {
                   // Stop the adhan
                   await AdhanPlayerService.instance.stopAdhan();
-                  if (mounted) {
+                  if (context.mounted) {
                     ref.read(playingAdhanProvider.notifier).state = null;
                     // Clear any existing snackbars and show stopped message
                     ScaffoldMessenger.of(context).clearSnackBars();
@@ -659,7 +659,7 @@ class _AdhanDownloadsScreenState extends ConsumerState<AdhanDownloadsScreen> {
                   // Preview the reciter
                   final started = await AdhanPlayerService.instance.previewAdhan(reciter.id);
 
-                  if (mounted && started) {
+                  if (context.mounted && started) {
                     ref.read(playingAdhanProvider.notifier).state = reciter.id;
                     // Clear any existing snackbars first
                     ScaffoldMessenger.of(context).clearSnackBars();
@@ -676,6 +676,7 @@ class _AdhanDownloadsScreenState extends ConsumerState<AdhanDownloadsScreen> {
                           onPressed: () async {
                             await AdhanPlayerService.instance.stopAdhan();
                             ref.read(playingAdhanProvider.notifier).state = null;
+                            if (!context.mounted) return;
                             ScaffoldMessenger.of(context).clearSnackBars();
                           },
                         ),

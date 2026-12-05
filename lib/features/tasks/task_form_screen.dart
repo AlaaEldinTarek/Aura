@@ -145,6 +145,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
               language: language,
             );
           }
+          if (!mounted) return;
           final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(isArabic ? 'تمت إضافة المهمة' : 'Task added'),
@@ -196,6 +197,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
           } else {
             await NotificationService.instance.cancelFocusMode(widget.task!.id);
           }
+          if (!mounted) return;
           final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(isArabic ? 'تمت تحديث المهمة' : 'Task updated'),

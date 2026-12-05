@@ -467,8 +467,7 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
             if (_isDesktop) {
               try { ref.read(desktopSidebarVisibleProvider.notifier).state = true; } catch (_) {}
             }
-            Navigator.pushReplacement(
-              context,
+            nav.pushReplacement(
               MaterialPageRoute(
                 builder: (_) => KhatmaCelebrationScreen(
                     khatmCount: outcome.khatmCount, date: DateTime.now()),

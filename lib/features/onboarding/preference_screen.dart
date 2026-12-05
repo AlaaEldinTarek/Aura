@@ -222,8 +222,6 @@ class _PreferenceScreenState extends ConsumerState<PreferenceScreen> {
         isMounted: () => mounted,
       );
       if (mounted) {
-        final ctx = context;
-        ctx.findAncestorStateOfType<State>(); // ensure context valid
         await ref.read(themeModeProvider.notifier).setThemeMode(_theme);
         await ref.read(appModeProvider.notifier).setMode(_mode);
         await ref.read(firstLaunchProvider.notifier).setFirstLaunch(false);
