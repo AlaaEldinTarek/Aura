@@ -690,12 +690,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         ),
         borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
         border: Border.all(
-          color: const Color(0xFFD4A017).withOpacity(isDark ? 0.6 : 0.4),
+          color: const Color(0xFFD4A017).withValues(alpha: isDark ? 0.6 : 0.4),
           width: 1.5,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFD4A017).withOpacity(0.15),
+            color: const Color(0xFFD4A017).withValues(alpha: 0.15),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -709,7 +709,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               width: sz,
               height: sz,
               decoration: BoxDecoration(
-                color: const Color(0xFFD4A017).withOpacity(0.2),
+                color: const Color(0xFFD4A017).withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
               ),
               child: const Center(
@@ -753,8 +753,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                               : AppTypography.caption)
                           .copyWith(
                         color: isDark
-                            ? const Color(0xFFFFD966).withOpacity(0.75)
-                            : const Color(0xFF7A5700).withOpacity(0.8),
+                            ? const Color(0xFFFFD966).withValues(alpha: 0.75)
+                            : const Color(0xFF7A5700).withValues(alpha: 0.8),
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -807,15 +807,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         padding: EdgeInsets.all(tsPad),
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [accent.withOpacity(0.15), accent.withOpacity(0.04)],
+            colors: [accent.withValues(alpha: 0.15), accent.withValues(alpha: 0.04)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
           borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
-          border: Border.all(color: accent.withOpacity(0.35), width: 1.5),
+          border: Border.all(color: accent.withValues(alpha: 0.35), width: 1.5),
           boxShadow: [
             BoxShadow(
-                color: accent.withOpacity(0.1),
+                color: accent.withValues(alpha: 0.1),
                 blurRadius: 10,
                 offset: const Offset(0, 3)),
           ],
@@ -829,7 +829,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 width: eContSz,
                 height: eContSz,
                 decoration: BoxDecoration(
-                  color: accent.withOpacity(0.18),
+                  color: accent.withValues(alpha: 0.18),
                   borderRadius:
                       BorderRadius.circular(AppConstants.radiusMedium),
                 ),
@@ -878,9 +878,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                           horizontal: bts.scale(10.0),
                           vertical: bts.scale(4.0)),
                       decoration: BoxDecoration(
-                        color: accent.withOpacity(0.15),
+                        color: accent.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: accent.withOpacity(0.4)),
+                        border: Border.all(color: accent.withValues(alpha: 0.4)),
                       ),
                       child: Text(
                         countdown,
@@ -890,7 +890,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     ),
                     SizedBox(height: bts.scale(4.0)),
                     Icon(Icons.chevron_right,
-                        size: bts.scale(16.0), color: accent.withOpacity(0.6)),
+                        size: bts.scale(16.0), color: accent.withValues(alpha: 0.6)),
                   ],
                 );
               }),
@@ -924,11 +924,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           padding: EdgeInsets.all(pad),
           decoration: BoxDecoration(
             color: isDark
-                ? AppConstants.getPrimary(isDark).withOpacity(0.12)
-                : AppConstants.getPrimary(isDark).withOpacity(0.06),
+                ? AppConstants.getPrimary(isDark).withValues(alpha: 0.12)
+                : AppConstants.getPrimary(isDark).withValues(alpha: 0.06),
             borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
             border: Border.all(
-              color: AppConstants.getPrimary(isDark).withOpacity(0.25),
+              color: AppConstants.getPrimary(isDark).withValues(alpha: 0.25),
               width: 1.5,
             ),
           ),
@@ -941,7 +941,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     width: iconContSz,
                     height: iconContSz,
                     decoration: BoxDecoration(
-                      color: AppConstants.getPrimary(isDark).withOpacity(0.12),
+                      color: AppConstants.getPrimary(isDark).withValues(alpha: 0.12),
                       borderRadius:
                           BorderRadius.circular(AppConstants.radiusMedium),
                     ),
@@ -1027,7 +1027,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   padding: EdgeInsets.symmetric(
                       horizontal: ts.scale(12.0), vertical: ts.scale(6.0)),
                   decoration: BoxDecoration(
-                    color: AppConstants.getPrimary(isDark).withOpacity(0.08),
+                    color: AppConstants.getPrimary(isDark).withValues(alpha: 0.08),
                     borderRadius:
                         BorderRadius.circular(AppConstants.radiusSmall),
                   ),
@@ -1038,7 +1038,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         children: [
                           Icon(Icons.access_time,
                               color: AppConstants.getPrimary(isDark)
-                                  .withOpacity(0.7),
+                                  .withValues(alpha: 0.7),
                               size: ts.scale(14.0)),
                           SizedBox(width: ts.scale(4.0)),
                           Text(
@@ -1059,7 +1059,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         children: [
                           Icon(Icons.check_circle_outline,
                               color: AppConstants.getPrimary(isDark)
-                                  .withOpacity(0.7),
+                                  .withValues(alpha: 0.7),
                               size: ts.scale(14.0)),
                           SizedBox(width: ts.scale(AppSpacing.xs)),
                           Text(
@@ -1451,7 +1451,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             ),
             Text(label,
                 style: TextStyle(
-                    fontSize: labelSz, color: color.withOpacity(0.7))),
+                    fontSize: labelSz, color: color.withValues(alpha: 0.7))),
           ],
         ),
       );

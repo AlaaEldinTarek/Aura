@@ -69,8 +69,8 @@ class TaskCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: isOverdue
             ? (isDark
-                ? Colors.red.withOpacity(0.07)
-                : Colors.red.withOpacity(0.04))
+                ? Colors.red.withValues(alpha: 0.07)
+                : Colors.red.withValues(alpha: 0.04))
             : (AppConstants.card(isDark)),
         borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
         border: isSelected
@@ -82,8 +82,8 @@ class TaskCard extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: isOverdue
-                ? Colors.red.withOpacity(0.1)
-                : Colors.black.withOpacity(isDark ? 0.3 : 0.05),
+                ? Colors.red.withValues(alpha: 0.1)
+                : Colors.black.withValues(alpha: isDark ? 0.3 : 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -231,7 +231,7 @@ class TaskCard extends StatelessWidget {
                                 horizontal: ts.scale(15.0), vertical: ts.scale(4.0)),
                             decoration: BoxDecoration(
                               color:
-                                  AppConstants.getPrimary(isDark).withOpacity(0.1),
+                                  AppConstants.getPrimary(isDark).withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Text(
@@ -443,7 +443,7 @@ class _ActionButton extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: ts.scale(8.0), vertical: ts.scale(4.0)),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.12),
+          color: color.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
@@ -487,7 +487,7 @@ class _PriorityBadge extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: ts.scale(8.0), vertical: ts.scale(2.0)),
       decoration: BoxDecoration(
-          color: color.withOpacity(0.15),
+          color: color.withValues(alpha: 0.15),
           borderRadius: BorderRadius.circular(4)),
       child: Text(labels[priority]!,
           style: AppTypography.labelS.copyWith(fontWeight: FontWeight.w600, color: color)),
@@ -515,7 +515,7 @@ class _CategoryBadge extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: ts.scale(8.0), vertical: ts.scale(2.0)),
       decoration: BoxDecoration(
-          color: AppConstants.getPrimary(isDark).withOpacity(0.15),
+          color: AppConstants.getPrimary(isDark).withValues(alpha: 0.15),
           borderRadius: BorderRadius.circular(4)),
       child: Text(labels[category] ?? category.value,
           style: AppTypography.labelS.copyWith(
@@ -541,7 +541,7 @@ class _RecurrenceBadge extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: ts.scale(8.0), vertical: ts.scale(2.0)),
       decoration: BoxDecoration(
-          color: Colors.purple.withOpacity(0.15),
+          color: Colors.purple.withValues(alpha: 0.15),
           borderRadius: BorderRadius.circular(4)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -596,7 +596,7 @@ class _DueDateBadge extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: ts.scale(8.0), vertical: ts.scale(2.0)),
       decoration: BoxDecoration(
         color: isOverdue
-            ? Colors.red.withOpacity(0.15)
+            ? Colors.red.withValues(alpha: 0.15)
             : (isDark ? Colors.grey.shade800 : Colors.grey.shade200),
         borderRadius: BorderRadius.circular(4),
       ),
@@ -628,8 +628,8 @@ class _SubtaskBadge extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: ts.scale(8.0), vertical: ts.scale(2.0)),
       decoration: BoxDecoration(
           color: completed == total
-              ? Colors.green.withOpacity(0.15)
-              : Colors.blue.withOpacity(0.15),
+              ? Colors.green.withValues(alpha: 0.15)
+              : Colors.blue.withValues(alpha: 0.15),
           borderRadius: BorderRadius.circular(4)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -664,7 +664,7 @@ class _EstimateBadge extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: ts.scale(6.0), vertical: ts.scale(3.0)),
       decoration: BoxDecoration(
-          color: AppConstants.getPrimary(isDark).withOpacity(0.12),
+          color: AppConstants.getPrimary(isDark).withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(4)),
       child: Row(
         mainAxisSize: MainAxisSize.min,

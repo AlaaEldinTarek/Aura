@@ -119,7 +119,7 @@ class _CircularCountdownTimerState extends State<CircularCountdownTimer>
         color: backgroundColor,
         boxShadow: [
           BoxShadow(
-            color: primaryColor.withOpacity(0.2),
+            color: primaryColor.withValues(alpha: 0.2),
             blurRadius: 20,
             spreadRadius: 5,
           ),
@@ -177,7 +177,7 @@ class _CircularCountdownTimerState extends State<CircularCountdownTimer>
                     Text(
                       widget.prayerTime!,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: primaryColor.withOpacity(0.7),
+                            color: primaryColor.withValues(alpha: 0.7),
                             fontWeight: FontWeight.w500,
                           ),
                       maxLines: 1,
@@ -289,7 +289,7 @@ class _CountdownPainter extends CustomPainter {
 
     // Inner decorative ring
     final innerPaint = Paint()
-      ..color = primaryColor.withOpacity(0.1)
+      ..color = primaryColor.withValues(alpha: 0.1)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2;
 
@@ -350,10 +350,10 @@ class CompactCountdown extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: primaryColor.withOpacity(0.1),
+        color: primaryColor.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
         border: Border.all(
-          color: primaryColor.withOpacity(0.3),
+          color: primaryColor.withValues(alpha: 0.3),
         ),
       ),
       child: Row(
@@ -363,7 +363,7 @@ class CompactCountdown extends StatelessWidget {
             Text(
               label!,
               style: AppTypography.caption.copyWith(
-                color: primaryColor.withOpacity(0.7),
+                color: primaryColor.withValues(alpha: 0.7),
                 fontWeight: FontWeight.w500,
               ),
             ),

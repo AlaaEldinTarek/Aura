@@ -127,7 +127,7 @@ class _TutorialOverlayState extends State<TutorialOverlay>
               builder: (_, __) => CustomPaint(
                 painter: _OverlayPainter(
                   targetRect: targetRect,
-                  overlayColor: Colors.black.withOpacity(0.75),
+                  overlayColor: Colors.black.withValues(alpha: 0.75),
                   borderColor: primary,
                   radius: 20,
                   pulse: _pulseAnim.value,
@@ -154,7 +154,7 @@ class _TutorialOverlayState extends State<TutorialOverlay>
                 borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.3),
+                    color: Colors.black.withValues(alpha: 0.3),
                     blurRadius: 20,
                     offset: const Offset(0, 8),
                   ),
@@ -272,7 +272,7 @@ class _OverlayPainter extends CustomPainter {
           Radius.circular(radius + expand),
         ),
         Paint()
-          ..color = borderColor.withOpacity(opacity)
+          ..color = borderColor.withValues(alpha: opacity)
           ..style = PaintingStyle.stroke
           ..strokeWidth = (3.5 * (1 - pulse)).clamp(0.5, 3.5),
       );

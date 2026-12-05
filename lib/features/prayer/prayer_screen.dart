@@ -641,7 +641,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
         borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
         boxShadow: [
           BoxShadow(
-            color: AppConstants.getPrimary(isDark).withOpacity(0.2),
+            color: AppConstants.getPrimary(isDark).withValues(alpha: 0.2),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -681,7 +681,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
                 padding: EdgeInsets.symmetric(
                     horizontal: _dts.scale(10.0), vertical: _dts.scale(4.0)),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.25),
+                  color: Colors.white.withValues(alpha: 0.25),
                   borderRadius: BorderRadius.circular(AppConstants.radiusSmall),
                 ),
                 child: Text(
@@ -702,7 +702,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
                   child: Text(
                     gregorianDateStr,
                     style: AppTypography.bodyS.copyWith(
-                      color: Colors.white.withOpacity(0.9),
+                      color: Colors.white.withValues(alpha: 0.9),
                       fontWeight: FontWeight.w500,
                     ),
                     overflow: TextOverflow.ellipsis,
@@ -902,11 +902,11 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
                       child: Container(
                         padding: EdgeInsets.symmetric(vertical: ts.scale(14.0)),
                         decoration: BoxDecoration(
-                          color: action.color.withOpacity(0.08),
+                          color: action.color.withValues(alpha: 0.08),
                           borderRadius:
                               BorderRadius.circular(AppConstants.radiusMedium),
                           border:
-                              Border.all(color: action.color.withOpacity(0.2)),
+                              Border.all(color: action.color.withValues(alpha: 0.2)),
                         ),
                         child: Column(
                           children: [

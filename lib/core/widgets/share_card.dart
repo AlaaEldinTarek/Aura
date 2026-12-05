@@ -89,7 +89,7 @@ class ShareCard extends StatelessWidget {
                 height: 140,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: primary.withOpacity(0.08),
+                  color: primary.withValues(alpha: 0.08),
                 ),
               ),
             ),
@@ -101,7 +101,7 @@ class ShareCard extends StatelessWidget {
                 height: 100,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: primary.withOpacity(0.06),
+                  color: primary.withValues(alpha: 0.06),
                 ),
               ),
             ),
@@ -119,9 +119,9 @@ class ShareCard extends StatelessWidget {
                         width: 32,
                         height: 32,
                         decoration: BoxDecoration(
-                          color: primary.withOpacity(0.15),
+                          color: primary.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: primary.withOpacity(0.4)),
+                          border: Border.all(color: primary.withValues(alpha: 0.4)),
                         ),
                         child: Center(
                           child: Text('A', style: AppTypography.bodyM.copyWith(

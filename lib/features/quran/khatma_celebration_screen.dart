@@ -240,7 +240,7 @@ class _KhatmaCelebrationScreenState extends State<KhatmaCelebrationScreen> {
                               FilledButton(
                                 onPressed: () => captureAndShare(_shareKey, 'aura_khatm.png'),
                                 style: FilledButton.styleFrom(
-                                  backgroundColor: primary.withOpacity(0.15),
+                                  backgroundColor: primary.withValues(alpha: 0.15),
                                   foregroundColor: primary,
                                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                                   shape: RoundedRectangleBorder(

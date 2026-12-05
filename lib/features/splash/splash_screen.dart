@@ -68,7 +68,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                     Color(0xFF2A2210), // warm dark gold, so the fade is visible
                   ]
                 : [
-                    AppConstants.getPrimary(isDark).withOpacity(0.08),
+                    AppConstants.getPrimary(isDark).withValues(alpha: 0.08),
                     AppConstants.lightBackground,
                   ],
           ),

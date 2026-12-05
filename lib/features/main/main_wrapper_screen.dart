@@ -919,7 +919,7 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
           duration: _doubleTapDuration,
           behavior: SnackBarBehavior.floating,
           backgroundColor: isDark
-              ? AppConstants.getPrimary(isDark).withOpacity(0.95)
+              ? AppConstants.getPrimary(isDark).withValues(alpha: 0.95)
               : AppConstants.getPrimary(isDark),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
@@ -1305,7 +1305,7 @@ class _DesktopSidebar extends ConsumerWidget {
     final isSelected = currentIndex == index;
     final textColor =
         isSelected ? primary : (AppConstants.textSecondary(isDark));
-    final itemBg = isSelected ? primary.withOpacity(0.13) : Colors.transparent;
+    final itemBg = isSelected ? primary.withValues(alpha: 0.13) : Colors.transparent;
     final icon = isSelected ? iconFilled : iconOutlined;
 
     if (collapsed) {

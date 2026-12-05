@@ -379,10 +379,10 @@ class ProfileScreen extends ConsumerWidget {
                 child: Container(
                   padding: const EdgeInsets.all(AppConstants.paddingMedium),
                   decoration: BoxDecoration(
-                    color: AppConstants.getPrimary(isDark).withOpacity(0.08),
+                    color: AppConstants.getPrimary(isDark).withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
                     border: Border.all(
-                      color: AppConstants.getPrimary(isDark).withOpacity(0.3),
+                      color: AppConstants.getPrimary(isDark).withValues(alpha: 0.3),
                     ),
                   ),
                   child: Column(
@@ -441,7 +441,7 @@ class ProfileScreen extends ConsumerWidget {
                   icon: Icon(Icons.logout, size: ts.scale(20.0)),
                   label: Text('logout'.tr()),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppConstants.error.withOpacity(0.1),
+                    backgroundColor: AppConstants.error.withValues(alpha: 0.1),
                     foregroundColor: AppConstants.error,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
@@ -475,17 +475,17 @@ class ProfileScreen extends ConsumerWidget {
           end: Alignment.bottomRight,
           colors: isDark
               ? [
-                  AppConstants.getPrimary(isDark).withOpacity(0.15),
-                  AppConstants.accentCyan.withOpacity(0.1),
+                  AppConstants.getPrimary(isDark).withValues(alpha: 0.15),
+                  AppConstants.accentCyan.withValues(alpha: 0.1),
                 ]
               : [
-                  AppConstants.getPrimary(isDark).withOpacity(0.05),
-                  AppConstants.accentCyan.withOpacity(0.08),
+                  AppConstants.getPrimary(isDark).withValues(alpha: 0.05),
+                  AppConstants.accentCyan.withValues(alpha: 0.08),
                 ],
         ),
         borderRadius: BorderRadius.circular(AppConstants.radiusXLarge),
         border: Border.all(
-          color: AppConstants.getPrimary(isDark).withOpacity(0.2),
+          color: AppConstants.getPrimary(isDark).withValues(alpha: 0.2),
           width: 1,
         ),
       ),
@@ -511,7 +511,7 @@ class ProfileScreen extends ConsumerWidget {
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: AppConstants.getPrimary(isDark).withOpacity(0.3),
+                  color: AppConstants.getPrimary(isDark).withValues(alpha: 0.3),
                   blurRadius: 15,
                   offset: const Offset(0, 5),
                 ),
@@ -1096,12 +1096,12 @@ class _AchievementsBadgeGridState extends State<_AchievementsBadgeGrid> {
         height: size,
         decoration: BoxDecoration(
           color: isEarned
-              ? primary.withOpacity(isTask ? 0.15 : 0.08)
-              : (isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.04)),
+              ? primary.withValues(alpha: isTask ? 0.15 : 0.08)
+              : (isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.04)),
           shape: BoxShape.circle,
           border: Border.all(
             color: isEarned
-                ? primary.withOpacity(isTask ? 0.6 : 0.35)
+                ? primary.withValues(alpha: isTask ? 0.6 : 0.35)
                 : (AppConstants.border(isDark)),
             width: isEarned && isTask ? 2 : 1,
           ),
@@ -1209,7 +1209,7 @@ class _AchievementsBadgeGridState extends State<_AchievementsBadgeGrid> {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   decoration: BoxDecoration(
-                    color: primary.withOpacity(0.06),
+                    color: primary.withValues(alpha: 0.06),
                     borderRadius: const BorderRadius.vertical(bottom: Radius.circular(AppConstants.radiusLarge)),
                     border: Border(top: BorderSide(color: AppConstants.border(isDark))),
                   ),

@@ -274,7 +274,7 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen>
                   contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                   leading: CircleAvatar(
                     radius: 18,
-                    backgroundColor: AppConstants.getPrimary(isDark).withOpacity(0.1),
+                    backgroundColor: AppConstants.getPrimary(isDark).withValues(alpha: 0.1),
                     child: Icon(Icons.add, color: AppConstants.getPrimary(isDark), size: 20),
                   ),
                   title: Text(
@@ -699,13 +699,13 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen>
                       ? [Colors.green.shade400, Colors.green.shade600]
                       : [
                           AppConstants.getPrimary(isDark),
-                          AppConstants.getPrimary(isDark).withOpacity(0.7),
+                          AppConstants.getPrimary(isDark).withValues(alpha: 0.7),
                         ],
                 ),
                 boxShadow: [
                   BoxShadow(
                     color: (_isCompleted ? Colors.green : AppConstants.getPrimary(isDark))
-                        .withOpacity(0.4),
+                        .withValues(alpha: 0.4),
                     blurRadius: 24,
                     offset: const Offset(0, 8),
                   ),
@@ -728,7 +728,7 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen>
                     '/ $targetStr',
                     style: AppTypography.headingM.copyWith(
                       fontWeight: FontWeight.w500,
-                      color: Colors.white.withOpacity(0.8),
+                      color: Colors.white.withValues(alpha: 0.8),
                     ),
                   ),
                 ],

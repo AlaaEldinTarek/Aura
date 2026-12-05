@@ -635,7 +635,7 @@ class _PrayerReportScreenState extends State<PrayerReportScreen>
         Container(
           padding: EdgeInsets.symmetric(horizontal: ts.scale(16.0), vertical: ts.scale(8.0)),
           decoration: BoxDecoration(
-            color: (isPositive ? Colors.green : Colors.red).withOpacity(0.1),
+            color: (isPositive ? Colors.green : Colors.red).withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(20),
           ),
           child: Row(
@@ -671,9 +671,9 @@ class _PrayerReportScreenState extends State<PrayerReportScreen>
       return Container(
       padding: EdgeInsets.all(ts.scale(16.0)),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.08),
+        color: color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Column(
         children: [

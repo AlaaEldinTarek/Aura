@@ -466,7 +466,7 @@ class _AdhanDownloadsScreenState extends ConsumerState<AdhanDownloadsScreen> {
           color: isSelected
               ? AppConstants.getPrimary(isDark)
               : (isDownloaded
-                  ? AppConstants.getPrimary(isDark).withOpacity(0.5)
+                  ? AppConstants.getPrimary(isDark).withValues(alpha: 0.5)
                   : (AppConstants.border(isDark))),
           width: isSelected ? 2 : 1,
         ),
@@ -484,7 +484,7 @@ class _AdhanDownloadsScreenState extends ConsumerState<AdhanDownloadsScreen> {
               decoration: BoxDecoration(
                 color: isSelected
                     ? AppConstants.getPrimary(isDark)
-                    : AppConstants.getPrimary(isDark).withOpacity(0.1),
+                    : AppConstants.getPrimary(isDark).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
               ),
               child: Icon(
@@ -564,7 +564,7 @@ class _AdhanDownloadsScreenState extends ConsumerState<AdhanDownloadsScreen> {
               ),
               child: LinearProgressIndicator(
                 value: progress,
-                backgroundColor: isDark ? Colors.white10 : Colors.black.withOpacity(0.1),
+                backgroundColor: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.1),
                 valueColor: AlwaysStoppedAnimation<Color>(AppConstants.getPrimary(isDark)),
               ),
             ),

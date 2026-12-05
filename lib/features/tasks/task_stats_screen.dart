@@ -223,7 +223,7 @@ class _TaskStatsScreenState extends ConsumerState<TaskStatsScreen>
         borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(isDark ? 0.3 : 0.05),
+            color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -309,7 +309,7 @@ class _TaskStatsScreenState extends ConsumerState<TaskStatsScreen>
         borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(isDark ? 0.3 : 0.05),
+            color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -335,7 +335,7 @@ class _TaskStatsScreenState extends ConsumerState<TaskStatsScreen>
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: AppConstants.getPrimary(isDark).withOpacity(0.12),
+                  color: AppConstants.getPrimary(isDark).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
@@ -386,7 +386,7 @@ class _TaskStatsScreenState extends ConsumerState<TaskStatsScreen>
                           decoration: BoxDecoration(
                             color: isToday
                                 ? AppConstants.getPrimary(isDark)
-                                : AppConstants.getPrimary(isDark).withOpacity(0.4),
+                                : AppConstants.getPrimary(isDark).withValues(alpha: 0.4),
                             borderRadius: BorderRadius.circular(6),
                           ),
                         ),
@@ -471,7 +471,7 @@ class _TaskStatsScreenState extends ConsumerState<TaskStatsScreen>
         borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(isDark ? 0.3 : 0.05),
+            color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -598,7 +598,7 @@ class _TaskStatsScreenState extends ConsumerState<TaskStatsScreen>
         borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(isDark ? 0.3 : 0.05),
+            color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -838,7 +838,7 @@ class _TaskStatsScreenState extends ConsumerState<TaskStatsScreen>
                     borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(isDark ? 0.3 : 0.05),
+                        color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.05),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),
@@ -937,7 +937,7 @@ class _TaskStatsScreenState extends ConsumerState<TaskStatsScreen>
             borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(isDark ? 0.3 : 0.05),
+                color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.05),
                 blurRadius: 6,
                 offset: const Offset(0, 2),
               ),

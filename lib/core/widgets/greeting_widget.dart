@@ -42,7 +42,7 @@ class GreetingWidget extends ConsumerWidget {
           borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
           boxShadow: [
             BoxShadow(
-              color: bgColor.withOpacity(0.3),
+              color: bgColor.withValues(alpha: 0.3),
               blurRadius: 20,
               offset: const Offset(0, 10),
             ),
@@ -55,7 +55,7 @@ class GreetingWidget extends ConsumerWidget {
               width: cappedScale * 50,
               height: cappedScale * 50,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
               ),
               child: ClipRRect(
@@ -84,7 +84,7 @@ class GreetingWidget extends ConsumerWidget {
                       style: (isArabic
                               ? AppTypography.ar(AppTypography.bodyM)
                               : AppTypography.bodyM)
-                          .copyWith(color: Colors.white.withOpacity(0.9)),
+                          .copyWith(color: Colors.white.withValues(alpha: 0.9)),
                     ),
                 ],
               ),

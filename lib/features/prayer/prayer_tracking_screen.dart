@@ -287,7 +287,7 @@ class _PrayerTrackingScreenState extends ConsumerState<PrayerTrackingScreen> {
               },
               calendarStyle: CalendarStyle(
                 todayDecoration: BoxDecoration(
-                  color: AppConstants.getPrimary(isDark).withOpacity(0.3),
+                  color: AppConstants.getPrimary(isDark).withValues(alpha: 0.3),
                   shape: BoxShape.circle,
                 ),
                 selectedDecoration: BoxDecoration(
@@ -459,10 +459,10 @@ class _PrayerTrackingScreenState extends ConsumerState<PrayerTrackingScreen> {
               horizontal: ts.scale(12.0), vertical: ts.scale(10.0)),
           decoration: BoxDecoration(
             color:
-                showBadge ? badgeColor.withOpacity(0.08) : Colors.transparent,
+                showBadge ? badgeColor.withValues(alpha: 0.08) : Colors.transparent,
             borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
             border: showBadge
-                ? Border.all(color: badgeColor.withOpacity(0.3), width: 1)
+                ? Border.all(color: badgeColor.withValues(alpha: 0.3), width: 1)
                 : null,
           ),
           child: Row(
@@ -485,7 +485,7 @@ class _PrayerTrackingScreenState extends ConsumerState<PrayerTrackingScreen> {
                   padding: EdgeInsets.symmetric(
                       horizontal: ts.scale(10.0), vertical: ts.scale(4.0)),
                   decoration: BoxDecoration(
-                    color: badgeColor.withOpacity(0.15),
+                    color: badgeColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
@@ -520,7 +520,7 @@ class _PrayerTrackingScreenState extends ConsumerState<PrayerTrackingScreen> {
                   padding: EdgeInsets.symmetric(
                       horizontal: ts.scale(10.0), vertical: ts.scale(4.0)),
                   decoration: BoxDecoration(
-                    color: Colors.grey.withOpacity(0.1),
+                    color: Colors.grey.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(

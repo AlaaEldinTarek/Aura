@@ -920,9 +920,9 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
       margin: EdgeInsets.only(top: ts.scale(8.0)),
       padding: EdgeInsets.symmetric(horizontal: ts.scale(12.0), vertical: ts.scale(10.0)),
       decoration: BoxDecoration(
-        color: Colors.orange.withOpacity(0.12),
+        color: Colors.orange.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
-        border: Border.all(color: Colors.orange.withOpacity(0.4)),
+        border: Border.all(color: Colors.orange.withValues(alpha: 0.4)),
       ),
       child: Row(
         children: [
@@ -996,7 +996,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
                   decoration: BoxDecoration(
                     color: _estimatedMinutes == 0
                         ? AppConstants.getPrimary(isDark)
-                        : AppConstants.getPrimary(isDark).withOpacity(0.1),
+                        : AppConstants.getPrimary(isDark).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
@@ -1016,7 +1016,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
                   decoration: BoxDecoration(
                     color: _estimatedMinutes == mins
                         ? AppConstants.getPrimary(isDark)
-                        : AppConstants.getPrimary(isDark).withOpacity(0.1),
+                        : AppConstants.getPrimary(isDark).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
@@ -1398,7 +1398,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
                   Container(
                     padding: EdgeInsets.symmetric(horizontal: ts.scale(8.0), vertical: ts.scale(2.0)),
                     decoration: BoxDecoration(
-                      color: AppConstants.getPrimary(isDark).withOpacity(0.12),
+                      color: AppConstants.getPrimary(isDark).withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
