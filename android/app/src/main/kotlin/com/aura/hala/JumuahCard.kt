@@ -151,6 +151,8 @@ object JumuahCard {
         // The collapsed card is only about one row tall: trim the row's vertical padding so the countdown line is not cut.
         val d = context.resources.displayMetrics.density
         row.setViewPadding(R.id.jumuah_root, (16 * d).toInt(), (1 * d).toInt(), (16 * d).toInt(), (1 * d).toInt())
+        // Own card colour: EMUI ignores setColorized, so a transparent row is white-on-white in the heads-up.
+        row.setInt(R.id.jumuah_root, "setBackgroundColor", ThemedNotification.cardColor(context))
         return row
     }
 

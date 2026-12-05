@@ -110,7 +110,8 @@ object AzkarCard {
     fun collapsedRow(context: Context, mode: Mode): RemoteViews {
         val pi = openPendingIntent(context, mode.prayerName, mode.prayerNameAr)
         val row = contentView(context, mode.prayerName, mode.prayerNameAr, pi)
-        row.setInt(R.id.azkar_root, "setBackgroundColor", android.graphics.Color.TRANSPARENT)
+        // Own card colour, not transparent: EMUI ignores setColorized and its heads-up/collapsed card is white.
+        row.setInt(R.id.azkar_root, "setBackgroundColor", ThemedNotification.cardColor(context))
         // The collapsed card is only about one row tall: one subtitle line (a second line gets clipped on small screens).
         row.setInt(R.id.azkar_body, "setMaxLines", 1)
         return row

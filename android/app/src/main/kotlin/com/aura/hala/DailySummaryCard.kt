@@ -139,6 +139,8 @@ object DailySummaryCard {
         // The collapsed card is only about one row tall: trim the vertical padding so the second line is not cut.
         val d = context.resources.displayMetrics.density
         row.setViewPadding(R.id.daily_summary_root, (16 * d).toInt(), (1 * d).toInt(), (16 * d).toInt(), (1 * d).toInt())
+        // Own card colour: EMUI ignores setColorized, so a transparent row is white-on-white in the heads-up.
+        row.setInt(R.id.daily_summary_root, "setBackgroundColor", ThemedNotification.cardColor(context))
         return row
     }
 

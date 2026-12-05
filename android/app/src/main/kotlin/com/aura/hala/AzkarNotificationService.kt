@@ -70,7 +70,12 @@ class AzkarNotificationService : Service() {
             return START_NOT_STICKY
         }
         try {
-            val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
+            // specialUse is an Android 14 type; on 10-13 the platform doesn't know it, so defer to the manifest type.
+            val type = when {
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE -> ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> ServiceInfo.FOREGROUND_SERVICE_TYPE_MANIFEST
+                else -> 0
+            }
             ServiceCompat.startForeground(this, id, notification, type)
         } catch (e: Exception) {
             Log.w(TAG, "⚠️ startForeground failed: ${e.message}")

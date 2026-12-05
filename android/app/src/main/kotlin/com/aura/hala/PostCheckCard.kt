@@ -263,6 +263,8 @@ object PostCheckCard {
         // The subtitle is dropped too: on Android 16 its second line is cut (worse in Arabic).
         row.setViewVisibility(R.id.post_check_buttons, android.view.View.GONE)
         row.setViewVisibility(R.id.post_check_body, android.view.View.GONE)
+        // Own card colour: EMUI ignores setColorized, so a transparent row is white-on-white in the heads-up.
+        row.setInt(R.id.post_check_root, "setBackgroundColor", ThemedNotification.cardColor(context))
         return row
     }
 
