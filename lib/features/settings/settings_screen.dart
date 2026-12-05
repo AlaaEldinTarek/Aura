@@ -16,7 +16,6 @@ import '../../core/utils/number_formatter.dart';
 import '../../core/widgets/auto_launch_dialog.dart';
 import '../../core/widgets/permission_dialog.dart';
 import '../../core/widgets/setting_tile.dart';
-import '../../core/theme/app_typography.dart';
 import '../../core/utils/app_language.dart';
 import '../../core/utils/pre_prayer_reminder.dart';
 import '../../core/utils/pre_prayer_reminder_labels.dart';

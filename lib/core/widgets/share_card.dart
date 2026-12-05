@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../constants/app_constants.dart';
 import '../theme/app_typography.dart';
 import '../utils/number_formatter.dart';
 

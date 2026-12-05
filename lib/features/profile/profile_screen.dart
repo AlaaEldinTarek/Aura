@@ -10,7 +10,6 @@ import '../../core/providers/preferences_provider.dart';
 import '../../core/providers/prayer_times_provider.dart';
 import '../../core/services/prayer_alarm_service.dart';
 import '../../core/services/task_service.dart';
-import '../../core/utils/haptic_feedback.dart';
 import '../../core/utils/number_formatter.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/aura_button.dart';
@@ -160,7 +159,7 @@ class ProfileScreen extends ConsumerWidget {
     bool isDark,
     bool isArabic,
   ) {
-    final themeModeAsync = ref.watch(themeModeProvider);
+    ref.watch(themeModeProvider);
     final appMode = ref.watch(appModeProvider);
 
     final ts = MediaQuery.textScalerOf(context);

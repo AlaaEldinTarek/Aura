@@ -2,14 +2,12 @@ import 'dart:async';
 import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import '../models/prayer_time.dart';
 import '../models/prayer_settings.dart';
 import '../models/prayer_record.dart';
 import '../services/prayer_times_service.dart';
 import '../services/location_service.dart';
 import '../services/prayer_widget_service.dart';
-import '../services/notification_service.dart';
 import '../services/prayer_alarm_service.dart';
 import '../services/background_service_manager.dart';
 import '../services/prayer_tracking_service.dart';
@@ -498,7 +496,7 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState> {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final nextPrayerDate = nextPrayer != null
-        ? DateTime(nextPrayer!.time.year, nextPrayer!.time.month, nextPrayer!.time.day)
+        ? DateTime(nextPrayer.time.year, nextPrayer.time.month, nextPrayer.time.day)
         : today;
 
     // If next prayer is tomorrow, reload prayer times for the new day

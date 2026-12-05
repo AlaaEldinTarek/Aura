@@ -22,7 +22,6 @@ class GreetingWidget extends ConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final locale = Localizations.localeOf(context);
     final isArabic = locale.languageCode == 'ar';
-    final size = MediaQuery.of(context).size;
 
     final hour = DateTime.now().hour;
     final (greeting, greetingAr, icon, bgColor) = _getTimeBasedGreeting(hour, isDark);

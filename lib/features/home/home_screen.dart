@@ -73,7 +73,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     WidgetsBinding.instance.addObserver(this);
     // Load prayer statuses via shared provider (cached, won't hit Firestore if fresh)
     Future.microtask(() {
-      final prayerTimes = ref.read(prayerTimesProvider)?.prayerTimes ?? [];
+      final prayerTimes = ref.read(prayerTimesProvider).prayerTimes;
       final fajrTime =
           prayerTimes.where((p) => p.name == 'Fajr').firstOrNull?.time;
       ref.read(dailyPrayerStatusProvider.notifier).load(fajrTime: fajrTime);
@@ -1462,7 +1462,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       BuildContext context, bool isDark, bool isArabic) {
     final ts = MediaQuery.textScalerOf(context);
     final allTasksAsync = ref.watch(allTasksProvider);
-    final statsAsync = ref.watch(taskStatisticsProvider);
+    ref.watch(taskStatisticsProvider);
 
     return Container(
       padding: EdgeInsets.all(

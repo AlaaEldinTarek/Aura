@@ -543,7 +543,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Widget _buildGuestModeButton(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return AuraButton.secondary(
       label: 'guest_mode'.tr(),
       onPressed: _isLoading ? null : _continueAsGuest,

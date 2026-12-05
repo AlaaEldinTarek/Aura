@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:aura_app/core/constants/app_constants.dart';
 import 'package:aura_app/core/theme/app_typography.dart';
-import 'package:aura_app/core/theme/app_spacing.dart';
 import 'package:aura_app/core/models/quran_models.dart';
 import 'package:aura_app/core/services/quran_service.dart';
 import 'package:aura_app/core/providers/quran_provider.dart';

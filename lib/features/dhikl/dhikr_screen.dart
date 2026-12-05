@@ -101,8 +101,6 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen>
     }
   }
 
-  List<DhikrPreset> get _allPresets => [...DhikrPresets.builtIn, ..._customPresets];
-
   // ==================== Counter Logic ====================
 
   void _incrementCounter() {
@@ -159,7 +157,6 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen>
   // ==================== Dialogs ====================
 
   void _showCompletionDialog() {
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     showDialog(
@@ -222,9 +219,7 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen>
   // ==================== Preset Selector ====================
 
   void _showPresetSelector() {
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final allPresets = _allPresets;
 
     showModalBottomSheet(
       context: context,
@@ -387,7 +382,7 @@ class _DhikrScreenState extends ConsumerState<DhikrScreen>
     final isEditing = existing != null;
 
     if (isEditing) {
-      final index = _customPresets.indexWhere((p) => p.id == existing!.id);
+      final index = _customPresets.indexWhere((p) => p.id == existing.id);
       if (index != -1) {
         setState(() {
           _customPresets[index] = result;

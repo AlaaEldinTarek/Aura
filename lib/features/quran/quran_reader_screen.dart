@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'dart:math' show min, max, pi;
+import 'dart:math' show min, max;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 import 'dart:ui' as ui show TextDirection;

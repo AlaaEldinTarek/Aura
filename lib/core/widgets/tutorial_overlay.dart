@@ -82,7 +82,6 @@ class _TutorialOverlayState extends State<TutorialOverlay>
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final step = widget.steps[widget.currentIndex];
     final isLast = widget.currentIndex == widget.steps.length - 1;
     // Measure in the overlay the tour is drawn in (F64): on desktop that is

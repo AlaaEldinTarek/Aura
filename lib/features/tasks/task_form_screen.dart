@@ -140,7 +140,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
               taskId: task.id,
               title: task.title,
               description: task.description ?? '',
-              triggerTime: effectiveDueDate!,
+              triggerTime: effectiveDueDate,
               durationMinutes: _focusDurationMinutes,
               language: language,
             );
@@ -190,7 +190,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
               taskId: widget.task!.id,
               title: _titleController.text.trim(),
               description: _descriptionController.text.trim(),
-              triggerTime: effectiveDueDate!,
+              triggerTime: effectiveDueDate,
               durationMinutes: _focusDurationMinutes,
               language: language,
             );
@@ -872,7 +872,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
     if (_selectedDueTime == null || _selectedDueDate == null) return const SizedBox.shrink();
 
     final prayerState = ref.watch(prayerTimesProvider);
-    final prayers = prayerState?.prayerTimes ?? [];
+    final prayers = prayerState.prayerTimes;
     if (prayers.isEmpty) return const SizedBox.shrink();
 
     final taskDateTime = DateTime(

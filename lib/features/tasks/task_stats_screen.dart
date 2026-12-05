@@ -61,7 +61,6 @@ class _TaskStatsScreenState extends ConsumerState<TaskStatsScreen>
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-    final ts = MediaQuery.textScalerOf(context);
 
     return Scaffold(
       backgroundColor:

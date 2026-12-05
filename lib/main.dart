@@ -1,5 +1,4 @@
-import 'dart:io' show Platform, Process;
-import 'dart:ui' show PlatformDispatcher;
+import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,7 +8,6 @@ import 'package:dynamic_color/dynamic_color.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:path_provider/path_provider.dart' show getApplicationSupportDirectory;
 import 'core/theme/app_theme.dart';
-import 'core/constants/app_constants.dart';
 import 'core/services/shared_preferences_service.dart';
 import 'core/services/firebase_options.dart';
 import 'core/services/analytics_service.dart';
@@ -170,7 +168,7 @@ void main(List<String> args) async {
       try {
         await PrayerWidgetService.init();
         debugPrint('✅ PrayerWidgetService initialized');
-      } catch (e, st) {
+      } catch (e) {
         debugPrint('❌ PrayerWidgetService initialization failed: $e');
       }
     }(),
@@ -178,7 +176,7 @@ void main(List<String> args) async {
       try {
         await TaskWidgetService.init();
         debugPrint('✅ TaskWidgetService initialized');
-      } catch (e, st) {
+      } catch (e) {
         debugPrint('❌ TaskWidgetService initialization failed: $e');
       }
     }(),
@@ -186,7 +184,7 @@ void main(List<String> args) async {
       try {
         await NotificationService.instance.initialize();
         debugPrint('✅ NotificationService initialized');
-      } catch (e, st) {
+      } catch (e) {
         debugPrint('❌ NotificationService initialization failed: $e');
       }
     }(),
@@ -194,7 +192,7 @@ void main(List<String> args) async {
       try {
         await AdhanPlayerService.instance.initialize();
         debugPrint('✅ AdhanPlayerService initialized');
-      } catch (e, st) {
+      } catch (e) {
         debugPrint('❌ AdhanPlayerService initialization failed: $e');
       }
     }(),
@@ -202,7 +200,7 @@ void main(List<String> args) async {
       try {
         await PrayerAlarmService.instance.initialize();
         debugPrint('✅ PrayerAlarmService initialized');
-      } catch (e, st) {
+      } catch (e) {
         debugPrint('❌ PrayerAlarmService initialization failed: $e');
       }
     }(),
@@ -210,7 +208,7 @@ void main(List<String> args) async {
       try {
         await BackgroundServiceManager.instance.initialize();
         debugPrint('✅ BackgroundServiceManager initialized');
-      } catch (e, st) {
+      } catch (e) {
         debugPrint('❌ BackgroundServiceManager initialization failed: $e');
       }
     }(),
@@ -241,7 +239,7 @@ void main(List<String> args) async {
       try {
         await TaskService.instance.initialize();
         debugPrint('✅ TaskService initialized');
-      } catch (e, st) {
+      } catch (e) {
         debugPrint('❌ TaskService initialization failed: $e');
       }
     }(),

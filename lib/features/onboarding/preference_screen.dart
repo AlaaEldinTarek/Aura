@@ -35,7 +35,6 @@ class _PreferenceScreenState extends ConsumerState<PreferenceScreen> {
 
   static const int _totalSteps = 5;
 
-  bool get _isAr => _language == 'ar';
 
   // ── Carousel content per mode ─────────────────────────────────────────────
   List<_Slide> get _slides {
