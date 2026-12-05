@@ -435,7 +435,7 @@ class PrayerCard extends StatelessWidget {
               ),
               SizedBox(width: ts.scale(6.0)),
               Text(
-                isArabic ? 'أديت' : 'Prayed',
+                isArabic ? 'صليت' : 'I prayed',
                 style: AppTypography.caption.copyWith(
                   color: AppConstants.getPrimary(isDark),
                   fontWeight: FontWeight.bold,
