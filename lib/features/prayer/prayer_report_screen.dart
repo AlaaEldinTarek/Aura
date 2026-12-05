@@ -269,7 +269,7 @@ class _PrayerReportScreenState extends State<PrayerReportScreen>
                 child: _ReportCard(
                   icon: Icons.check_circle,
                   label: isArabic ? 'الإتمام' : 'Completion',
-                  value: _n((_completionRate * 100).toStringAsFixed(0), isArabic: isArabic) + '%',
+                  value: '${_n((_completionRate * 100).toStringAsFixed(0), isArabic: isArabic)}%',
                   subtitle: isArabic ? '${_n(_totalCompleted, isArabic: isArabic)} من ${_n(_totalCompleted + _totalMissed, isArabic: isArabic)}' : '$_totalCompleted of ${_totalCompleted + _totalMissed}',
                   color: Colors.green,
                   isDark: isDark,
@@ -280,7 +280,7 @@ class _PrayerReportScreenState extends State<PrayerReportScreen>
                 child: _ReportCard(
                   icon: Icons.schedule,
                   label: isArabic ? 'في الوقت' : 'On Time',
-                  value: _n((_onTimeRate * 100).toStringAsFixed(0), isArabic: isArabic) + '%',
+                  value: '${_n((_onTimeRate * 100).toStringAsFixed(0), isArabic: isArabic)}%',
                   subtitle: isArabic ? '${_n(_totalOnTime, isArabic: isArabic)} صلاة' : '$_totalOnTime prayers',
                   color: AppConstants.getPrimary(isDark),
                   isDark: isDark,
@@ -635,7 +635,7 @@ class _PrayerReportScreenState extends State<PrayerReportScreen>
         Container(
           padding: EdgeInsets.symmetric(horizontal: ts.scale(16.0), vertical: ts.scale(8.0)),
           decoration: BoxDecoration(
-            color: (isPositive ? Colors.green : Colors.red).withOpacity(0.1),
+            color: (isPositive ? Colors.green : Colors.red).withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(20),
           ),
           child: Row(
@@ -671,9 +671,9 @@ class _PrayerReportScreenState extends State<PrayerReportScreen>
       return Container(
       padding: EdgeInsets.all(ts.scale(16.0)),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.08),
+        color: color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Column(
         children: [

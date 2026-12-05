@@ -419,7 +419,6 @@ String getLocalizedCityName(String cityName, String languageCode) {
     'Delhi': {'en': 'Delhi', 'ar': 'دلهي'},
     'Mumbai': {'en': 'Mumbai', 'ar': 'مومباي'},
     'Karachi': {'en': 'Karachi', 'ar': 'كراتشي'},
-    'Istanbul': {'en': 'Istanbul', 'ar': 'إسطنبول'},
     'Lahore': {'en': 'Lahore', 'ar': 'لاهور'},
     'Bangkok': {'en': 'Bangkok', 'ar': 'بانكوك'},
     'Tehran': {'en': 'Tehran', 'ar': 'طهران'},

@@ -76,7 +76,6 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
 
   // PageController for smooth page transitions
   final PageController _pageController = PageController();
-  bool _isPageViewDragging = false;
 
   // Back to exit functionality
   DateTime? _lastBackPressTime;
@@ -96,7 +95,7 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
       // Read prayer times BEFORE invalidating — both the after-midnight Fajr
       // snapshot and the untracked-prayer check need the pre-invalidation list.
       final resumePrayerTimes =
-          ref.read(prayerTimesProvider)?.prayerTimes ?? [];
+          ref.read(prayerTimesProvider).prayerTimes;
       final resumeFajrTime =
           resumePrayerTimes.where((p) => p.name == 'Fajr').firstOrNull?.time;
       _checkUntrackedPrayers(resumePrayerTimes);
@@ -132,7 +131,7 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
       _prayerSyncTimer = Timer.periodic(const Duration(seconds: 30), (_) {
         if (mounted) {
           final timerPrayerTimes =
-              ref.read(prayerTimesProvider)?.prayerTimes ?? [];
+              ref.read(prayerTimesProvider).prayerTimes;
           final timerFajrTime =
               timerPrayerTimes.where((p) => p.name == 'Fajr').firstOrNull?.time;
           ref
@@ -193,7 +192,7 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
       Future.delayed(
           const Duration(seconds: 3),
           () => _checkUntrackedPrayers(
-              ref.read(prayerTimesProvider)?.prayerTimes ?? []));
+              ref.read(prayerTimesProvider).prayerTimes));
 
       // Cold start: re-arm task reminders that an OEM app-freeze may have
       // cancelled while Aura was closed. Delay lets auth settle so the right
@@ -210,14 +209,14 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
       // Small delay lets prayerTimesProvider load so fajr time is available.
       Future.delayed(const Duration(seconds: 2), () {
         if (!mounted) return;
-        final pt = ref.read(prayerTimesProvider)?.prayerTimes ?? [];
+        final pt = ref.read(prayerTimesProvider).prayerTimes;
         final fajr = pt.where((p) => p.name == 'Fajr').firstOrNull?.time;
         _syncThenLoadPrayerStatus(fajr);
       });
     });
 
     // Listen for app shortcut navigation from native side (Android only)
-    if (!kIsWeb && Platform.isAndroid)
+    if (!kIsWeb && Platform.isAndroid) {
       _navigationChannel.setMethodCallHandler((call) async {
         if (call.method == 'navigateToTab') {
           // Notification / widget tap while the app is running (native also queues the pref for a cold start)
@@ -260,6 +259,7 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
           }
         }
       });
+    }
   }
 
   @override
@@ -360,7 +360,7 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
   Future<void> _syncThenLoadPrayerStatus(DateTime? fajrTime) async {
     try {
       final userId = ref.read(currentUserIdProvider);
-      if (userId != null && userId.isNotEmpty) {
+      if (userId.isNotEmpty) {
         await PrayerAlarmService.instance.syncNativePrayerStatuses(userId);
       }
     } catch (e) {
@@ -419,7 +419,6 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
     final migration = ref.read(guestMigrationProvider);
     if (!migration.isPending || migration.dialogShownThisSession) return;
     ref.read(guestMigrationProvider.notifier).markDialogShown();
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final count = migration.taskCount;
     if (!mounted) return;
     await showDialog<void>(
@@ -640,16 +639,10 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
   ) async {
     try {
       // Clear reminder mode so notification returns to normal
-      const bgChannel = MethodChannel('com.aura.hala/background_service');
       const alarmChannel = MethodChannel('com.aura.hala/prayer_alarms');
 
-      // 1. Clear reminder active flag (notification goes back to normal)
-      final prefs = await SharedPreferences.getInstance();
       // We can't directly write native prefs, so schedule a new alarm
       // that will re-activate reminder mode after delayMinutes
-      final newTriggerTime = DateTime.now()
-          .add(Duration(minutes: delayMinutes))
-          .millisecondsSinceEpoch;
 
       // 2. Schedule a re-reminder alarm
       await alarmChannel.invokeMethod('scheduleReminderAlarm', {
@@ -927,7 +920,7 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
           duration: _doubleTapDuration,
           behavior: SnackBarBehavior.floating,
           backgroundColor: isDark
-              ? AppConstants.getPrimary(isDark).withOpacity(0.95)
+              ? AppConstants.getPrimary(isDark).withValues(alpha: 0.95)
               : AppConstants.getPrimary(isDark),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
@@ -985,7 +978,7 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
 
     final shell = PopScope(
       canPop: false,
-      onPopInvoked: (didPop) async {
+      onPopInvokedWithResult: (didPop, _) async {
         if (!didPop) await _onWillPop();
       },
       child: _isDesktop
@@ -1313,7 +1306,7 @@ class _DesktopSidebar extends ConsumerWidget {
     final isSelected = currentIndex == index;
     final textColor =
         isSelected ? primary : (AppConstants.textSecondary(isDark));
-    final itemBg = isSelected ? primary.withOpacity(0.13) : Colors.transparent;
+    final itemBg = isSelected ? primary.withValues(alpha: 0.13) : Colors.transparent;
     final icon = isSelected ? iconFilled : iconOutlined;
 
     if (collapsed) {

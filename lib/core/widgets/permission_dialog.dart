@@ -291,7 +291,7 @@ class _PermissionsPageState extends State<PermissionsPage> with WidgetsBindingOb
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(AppConstants.paddingLarge),
-            color: AppConstants.getPrimary(isDark).withOpacity(0.08),
+            color: AppConstants.getPrimary(isDark).withValues(alpha: 0.08),
             child: Column(
               children: [
                 Icon(

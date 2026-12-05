@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 
 /// Asr prayer calculation methods (Madhab)
 enum AsrMadhab {

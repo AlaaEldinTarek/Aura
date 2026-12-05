@@ -217,12 +217,12 @@ class _BadgeCard extends StatelessWidget {
       padding: EdgeInsets.symmetric(vertical: ts.scale(20.0), horizontal: ts.scale(12.0)),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [primary.withOpacity(0.15), primary.withOpacity(0.05)],
+          colors: [primary.withValues(alpha: 0.15), primary.withValues(alpha: 0.05)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
-        border: Border.all(color: primary.withOpacity(0.2)),
+        border: Border.all(color: primary.withValues(alpha: 0.2)),
       ),
       child: Column(
         children: [
@@ -288,7 +288,7 @@ class _StatTile extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(ts.scale(12.0)),
       decoration: BoxDecoration(
-        color: iconColor.withOpacity(0.08),
+        color: iconColor.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(AppConstants.radiusSmall),
       ),
       child: Column(
@@ -343,7 +343,7 @@ class _KhatmCircle extends StatelessWidget {
           CircularProgressIndicator(
             value: ratio.clamp(0.0, 1.0),
             strokeWidth: 10,
-            backgroundColor: secondary.withOpacity(0.2),
+            backgroundColor: secondary.withValues(alpha: 0.2),
             valueColor: AlwaysStoppedAnimation<Color>(isComplete ? Colors.green : primary),
           ),
           Center(
@@ -353,7 +353,7 @@ class _KhatmCircle extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    '${_n(done)}/${'${_n(total)}'}',
+                    '${_n(done)}/${_n(total)}',
                     style: AppTypography.headingM.copyWith(fontWeight: FontWeight.bold),
                   ),
                   Text(
@@ -426,7 +426,7 @@ class _BarChart extends StatelessWidget {
               maxVal: maxVal,
               barColor: primary,
               todayColor: primary,
-              bgColor: isDark ? Colors.white12 : Colors.black.withOpacity(0.06),
+              bgColor: isDark ? Colors.white12 : Colors.black.withValues(alpha: 0.06),
             ),
           ),
         ),
@@ -492,7 +492,7 @@ class _BarChartPainter extends CustomPainter {
       // Filled portion
       if (fillH > 0) {
         final fillPaint = Paint()
-          ..color = isToday ? todayColor : barColor.withOpacity(0.75);
+          ..color = isToday ? todayColor : barColor.withValues(alpha: 0.75);
         canvas.drawRRect(
           RRect.fromRectAndRadius(
             Rect.fromLTWH(x - barW / 2, size.height - fillH, barW, fillH),

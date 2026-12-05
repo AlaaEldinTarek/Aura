@@ -51,7 +51,7 @@ class OfflineBanner extends ConsumerWidget {
           Expanded(
             child: Text(
               pendingCount > 0
-                  ? '${'offline_mode'.tr()} (${pendingCount} pending)'
+                  ? '${'offline_mode'.tr()} ($pendingCount pending)'
                   : 'offline_mode'.tr(),
               style: AppTypography.label.copyWith(
                 color: Colors.white,

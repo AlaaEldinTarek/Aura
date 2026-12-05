@@ -46,7 +46,7 @@ class AnalyticsService {
         name: name,
         parameters: parameters,
       );
-      debugPrint('📊 Event logged: $name ${parameters != null ? parameters : ''}');
+      debugPrint('📊 Event logged: $name ${parameters ?? ''}');
     } catch (e) {
       debugPrint('❌ Failed to log event $name: $e');
     }

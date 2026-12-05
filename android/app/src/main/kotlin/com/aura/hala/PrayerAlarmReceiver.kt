@@ -486,6 +486,7 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
 
             val notifId = getPostCheckNotificationId(prayerName)
             NotificationManagerCompat.from(context).cancel(notifId)
+            if (PostCheckCard.activeMode(context)?.prayerName == prayerName) PostCheckCard.dismiss(context, prayerName)
             Log.d(TAG, "📋 [POST_CHECK] Cancelled for $prayerName")
         }
 
@@ -498,6 +499,8 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
                 ?: java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
             prefs.edit().putString("prayer_status_${prayerName}_${date}", status).apply()
             Log.d(TAG, "📋 [POST_CHECK] Marked $prayerName as $status (Flutter)")
+            // Already answered inside the app: the check row has nothing left to ask.
+            if (PostCheckCard.activeMode(context)?.prayerName == prayerName) PostCheckCard.dismiss(context, prayerName)
             // Keep the daily summary card (if showing) in step with the tracked prayers (T3)
             DailySummaryCard.onTrackingChanged(context, DailySummaryReceiver.PRAYER_NAMES, date)
         }
@@ -1077,6 +1080,9 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         val notificationId = getPostCheckNotificationId(prayerName)
         val dateMs = if (prayerTime > 0L) prayerTime else System.currentTimeMillis()
         val prayerDate = DailySummaryReceiver.dateKey(java.util.Calendar.getInstance().apply { timeInMillis = dateMs })
+
+        // Any button answers the check: the row leaves the one Aura card (and a fallback card, if one was posted).
+        PostCheckCard.dismiss(context, prayerName)
 
         when (action) {
             ACTION_POST_DONE -> {

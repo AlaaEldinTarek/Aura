@@ -68,7 +68,7 @@ final taskStatisticsProvider = FutureProvider.autoDispose<TaskStatistics>((ref) 
 
 /// Filtered tasks provider - for specific views
 final todayTasksProvider = Provider.autoDispose<AsyncValue<List<Task>>>((ref) {
-  final filterParams = TaskFilterParams(
+  const filterParams = TaskFilterParams(
     completedFilter: false,
     limit: 50,
   );
@@ -87,7 +87,7 @@ final todayTasksProvider = Provider.autoDispose<AsyncValue<List<Task>>>((ref) {
 
 /// Upcoming tasks provider (due within 7 days)
 final upcomingTasksProvider = Provider.autoDispose<AsyncValue<List<Task>>>((ref) {
-  final filterParams = TaskFilterParams(
+  const filterParams = TaskFilterParams(
     completedFilter: false,
     limit: 50,
   );
@@ -116,7 +116,7 @@ final upcomingTasksProvider = Provider.autoDispose<AsyncValue<List<Task>>>((ref)
 
 /// High priority tasks provider
 final highPriorityTasksProvider = Provider.autoDispose<AsyncValue<List<Task>>>((ref) {
-  final filterParams = TaskFilterParams(
+  const filterParams = TaskFilterParams(
     priorityFilter: TaskPriority.high,
     completedFilter: false,
     limit: 20,

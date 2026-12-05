@@ -34,6 +34,9 @@ class PrayerForegroundService : Service() {
 
     private var handler: Handler? = null
     private var updateRunnable: Runnable? = null
+    // Switches the collapsed card back to Next Prayer once the 30 s "just arrived" period of a new item is over.
+    private val featuredHandler = Handler(Looper.getMainLooper())
+    private var featuredRunnable: Runnable? = null
 
     private var nextPrayerName: String? = null
     private var nextPrayerNameAr: String? = null
@@ -509,7 +512,26 @@ class PrayerForegroundService : Service() {
         val cardColor = if (isDarkTheme()) 0xFF1A1B1E.toInt() else 0xFFFFF8EB.toInt()
         val isArabic = currentLanguage == "ar"
 
-        val notificationBuilder = NotificationCompat.Builder(this, CHANNEL_ID)
+        // Azkar row: while it is active the Next Prayer card shows it underneath (one card, a list of items).
+        // The first post alerts (pop-up + full-screen intent) on the azkar channel; later refreshes are quiet.
+        val azkarMode = AzkarCard.activeMode(this)
+        // Post-prayer check row ("Did you pray?"): same card, same rules.
+        val checkMode = PostCheckCard.activeMode(this)
+        // Jumu'ah row (Friday reminder with the live countdown to Zuhr): same card, same rules.
+        val jumuahMode = JumuahCard.activeMode(this)
+        // Daily summary row ("N untracked prayers today"): same card, same rules.
+        val summaryMode = DailySummaryCard.activeMode(this)
+        val channelForPost = when {
+            azkarMode == null && checkMode == null && jumuahMode == null && summaryMode == null -> CHANNEL_ID
+            summaryMode?.alertPending == true && azkarMode?.alertPending != true && checkMode?.alertPending != true &&
+                jumuahMode?.alertPending != true -> DailySummaryCard.CHANNEL_ID
+            azkarMode?.alertPending == true -> AzkarCard.CHANNEL_ID
+            checkMode?.alertPending == true -> { PostCheckCard.ensureChannel(this); PostCheckActions.CHANNEL_ID }
+            jumuahMode?.alertPending == true -> { JumuahCard.ensureChannel(this); JumuahCard.CHANNEL_ID }
+            else -> AzkarCard.ensureQuietChannel(this)
+        }
+
+        val notificationBuilder = NotificationCompat.Builder(this, channelForPost)
             .setSmallIcon(R.drawable.ic_notification)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
@@ -593,10 +615,77 @@ class PrayerForegroundService : Service() {
 
                 // Same compact card for collapsed and expanded, so the default (expanded) state shows our UI.
                 val compactView = buildCollapsedView(isArabic, normalHeader, normalLogo, prayerName, timeString, contentView)
+                var bigView = bigViewFor(compactView, contentView)
+                if (azkarMode != null || checkMode != null || jumuahMode != null || summaryMode != null) {
+                    // One layout holding the Next Prayer row and the item rows (an <include>, no nested RemoteViews).
+                    val stack = RemoteViews(packageName, AzkarCard.stackLayoutId(isDarkTheme(), isArabic))
+                    stack.setTextViewText(R.id.notification_header, nextPrayerText)
+                    normalLogo?.let { stack.setImageViewBitmap(R.id.notification_logo, it) }
+                    stack.setTextViewText(R.id.notification_title, prayerName)
+                    stack.setTextViewText(R.id.notification_time, timeString)
+                    val gone = android.view.View.GONE
+                    val shown = android.view.View.VISIBLE
+                    if (azkarMode != null) AzkarCard.fillRow(this, stack, azkarMode)
+                    stack.setViewVisibility(R.id.azkar_root, if (azkarMode != null) shown else gone)
+                    stack.setViewVisibility(R.id.stack_div_azkar, if (azkarMode != null) shown else gone)
+                    if (checkMode != null) PostCheckCard.fillRow(this, stack, checkMode)
+                    stack.setViewVisibility(R.id.post_check_root, if (checkMode != null) shown else gone)
+                    stack.setViewVisibility(R.id.stack_div_pc, if (checkMode != null) shown else gone)
+                    if (jumuahMode != null) JumuahCard.fillRow(this, stack, jumuahMode)
+                    stack.setViewVisibility(R.id.jumuah_root, if (jumuahMode != null) shown else gone)
+                    stack.setViewVisibility(R.id.stack_div_jm, if (jumuahMode != null) shown else gone)
+                    if (summaryMode != null) DailySummaryCard.fillRow(this, stack, summaryMode)
+                    stack.setViewVisibility(R.id.daily_summary_root, if (summaryMode != null) shown else gone)
+                    stack.setViewVisibility(R.id.stack_div_ds, if (summaryMode != null) shown else gone)
+                    bigView = stack
+                }
+                // Just arrived: for 30 s the collapsed card shows the newest item itself, then Next Prayer returns on top.
+                val azkarFeaturedMs = if (azkarMode != null) AzkarCard.featuredRemainingMs(azkarMode) else 0L
+                val checkFeaturedMs = if (checkMode != null) PostCheckCard.featuredRemainingMs(checkMode) else 0L
+                val jumuahFeaturedMs = if (jumuahMode != null) JumuahCard.featuredRemainingMs(jumuahMode) else 0L
+                val summaryFeaturedMs = if (summaryMode != null) DailySummaryCard.featuredRemainingMs(summaryMode) else 0L
+                val featuredMs = maxOf(azkarFeaturedMs, checkFeaturedMs, jumuahFeaturedMs, summaryFeaturedMs)
+                featuredRunnable?.let { featuredHandler.removeCallbacks(it) }
+                featuredRunnable = null
+                if (featuredMs > 0) {
+                    featuredRunnable = Runnable { refreshNotification() }.also { featuredHandler.postDelayed(it, featuredMs + 200) }
+                }
+                val collapsedView = when {
+                    featuredMs <= 0 -> compactView
+                    summaryMode != null && summaryFeaturedMs >= maxOf(azkarFeaturedMs, checkFeaturedMs, jumuahFeaturedMs) ->
+                        DailySummaryCard.collapsedRow(this, summaryMode)
+                    jumuahMode != null && jumuahFeaturedMs >= maxOf(azkarFeaturedMs, checkFeaturedMs) -> JumuahCard.collapsedRow(this, jumuahMode)
+                    checkFeaturedMs >= azkarFeaturedMs && checkMode != null -> PostCheckCard.collapsedRow(this, checkMode)
+                    azkarMode != null -> AzkarCard.collapsedRow(this, azkarMode)
+                    else -> compactView
+                }
                 notificationBuilder
                     .setContentTitle("Aura - $nextPrayerText")
-                    .setCustomContentView(compactView)
-                    .setCustomBigContentView(bigViewFor(compactView, contentView))
+                    .setCustomContentView(collapsedView)
+                    .setCustomBigContentView(bigView)
+                if (azkarMode != null && azkarMode.alertPending) {
+                    notificationBuilder
+                        .setFullScreenIntent(AzkarCard.openPendingIntent(this, azkarMode.prayerName, azkarMode.prayerNameAr), true)
+                        .setOnlyAlertOnce(false)
+                        .setPriority(NotificationCompat.PRIORITY_HIGH)
+                    AzkarCard.markAlerted(this)
+                }
+                if (checkMode != null && checkMode.alertPending) {
+                    notificationBuilder
+                        .setOnlyAlertOnce(false)
+                        .setPriority(NotificationCompat.PRIORITY_HIGH)
+                    PostCheckCard.markAlerted(this)
+                }
+                if (jumuahMode != null && jumuahMode.alertPending) {
+                    notificationBuilder
+                        .setOnlyAlertOnce(false)
+                        .setPriority(NotificationCompat.PRIORITY_HIGH)
+                    JumuahCard.markAlerted(this)
+                }
+                if (summaryMode != null && summaryMode.alertPending) {
+                    notificationBuilder.setOnlyAlertOnce(false)
+                    DailySummaryCard.markAlerted(this)
+                }
 
                 Log.d(TAG, "📱 [NOTIFICATION] Normal mode: $prayerName in $timeString")
             }
@@ -758,7 +847,11 @@ class PrayerForegroundService : Service() {
     ): RemoteViews {
         if (!useCompactCollapsed(Build.VERSION.SDK_INT)) return fullView
         val view = RemoteViews(packageName, collapsedLayoutId(isDarkTheme(), isArabic))
-        view.setTextViewText(R.id.notification_header, header)
+        // The small card shows only the label ("الصلاة القادمة" / "Next Prayer"), without the app-name prefix.
+        val label = header.toString()
+            .removePrefix("هالة - ").removePrefix("هالة 🔔 ")
+            .removePrefix("Aura - ").removePrefix("Aura 🔔 ")
+        view.setTextViewText(R.id.notification_header, label)
         logo?.let { view.setImageViewBitmap(R.id.notification_logo, it) }
         view.setTextViewText(R.id.notification_title, title)
         view.setTextViewText(R.id.notification_time, time)

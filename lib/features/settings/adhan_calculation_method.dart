@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 
 /// Prayer calculation methods available in the app
 enum AdhanCalculationMethod {

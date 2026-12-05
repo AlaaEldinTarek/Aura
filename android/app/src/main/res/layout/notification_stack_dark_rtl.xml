@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One Aura card: Next Prayer row on top, then the azkar row and/or the post-prayer check row (each shown only while active).
+     Built with <include>, not nested RemoteViews (Android 12 crashes on nested RemoteViews). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_notification_dark">
+
+    <include layout="@layout/notification_collapsed_dark_rtl" />
+
+    <FrameLayout
+        android:id="@+id/stack_div_azkar"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginLeft="12dp"
+        android:layout_marginRight="12dp"
+        android:background="#33808080" />
+
+    <include layout="@layout/notification_azkar_dark_rtl" />
+
+    <FrameLayout
+        android:id="@+id/stack_div_pc"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginLeft="12dp"
+        android:layout_marginRight="12dp"
+        android:background="#33808080" />
+
+    <include layout="@layout/notification_post_check_row_dark_rtl" />
+
+    <FrameLayout
+        android:id="@+id/stack_div_jm"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginLeft="12dp"
+        android:layout_marginRight="12dp"
+        android:background="#33808080" />
+
+    <include layout="@layout/notification_jumuah_row_dark_rtl" />
+
+    <FrameLayout
+        android:id="@+id/stack_div_ds"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginLeft="12dp"
+        android:layout_marginRight="12dp"
+        android:background="#33808080" />
+
+    <include layout="@layout/notification_daily_summary_row_dark_rtl" />
+
+</LinearLayout>

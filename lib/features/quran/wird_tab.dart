@@ -420,7 +420,7 @@ class _WirdContentViewState extends ConsumerState<_WirdContentView> {
     List<int> allCompleted, int juzToday, int dailyGoal, bool isCompleted,
   ) {
     final ts = MediaQuery.textScalerOf(context);
-    final total = 30;
+    const total = 30;
     final done = allCompleted.length;
     final remaining = total - done;
     final ratio = done / total;
@@ -963,7 +963,7 @@ class _WirdContentViewState extends ConsumerState<_WirdContentView> {
                 style: AppTypography.label.copyWith(color: primary),
               ),
               SizedBox(width: ts.scale(4.0)),
-              InfoTipIcon(
+              const InfoTipIcon(
                 titleKey: 'tutorial_wird_actions_title',
                 bodyKey: 'tutorial_wird_actions_body',
               ),

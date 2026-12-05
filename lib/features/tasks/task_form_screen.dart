@@ -140,11 +140,12 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
               taskId: task.id,
               title: task.title,
               description: task.description ?? '',
-              triggerTime: effectiveDueDate!,
+              triggerTime: effectiveDueDate,
               durationMinutes: _focusDurationMinutes,
               language: language,
             );
           }
+          if (!mounted) return;
           final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(isArabic ? 'تمت إضافة المهمة' : 'Task added'),
@@ -189,13 +190,14 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
               taskId: widget.task!.id,
               title: _titleController.text.trim(),
               description: _descriptionController.text.trim(),
-              triggerTime: effectiveDueDate!,
+              triggerTime: effectiveDueDate,
               durationMinutes: _focusDurationMinutes,
               language: language,
             );
           } else {
             await NotificationService.instance.cancelFocusMode(widget.task!.id);
           }
+          if (!mounted) return;
           final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(isArabic ? 'تمت تحديث المهمة' : 'Task updated'),
@@ -330,7 +332,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
                     Navigator.pop(context);
                   },
                 );
-              }).toList(),
+              }),
             ],
           ),
         ),
@@ -396,7 +398,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
                       Navigator.pop(context);
                     },
                   );
-                }).toList(),
+                }),
               ],
             ),
           ),
@@ -741,7 +743,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
               ),
             ),
             value: _recurrenceEnabled,
-            activeColor: AppConstants.getPrimary(isDark),
+            activeThumbColor: AppConstants.getPrimary(isDark),
             onChanged: (val) => setState(() => _recurrenceEnabled = val),
           ),
 
@@ -829,8 +831,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
                         Expanded(
                           child: Text(
                             _recurrenceEndDate != null
-                                ? (isArabic ? 'ينتهي: ' : 'Ends: ') +
-                                    '${_recurrenceEndDate!.day}/${_recurrenceEndDate!.month}/${_recurrenceEndDate!.year}'
+                                ? '${isArabic ? 'ينتهي: ' : 'Ends: '}${_recurrenceEndDate!.day}/${_recurrenceEndDate!.month}/${_recurrenceEndDate!.year}'
                                 : (isArabic
                                     ? 'تاريخ انتهاء (اختياري)'
                                     : 'End date (optional)'),
@@ -870,7 +871,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
     if (_selectedDueTime == null || _selectedDueDate == null) return const SizedBox.shrink();
 
     final prayerState = ref.watch(prayerTimesProvider);
-    final prayers = prayerState?.prayerTimes ?? [];
+    final prayers = prayerState.prayerTimes;
     if (prayers.isEmpty) return const SizedBox.shrink();
 
     final taskDateTime = DateTime(
@@ -918,9 +919,9 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
       margin: EdgeInsets.only(top: ts.scale(8.0)),
       padding: EdgeInsets.symmetric(horizontal: ts.scale(12.0), vertical: ts.scale(10.0)),
       decoration: BoxDecoration(
-        color: Colors.orange.withOpacity(0.12),
+        color: Colors.orange.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
-        border: Border.all(color: Colors.orange.withOpacity(0.4)),
+        border: Border.all(color: Colors.orange.withValues(alpha: 0.4)),
       ),
       child: Row(
         children: [
@@ -944,7 +945,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
     final borderColor = AppConstants.border(isDark);
     final presets = [15, 30, 45, 60, 90, 120];
 
-    String _formatMins(int mins) {
+    String formatMins(int mins) {
       if (mins == 0) return isArabic ? 'بدون' : 'None';
       if (mins < 60) return isArabic ? '${NumberFormatter.withArabicNumerals('$mins')} د' : '${mins}m';
       final h = mins ~/ 60;
@@ -973,7 +974,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
               ),
               const Spacer(),
               Text(
-                _formatMins(_estimatedMinutes),
+                formatMins(_estimatedMinutes),
                 style: AppTypography.label.copyWith(
                   color: AppConstants.getPrimary(isDark),
                   fontWeight: FontWeight.bold,
@@ -994,7 +995,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
                   decoration: BoxDecoration(
                     color: _estimatedMinutes == 0
                         ? AppConstants.getPrimary(isDark)
-                        : AppConstants.getPrimary(isDark).withOpacity(0.1),
+                        : AppConstants.getPrimary(isDark).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
@@ -1014,11 +1015,11 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
                   decoration: BoxDecoration(
                     color: _estimatedMinutes == mins
                         ? AppConstants.getPrimary(isDark)
-                        : AppConstants.getPrimary(isDark).withOpacity(0.1),
+                        : AppConstants.getPrimary(isDark).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    _formatMins(mins),
+                    formatMins(mins),
                     style: AppTypography.bodyS.copyWith(
                       fontWeight: FontWeight.w500,
                       color: _estimatedMinutes == mins ? Colors.white : AppConstants.getPrimary(isDark),
@@ -1067,7 +1068,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
               ),
             ),
             value: _focusModeEnabled,
-            activeColor: AppConstants.getPrimary(isDark),
+            activeThumbColor: AppConstants.getPrimary(isDark),
             onChanged: (val) async {
               if (val) {
                 // Check and request permissions first
@@ -1396,7 +1397,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
                   Container(
                     padding: EdgeInsets.symmetric(horizontal: ts.scale(8.0), vertical: ts.scale(2.0)),
                     decoration: BoxDecoration(
-                      color: AppConstants.getPrimary(isDark).withOpacity(0.12),
+                      color: AppConstants.getPrimary(isDark).withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(

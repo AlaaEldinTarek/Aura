@@ -11,8 +11,6 @@ import '../../core/theme/app_typography.dart';
 import '../../core/widgets/aura_button.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/providers/prayer_times_provider.dart';
-import '../../core/providers/connectivity_provider.dart';
-import '../../core/providers/auth_provider.dart';
 import '../../core/models/prayer_time.dart';
 import '../../core/models/prayer_record.dart';
 import '../../core/widgets/prayer_card.dart';
@@ -29,8 +27,6 @@ import '../../core/utils/date_formatter.dart';
 import '../../core/services/adhan_player_service.dart';
 import '../../core/services/background_service_manager.dart';
 import '../../core/services/location_service.dart';
-import '../../core/services/notification_service.dart';
-import '../../core/services/prayer_alarm_service.dart';
 import '../../core/widgets/desktop_location_dialog.dart';
 import '../settings/calculation_method_dialog.dart';
 import '../settings/asr_madhab_dialog.dart';
@@ -121,16 +117,11 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
     );
   }
 
-  @override
-  void dispose() {
-    super.dispose();
-  }
 
   Future<void> _loadPrayerTimes() async {
     // Check if provider already has valid data (from app startup init)
     final existingState = ref.read(prayerTimesProvider);
-    final hasExistingData = existingState != null &&
-        existingState.prayerTimes.isNotEmpty &&
+    final hasExistingData = existingState.prayerTimes.isNotEmpty &&
         existingState.isLoading == false;
 
     if (hasExistingData) {
@@ -153,17 +144,15 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
         await notifier.loadPrayerTimes(DateTime.now());
         if (!mounted) return;
         final freshState = ref.read(prayerTimesProvider);
-        if (freshState != null) {
-          setState(() {
-            _prayerTimes = freshState.prayerTimes;
-            _nextPrayer = freshState.nextPrayer;
-            _currentPrayer = freshState.currentPrayer;
-            _location = freshState.location;
-            _errorMessage = freshState.errorMessage;
-          });
-          await _loadCompletedPrayers();
-        }
-      } catch (e) {
+        setState(() {
+          _prayerTimes = freshState.prayerTimes;
+          _nextPrayer = freshState.nextPrayer;
+          _currentPrayer = freshState.currentPrayer;
+          _location = freshState.location;
+          _errorMessage = freshState.errorMessage;
+        });
+        await _loadCompletedPrayers();
+            } catch (e) {
         debugPrint('Error refreshing prayer times: $e');
       }
       return;
@@ -180,20 +169,18 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
 
       // Get the updated state from provider
       final state = ref.read(prayerTimesProvider);
-      if (state != null) {
-        setState(() {
-          _prayerTimes = state.prayerTimes ?? [];
-          _nextPrayer = state.nextPrayer;
-          _currentPrayer = state.currentPrayer;
-          _location = state.location;
-          _isLoading = state.isLoading ?? false;
-          _errorMessage = state.errorMessage;
-        });
+      setState(() {
+        _prayerTimes = state.prayerTimes;
+        _nextPrayer = state.nextPrayer;
+        _currentPrayer = state.currentPrayer;
+        _location = state.location;
+        _isLoading = state.isLoading;
+        _errorMessage = state.errorMessage;
+      });
 
-        // Load completed prayers for today
-        await _loadCompletedPrayers();
-      }
-    } catch (e) {
+      // Load completed prayers for today
+      await _loadCompletedPrayers();
+        } catch (e) {
       setState(() {
         _isLoading = false;
         _errorMessage = e.toString();
@@ -209,7 +196,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
   Future<void> _loadCompletedPrayers() async {
     try {
       final notifier = ref.read(dailyPrayerStatusProvider.notifier);
-      final prayerTimes = ref.read(prayerTimesProvider)?.prayerTimes ?? [];
+      final prayerTimes = ref.read(prayerTimesProvider).prayerTimes;
       final fajrTime =
           prayerTimes.where((p) => p.name == 'Fajr').firstOrNull?.time;
       await notifier.load(fajrTime: fajrTime);
@@ -386,15 +373,6 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
     }
   }
 
-  /// Save calculation settings to SharedPreferences
-  Future<void> _saveCalculationSettings() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-        AppConstants.keyCalculationMethod, _calculationMethod);
-    await prefs.setString(AppConstants.keyAsrMadhab, _asrMadhab);
-    debugPrint('Saved calculation settings: $_calculationMethod, $_asrMadhab');
-  }
-
   /// Load calculation settings from SharedPreferences
   Future<void> _loadCalculationSettings() async {
     final prefs = await SharedPreferences.getInstance();
@@ -428,7 +406,9 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
         _explicitlyMarked.clear();
         for (final entry in next.statuses.entries) {
           if (listenEffIsToday &&
-              !isPrayerTimeReached(entry.key, currentPrayerTimes)) continue;
+              !isPrayerTimeReached(entry.key, currentPrayerTimes)) {
+            continue;
+          }
           _prayerStatuses[entry.key] = entry.value;
           _explicitlyMarked.add(entry.key);
         }
@@ -648,18 +628,18 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
     // Format Gregorian date
     final gregorianDateStr = _formatDate(date, isArabic ? 'ar' : 'en');
 
-    final _dts = MediaQuery.textScalerOf(context);
+    final dts = MediaQuery.textScalerOf(context);
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: _dts.scale(16).clamp(0, 22.0),
-        vertical: _dts.scale(8).clamp(0, 12.0),
+        horizontal: dts.scale(16).clamp(0, 22.0),
+        vertical: dts.scale(8).clamp(0, 12.0),
       ),
       decoration: BoxDecoration(
         color: AppConstants.getPrimary(isDark),
         borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
         boxShadow: [
           BoxShadow(
-            color: AppConstants.getPrimary(isDark).withOpacity(0.2),
+            color: AppConstants.getPrimary(isDark).withValues(alpha: 0.2),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -675,9 +655,9 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
                 Icon(
                   Icons.nights_stay,
                   color: Colors.white70,
-                  size: _dts.scale(14.0),
+                  size: dts.scale(14.0),
                 ),
-                SizedBox(width: _dts.scale(6.0)),
+                SizedBox(width: dts.scale(6.0)),
                 Flexible(
                   child: Text(
                     hijriDateStr,
@@ -694,12 +674,12 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
           // Today Badge (center)
           if (isToday)
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: _dts.scale(8.0)),
+              padding: EdgeInsets.symmetric(horizontal: dts.scale(8.0)),
               child: Container(
                 padding: EdgeInsets.symmetric(
-                    horizontal: _dts.scale(10.0), vertical: _dts.scale(4.0)),
+                    horizontal: dts.scale(10.0), vertical: dts.scale(4.0)),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.25),
+                  color: Colors.white.withValues(alpha: 0.25),
                   borderRadius: BorderRadius.circular(AppConstants.radiusSmall),
                 ),
                 child: Text(
@@ -720,17 +700,17 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
                   child: Text(
                     gregorianDateStr,
                     style: AppTypography.bodyS.copyWith(
-                      color: Colors.white.withOpacity(0.9),
+                      color: Colors.white.withValues(alpha: 0.9),
                       fontWeight: FontWeight.w500,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                SizedBox(width: _dts.scale(6.0)),
+                SizedBox(width: dts.scale(6.0)),
                 Icon(
                   Icons.calendar_today,
                   color: Colors.white70,
-                  size: _dts.scale(14.0),
+                  size: dts.scale(14.0),
                 ),
               ],
             ),
@@ -920,11 +900,11 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
                       child: Container(
                         padding: EdgeInsets.symmetric(vertical: ts.scale(14.0)),
                         decoration: BoxDecoration(
-                          color: action.color.withOpacity(0.08),
+                          color: action.color.withValues(alpha: 0.08),
                           borderRadius:
                               BorderRadius.circular(AppConstants.radiusMedium),
                           border:
-                              Border.all(color: action.color.withOpacity(0.2)),
+                              Border.all(color: action.color.withValues(alpha: 0.2)),
                         ),
                         child: Column(
                           children: [
@@ -1007,7 +987,6 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
   }
 
   Widget _buildErrorState(BuildContext context, String error, bool isArabic) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final ts = MediaQuery.textScalerOf(context);
     return Container(
       padding: EdgeInsets.all(ts.scale(AppSpacing.xxl)),
@@ -1119,7 +1098,7 @@ class _PrayerSettingsPageState extends ConsumerState<PrayerSettingsPage> {
   // Prayer calculation settings
   String _calculationMethod = 'MuslimWorldLeague';
   String _asrMadhab = 'Shafi';
-  bool _isPlayingAdhan = false;
+  final bool _isPlayingAdhan = false;
 
   @override
   void initState() {
@@ -1163,34 +1142,6 @@ class _PrayerSettingsPageState extends ConsumerState<PrayerSettingsPage> {
         _silentModeDuration = silentModeDuration;
         _calculationMethod = method;
         _asrMadhab = madhab;
-      });
-    }
-  }
-
-  Future<void> _toggleAdhan() async {
-    if (_isPlayingAdhan) {
-      // Stop adhan
-      await AdhanPlayerService.instance.stopAdhan();
-      if (mounted) {
-        setState(() {
-          _isPlayingAdhan = false;
-        });
-      }
-    } else {
-      // Play adhan
-      if (mounted) {
-        setState(() {
-          _isPlayingAdhan = true;
-        });
-      }
-      await AdhanPlayerService.instance.playAdhan('Fajr');
-      // Reset state after adhan finishes (approx 45-50 seconds)
-      Future.delayed(const Duration(seconds: 50), () {
-        if (mounted) {
-          setState(() {
-            _isPlayingAdhan = false;
-          });
-        }
       });
     }
   }
@@ -1339,7 +1290,7 @@ class _PrayerSettingsPageState extends ConsumerState<PrayerSettingsPage> {
                     subtitle: Text(isArabic
                         ? '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}'
                         : '${hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour)}:${minute.toString().padLeft(2, '0')} ${hour >= 12 ? 'PM' : 'AM'}'),
-                    trailing: Icon(Icons.chevron_right, color: Colors.grey),
+                    trailing: const Icon(Icons.chevron_right, color: Colors.grey),
                     onTap: () async {
                       final picked = await showTimePicker(
                         context: context,
