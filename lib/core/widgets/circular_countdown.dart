@@ -119,7 +119,7 @@ class _CircularCountdownTimerState extends State<CircularCountdownTimer>
         color: backgroundColor,
         boxShadow: [
           BoxShadow(
-            color: primaryColor.withOpacity(0.2),
+            color: primaryColor.withValues(alpha: 0.2),
             blurRadius: 20,
             spreadRadius: 5,
           ),
@@ -177,7 +177,7 @@ class _CircularCountdownTimerState extends State<CircularCountdownTimer>
                     Text(
                       widget.prayerTime!,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: primaryColor.withOpacity(0.7),
+                            color: primaryColor.withValues(alpha: 0.7),
                             fontWeight: FontWeight.w500,
                           ),
                       maxLines: 1,
@@ -210,7 +210,7 @@ class _CircularCountdownTimerState extends State<CircularCountdownTimer>
           : '$hours';
       final m = isArabic
           ? NumberFormatter.withArabicNumeralsByLanguage('$minutes', 'ar')
-          : '${minutes.toString().padLeft(2, '0')}';
+          : minutes.toString().padLeft(2, '0');
       display = isArabic ? '$h س $m د' : '${hours}h ${minutes.toString().padLeft(2, '0')}m';
     } else {
       // Show minutes and seconds
@@ -268,7 +268,7 @@ class _CountdownPainter extends CustomPainter {
     if (remaining.inSeconds > 0) {
       // Calculate progress based on seconds remaining (max 1 hour)
       final totalSeconds = remaining.inSeconds;
-      final maxSeconds = 3600; // 1 hour max
+      const maxSeconds = 3600; // 1 hour max
       final progressValue = (totalSeconds / maxSeconds).clamp(0.0, 1.0);
 
       final progressPaint = Paint()
@@ -281,7 +281,7 @@ class _CountdownPainter extends CustomPainter {
       canvas.drawArc(
         Rect.fromCircle(center: center, radius: radius),
         -math.pi / 2, // Start from top
-        sweepAngle * this.progress,
+        sweepAngle * progress,
         false,
         progressPaint,
       );
@@ -289,7 +289,7 @@ class _CountdownPainter extends CustomPainter {
 
     // Inner decorative ring
     final innerPaint = Paint()
-      ..color = primaryColor.withOpacity(0.1)
+      ..color = primaryColor.withValues(alpha: 0.1)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2;
 
@@ -350,10 +350,10 @@ class CompactCountdown extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: primaryColor.withOpacity(0.1),
+        color: primaryColor.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
         border: Border.all(
-          color: primaryColor.withOpacity(0.3),
+          color: primaryColor.withValues(alpha: 0.3),
         ),
       ),
       child: Row(
@@ -363,7 +363,7 @@ class CompactCountdown extends StatelessWidget {
             Text(
               label!,
               style: AppTypography.caption.copyWith(
-                color: primaryColor.withOpacity(0.7),
+                color: primaryColor.withValues(alpha: 0.7),
                 fontWeight: FontWeight.w500,
               ),
             ),

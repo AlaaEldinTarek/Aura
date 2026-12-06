@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Compact collapsed view of the next-prayer notification (A34-1). About 56 dp tall:
+     Android allows ~64 dp for a collapsed custom view, the expanded layout is ~100 dp.
+     Same ids as notification_large*.xml, so the service fills them the same way. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_notification"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingTop="4dp"
+    android:paddingBottom="6dp"
+    android:layoutDirection="ltr"
+    android:textDirection="rtl">
+
+    <!-- Content, left to right: countdown | prayer name + logo (middle) | "Next Prayer" label (first in RTL) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layoutDirection="ltr">
+
+        <TextView
+            android:id="@+id/notification_time"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="left"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text="9h 30m"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:textColor="#B5821B" />
+        <TextView
+            android:id="@+id/notification_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:maxLines="1"
+            android:text="Fajr"
+            android:textSize="17sp"
+            android:textStyle="bold"
+            android:textColor="#DE000000" />
+        <ImageView
+            android:id="@+id/notification_logo"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@mipmap/ic_launcher"
+            android:scaleType="fitCenter"
+            android:contentDescription="Prayer Icon" />
+        <TextView
+            android:id="@+id/notification_header"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="right"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text="Aura"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:textColor="#B5821B" />
+
+    </LinearLayout>
+
+</LinearLayout>

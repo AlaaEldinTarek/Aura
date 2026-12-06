@@ -33,6 +33,9 @@ class ProfileVersionTile extends StatefulWidget {
   /// Posts the real Jumu'ah card now with a fake Zuhr 30 min ahead, any day (T7). When null the "Test Jumu'ah" item is not shown.
   final Future<void> Function()? fireJumuah;
 
+  /// Posts the real daily-summary row now with 3 untracked prayers. When null the "Test daily summary" item is not shown.
+  final Future<void> Function()? fireDailySummary;
+
   const ProfileVersionTile({
     super.key,
     required this.title,
@@ -43,6 +46,7 @@ class ProfileVersionTile extends StatefulWidget {
     this.fireDigest,
     this.fireAzkar,
     this.fireJumuah,
+    this.fireDailySummary,
   });
 
   @override
@@ -133,6 +137,14 @@ class _ProfileVersionTileState extends State<ProfileVersionTile> {
     );
   }
 
+  Future<void> _fireDailySummary() async {
+    final messenger = ScaffoldMessenger.of(context);
+    await widget.fireDailySummary!();
+    messenger.showSnackBar(
+      SnackBar(content: Text('dev_test_daily_summary_sent'.tr())),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -183,6 +195,14 @@ class _ProfileVersionTileState extends State<ProfileVersionTile> {
             title: 'dev_test_jumuah_title'.tr(),
             subtitle: 'dev_test_jumuah_subtitle'.tr(),
             onTap: _fireJumuah,
+            showChevron: false,
+          ),
+        if (_unlocked && widget.fireDailySummary != null)
+          SettingTile(
+            icon: Icons.event_note_outlined,
+            title: 'dev_test_daily_summary_title'.tr(),
+            subtitle: 'dev_test_daily_summary_subtitle'.tr(),
+            onTap: _fireDailySummary,
             showChevron: false,
           ),
       ],

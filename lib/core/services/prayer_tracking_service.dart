@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/prayer_record.dart';
 import '../models/prayer_time.dart';
-import '../models/achievement.dart';
 import 'achievement_service.dart';
 import 'notification_service.dart';
 import 'prayer_alarm_service.dart';
@@ -24,7 +23,6 @@ class PrayerTrackingService {
   final Map<String, List<PrayerRecord>> _dailyCache = {};
 
   // Prayer names
-  static const List<String> _prayerNames = kPrayerNames;
 
   bool _isInitialized = false;
 

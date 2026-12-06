@@ -16,7 +16,6 @@ import '../../core/utils/number_formatter.dart';
 import '../../core/widgets/auto_launch_dialog.dart';
 import '../../core/widgets/permission_dialog.dart';
 import '../../core/widgets/setting_tile.dart';
-import '../../core/theme/app_typography.dart';
 import '../../core/utils/app_language.dart';
 import '../../core/utils/pre_prayer_reminder.dart';
 import '../../core/utils/pre_prayer_reminder_labels.dart';
@@ -232,7 +231,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       showChevron: false,
                       trailing: Switch(
                         value: jumuahEnabled,
-                        activeColor: AppConstants.getPrimary(isDark),
+                        activeThumbColor: AppConstants.getPrimary(isDark),
                         onChanged: (v) async {
                           await ref.read(jumuahReminderEnabledProvider.notifier).setEnabled(v);
                           if (v) {
@@ -371,23 +370,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text('settings_silent_duration_title'.tr()),
-        content: Column(
+        content: RadioGroup<int>(
+          groupValue: _silentDuration,
+          onChanged: (v) async {
+            if (v != null) {
+              setState(() => _silentDuration = v);
+              await SharedPreferencesService.instance.setSilentModeDuration(v);
+              if (ctx.mounted) Navigator.pop(ctx);
+            }
+          },
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           children: options.map((mins) => RadioListTile<int>(
             value: mins,
-            groupValue: _silentDuration,
             title: Text(
               '${NumberFormatter.withArabicNumeralsByLanguage('$mins', isArabic ? 'ar' : 'en')} ${'settings_minutes_unit'.tr()}',
             ),
             activeColor: AppConstants.getPrimary(isDark),
-            onChanged: (v) async {
-              if (v != null) {
-                setState(() => _silentDuration = v);
-                await SharedPreferencesService.instance.setSilentModeDuration(v);
-                if (ctx.mounted) Navigator.pop(ctx);
-              }
-            },
           )).toList(),
+        ),
         ),
       ),
     );
@@ -430,22 +431,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text('settings_remind_before_title'.tr()),
-        content: Column(
+        content: RadioGroup<int>(
+          groupValue: current,
+          onChanged: (v) async {
+            if (v != null) {
+              await ref.read(taskReminderMinutesProvider.notifier).setMinutes(v);
+              if (ctx.mounted) Navigator.pop(ctx);
+            }
+          },
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           children: options.map((mins) => RadioListTile<int>(
             value: mins,
-            groupValue: current,
             title: Text(
               '${NumberFormatter.withArabicNumeralsByLanguage('$mins', isArabic ? 'ar' : 'en')} ${'settings_minutes_unit'.tr()}',
             ),
             activeColor: AppConstants.getPrimary(isDark),
-            onChanged: (v) async {
-              if (v != null) {
-                await ref.read(taskReminderMinutesProvider.notifier).setMinutes(v);
-                if (ctx.mounted) Navigator.pop(ctx);
-              }
-            },
           )).toList(),
+        ),
         ),
       ),
     );
@@ -466,34 +469,29 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text('settings_language_title'.tr()),
-        content: Column(
+        content: RadioGroup<String>(
+          groupValue: ref.read(languageProvider).value ?? 'en',
+          onChanged: (v) async {
+            if (v != null) {
+              await _applyLanguage(context, v);
+              if (ctx.mounted) Navigator.pop(ctx);
+            }
+          },
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             RadioListTile<String>(
               value: 'en',
-              groupValue: ref.read(languageProvider).value ?? 'en',
               title: const Text('English'),
               activeColor: AppConstants.getPrimary(isDark),
-              onChanged: (v) async {
-                if (v != null) {
-                  await _applyLanguage(context, v);
-                  if (ctx.mounted) Navigator.pop(ctx);
-                }
-              },
             ),
             RadioListTile<String>(
               value: 'ar',
-              groupValue: ref.read(languageProvider).value ?? 'en',
               title: const Text('العربية'),
               activeColor: AppConstants.getPrimary(isDark),
-              onChanged: (v) async {
-                if (v != null) {
-                  await _applyLanguage(context, v);
-                  if (ctx.mounted) Navigator.pop(ctx);
-                }
-              },
             ),
           ],
+        ),
         ),
       ),
     );
@@ -509,20 +507,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text('settings_theme_title'.tr()),
-        content: Column(
+        content: RadioGroup<String>(
+          groupValue: ref.read(themeModeProvider).value ?? 'system',
+          onChanged: (v) async {
+            if (v != null) {
+              await ref.read(themeModeProvider.notifier).setThemeMode(v);
+              if (ctx.mounted) Navigator.pop(ctx);
+            }
+          },
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           children: options.map((opt) => RadioListTile<String>(
             value: opt.$1,
-            groupValue: ref.read(themeModeProvider).value ?? 'system',
             title: Text(opt.$2),
             activeColor: AppConstants.getPrimary(isDark),
-            onChanged: (v) async {
-              if (v != null) {
-                await ref.read(themeModeProvider.notifier).setThemeMode(v);
-                if (ctx.mounted) Navigator.pop(ctx);
-              }
-            },
           )).toList(),
+        ),
         ),
       ),
     );

@@ -21,6 +21,20 @@ List<String> wirdAchievementIds({required int khatmaCount, required int pages}) 
   ];
 }
 
+/// Completed prayers needed in the 30-day window for `consistency_80`: 80% of
+/// 30 days x 5 prayers. Without a minimum, one logged prayer is 1 of 1 = 100%
+/// and a brand-new account earned "Regular Prayer" with "First Step".
+const int kConsistency80MinCompleted = 120;
+
+/// `consistency_80` (80% or more over 30 days): the rate must hold AND there
+/// must be about 30 days of real tracking behind it. Pure, so it is tested
+/// without Firebase.
+bool consistency80Qualifies({
+  required double completionRate,
+  required int completedPrayers,
+}) =>
+    completionRate >= 0.8 && completedPrayers >= kConsistency80MinCompleted;
+
 /// The juz achievements a total qualifies for (docs/designs/mode-separation.md,
 /// decisions H and J). The total is worked out each time as
 /// `juzKhatmCount * 30 + checkedJuz`; nothing is stored. Pure, so it is tested
@@ -232,7 +246,10 @@ class AchievementService {
           startDate: now.subtract(const Duration(days: 30)),
           endDate: now,
         );
-        if (stats30.completionRate >= 0.8) {
+        if (consistency80Qualifies(
+          completionRate: stats30.completionRate,
+          completedPrayers: stats30.completedOnTime + stats30.completedLate,
+        )) {
           await _award(userId, 'consistency_80', now, newlyEarned);
         }
       }

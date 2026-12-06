@@ -330,7 +330,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(isDark ? 0.2 : 0.05),
+            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.05),
             blurRadius: 20,
             offset: const Offset(0, 4),
           ),
@@ -543,7 +543,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Widget _buildGuestModeButton(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return AuraButton.secondary(
       label: 'guest_mode'.tr(),
       onPressed: _isLoading ? null : _continueAsGuest,

@@ -159,13 +159,25 @@ class AzkarAlarmReceiver : BroadcastReceiver() {
             .setContentIntent(fullScreenPi)
             .setTimeoutAfter(30 * 60 * 1000L)
             .setCustomContentView(cardView)
+            .setColor(ThemedNotification.cardColor(context))
+            .setColorized(true)
             .setCustomBigContentView(cardView)
             .setVisibility(AzkarCard.VISIBILITY)
             .addExtras(AzkarCard.extras(prayerName, prayerNameAr, System.currentTimeMillis()))
             .build()
-
-        try {
-            NotificationManagerCompat.from(context).notify(getAzkarNotificationId(prayerName), notif)
+        // Posted through a foreground service so the card takes the app colour like Next Prayer, and so the app can
+        // close it (all azkar done / screen closed / 10 minutes). Falls back to a normal notification if refused.
+        val notifId = getAzkarNotificationId(prayerName)
+        val prayerService = PrayerForegroundService.getInstance()
+        if (prayerService != null) {
+            // One card: the azkar row is added under Next Prayer inside the permanent Aura notification.
+            AzkarCard.startMode(context, prayerName, prayerNameAr)
+            prayerService.refreshNotification()
+            Log.d(TAG, "📳 [AZKAR] Azkar row added to the Aura card for $prayerName")
+        } else if (AzkarNotificationService.start(context, notifId, notif)) {
+            Log.d(TAG, "📳 [AZKAR] Notification posted (service) for $prayerName")
+        } else try {
+            NotificationManagerCompat.from(context).notify(notifId, notif)
             Log.d(TAG, "📳 [AZKAR] Notification posted for $prayerName")
         } catch (e: SecurityException) {
             Log.w(TAG, "⚠️ [AZKAR] No POST_NOTIFICATIONS permission: ${e.message}")

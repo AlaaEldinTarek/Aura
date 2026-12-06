@@ -55,7 +55,7 @@ class AdhanPlayerService {
       debugPrint('AdhanPlayerService: Requesting adhan for $prayerName');
 
       // Vibrate if Adhan vibration is enabled (Android only)
-      if (_isAndroid && _vibrationEnabled && (await Vibration.hasVibrator() ?? false)) {
+      if (_isAndroid && _vibrationEnabled && (await Vibration.hasVibrator())) {
         await Vibration.vibrate(duration: 500, amplitude: 255);
         debugPrint('AdhanPlayerService: Vibrated for adhan');
       }
@@ -116,7 +116,7 @@ class AdhanPlayerService {
   /// Preview a reciter by id (plays through native AdhanPlayer).
   Future<bool> previewAdhan(String id) async {
     if (!_isEnabled) return false;
-    if (_isAndroid && _vibrationEnabled && (await Vibration.hasVibrator() ?? false)) {
+    if (_isAndroid && _vibrationEnabled && (await Vibration.hasVibrator())) {
       await Vibration.vibrate(duration: 500, amplitude: 255);
     }
     try {
