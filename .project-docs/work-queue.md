@@ -53,7 +53,7 @@
 
 - [x] F30f — focus-resume refresh (PR #151, 6ad7e8f, 2026-11-28; device-checked on nova 5T)
 - [ ] F47g — Firestore usage (measure first) — static worst-case measurement done 2026-12-06 (docs/designs/measure-f47g.md: one `checkAndAward` up to ~5,000 reads, also runs after every prayer record, task completion and Wird marker; Profile rebuild up to ~2,000); debug-only read counter (phase f47g-count, owner approved) implemented on `fix/f47g-count`; REAL numbers NOT measured yet: run a debug build on a signed-in account and send the `[F47g]` logcat lines
-- [ ] F49f — duplicate enums: bug fixed by FX-0 (2026-11-08); the duplicates remain, structural cleanup for refactor phase P3 (not a fix)
+- [ ] F49f — duplicate enums: bug fixed by FX-0 (2026-11-08); the duplicates remain, structural cleanup for refactor phase P3 (not a fix) **Update 2026-12-06 (spec docs/designs/fix-f49f.md, Option A):** P1 done on `fix/f49f` (owner approved phase f49f-p1): one `AsrMadhab` type, dead setters and extensions removed, characterization test added; PR not opened yet; device checks D1-D4 NOT run. P2 (method enum fold) still needs "approve phase f49f-p2"
 - [x] F52p — already fixed: both engines map `proportional` to MWL since f9f23ad (2026-11-08); verified in source only
 
 ---

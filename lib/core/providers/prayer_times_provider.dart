@@ -507,22 +507,6 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState> {
     if (_prefs == null) return AsrMadhab.shafi;
     return asrMadhabFromPref(_prefs!.getString('asr_madhab'));
   }
-
-  /// Save calculation method
-  Future<void> setCalculationMethod(CalculationMethod method) async {
-    if (_prefs != null) {
-      await _prefs!.setString('calculation_method', method.name);
-      await _loadSettingsAndPrayerTimes();
-    }
-  }
-
-  /// Save Asr Madhab
-  Future<void> setAsrMadhab(AsrMadhab madhab) async {
-    if (_prefs != null) {
-      await _prefs!.setString('asr_madhab', madhab.name);
-      await _loadSettingsAndPrayerTimes();
-    }
-  }
 }
 
 /// Provider for prayer times service

@@ -21,7 +21,7 @@ import '../../core/utils/pre_prayer_reminder.dart';
 import '../../core/utils/pre_prayer_reminder_labels.dart';
 import 'adhan_calculation_method.dart';
 import 'asr_madhab_dialog.dart';
-import 'asr_madhab_selection.dart';
+import '../../core/models/prayer_settings.dart';
 import 'calculation_method_dialog.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {

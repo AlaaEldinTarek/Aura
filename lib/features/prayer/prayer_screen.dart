@@ -31,7 +31,7 @@ import '../../core/widgets/desktop_location_dialog.dart';
 import '../settings/calculation_method_dialog.dart';
 import '../settings/asr_madhab_dialog.dart';
 import '../settings/adhan_calculation_method.dart';
-import '../settings/asr_madhab_selection.dart';
+import '../../core/models/prayer_settings.dart';
 import '../../core/utils/haptic_feedback.dart' as haptic;
 import '../../core/utils/prayer_time_rules.dart';
 import '../../core/providers/daily_prayer_status_provider.dart';
