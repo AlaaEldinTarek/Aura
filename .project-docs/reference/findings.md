@@ -441,8 +441,8 @@ Check only when a phase touches the area:
   visible after midnight until the app process restarts.
 - **(c) Inline EN/AR strings** (title, tabs, header) — **Tag: fix track, LOW.**
 - **(d) Dead code** — **Tag: P6.** `AzkarState.totalSessions` is written (`_onSessionComplete`) but never read;
-  `AzkarNotifier.resetDay` has no callers. **Part FIXED 2026-12-01: `resetDay` removed on `fix/p6-dead-routes` (PR #187, MERGED 2026-12-01). `totalSessions` NOT removed: it is saved in the Azkar JSON (`azkar.dart:252, :267`), so removing it changes stored data and needs its own approved spec.**
-- Backlog (UNVERIFIED): `totalSessions` also grows on every un-tick/re-tick of the last item; deprecated
+  `AzkarNotifier.resetDay` has no callers. **Part FIXED 2026-12-01: `resetDay` removed on `fix/p6-dead-routes` (PR #187, MERGED 2026-12-01). `totalSessions` removed 2026-12-06 on `fix/f42d` (spec docs/designs/fix-f42d.md, Option A; legacy JSON key ignored on load, no migration; unit-tested, device checks D1-D4 NOT run).**
+- Backlog: ~~`totalSessions` also grows on every un-tick/re-tick~~ moot, the field is gone (F42d); deprecated
   `withOpacity`.
 - Contract doc gap — **RESOLVED 2026-11-07**: `azkar_state` / `azkar_streak_date` added to prefs-keys.md.
 

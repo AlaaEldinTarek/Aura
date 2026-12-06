@@ -14,7 +14,7 @@ Verified against code 2026-11-07 (reference/2026-11-07_DRIFT_REPORT.md). Folder 
 ## Azkar
 - `lib/features/azkar/`, route `/azkar`; `core/models/azkar.dart`, `core/providers/azkar_provider.dart`.
 - Morning / Evening tabs, 12 + 12 items hard-coded in `AzkarData`; tap toggles done (`repeatCount` shown as "×N", no
-  counter). Local only: `azkar_state` (done ids per day, `streakCount`, `totalSessions`) + `azkar_streak_date`. No
+  counter). Local only: `azkar_state` (done ids per day, `streakCount`; the old `totalSessions` key was removed in F42d and is ignored when found in saved data) + `azkar_streak_date`. No
   Firestore, notifications or achievements. Issues: F42.
 - Native post-prayer azkar (lock-screen) is separate: `AzkarFullScreenActivity` (notifications-native.md).
 
