@@ -93,101 +93,52 @@ AsrMadhab asrMadhabFromPref(String? value) {
   return AsrMadhab.shafi;
 }
 
-/// Madhab (school of thought) for Asr prayer calculation
+/// Madhab (school of thought) for Asr prayer calculation.
+///
+/// One type for the whole app (F49f). The case name (`shafi`, `hanafi`) is what
+/// native receives as `prayer_asr_madhab`; [value] is what the settings screens
+/// store in the `asr_madhab` pref ('Shafi' / 'Hanafi').
 enum AsrMadhab {
-  /// Shafi school (earlier Asr time)
-  shafi,
+  shafi(
+    value: 'Shafi',
+    nameEn: 'Shafi (Maliki, Shafi, Ja\'fari, Hanbali)',
+    nameAr: 'شافعي (مالكي، شافعي، جعفري، حنبلي)',
+    description: 'Asr prayer time when the shadow of an object is equal to its length',
+    descriptionAr: 'وقت صلاة العصر عندما يكون طول الظل مساوياً لطول الجسم',
+  ),
+  hanafi(
+    value: 'Hanafi',
+    nameEn: 'Hanafi',
+    nameAr: 'حنفي',
+    description: 'Asr prayer time when the shadow of an object is twice its length',
+    descriptionAr: 'وقت صلاة العصر عندما يكون طول الظل ضعف طول الجسم',
+  );
 
-  /// Hanafi school (later Asr time)
-  hanafi,
-}
+  final String value;
+  final String nameEn;
+  final String nameAr;
+  final String description;
+  final String descriptionAr;
 
-/// Extension to get display name for calculation method
-extension CalculationMethodExtension on CalculationMethod {
-  String get displayName {
-    switch (this) {
-      case CalculationMethod.muslimWorldLeague:
-        return 'Muslim World League';
-      case CalculationMethod.isna:
-        return 'ISNA (North America)';
-      case CalculationMethod.egyptian:
-        return 'Egyptian';
-      case CalculationMethod.makkah:
-        return 'Makkah (Umm Al-Qura)';
-      case CalculationMethod.karachi:
-        return 'Karachi (University)';
-      case CalculationMethod.tehran:
-        return 'Tehran (Institute of Geophysics)';
-      case CalculationMethod.kuwait:
-        return 'Kuwait';
-      case CalculationMethod.fixedAngle:
-        return 'Fixed Angle (12°)';
-      case CalculationMethod.proportional:
-        return 'Proportional';
-      case CalculationMethod.qatar:
-        return 'Qatar';
-      case CalculationMethod.dubai:
-        return 'Dubai';
-      case CalculationMethod.turkey:
-        return 'Turkey';
-      case CalculationMethod.singapore:
-        return 'Singapore';
-      case CalculationMethod.moonsightingCommittee:
-        return 'Moonsighting Committee';
+  const AsrMadhab({
+    required this.value,
+    required this.nameEn,
+    required this.nameAr,
+    required this.description,
+    required this.descriptionAr,
+  });
+
+  String getLocalizedName(bool isArabic, {bool showDescription = false}) {
+    if (showDescription) {
+      return isArabic ? descriptionAr : description;
     }
+    return isArabic ? nameAr : nameEn;
   }
 
-  String get displayNameAr {
-    switch (this) {
-      case CalculationMethod.muslimWorldLeague:
-        return 'رابطة العالم الإسلامي';
-      case CalculationMethod.isna:
-        return 'أمريكا الشمالية (ISNA)';
-      case CalculationMethod.egyptian:
-        return 'المصري العام';
-      case CalculationMethod.makkah:
-        return 'مكة (أم القرى)';
-      case CalculationMethod.karachi:
-        return 'كاراشي (جامعة)';
-      case CalculationMethod.tehran:
-        return 'طهران (معهد الجيوفيزياء)';
-      case CalculationMethod.kuwait:
-        return 'الكويت';
-      case CalculationMethod.fixedAngle:
-        return 'زاوية ثابتة (12°)';
-      case CalculationMethod.proportional:
-        return 'نسبي';
-      case CalculationMethod.qatar:
-        return 'قطر';
-      case CalculationMethod.dubai:
-        return 'دبي';
-      case CalculationMethod.turkey:
-        return 'تركيا';
-      case CalculationMethod.singapore:
-        return 'سنغافورة';
-      case CalculationMethod.moonsightingCommittee:
-        return 'لجنة الرؤية';
-    }
-  }
-}
-
-/// Extension to get display name for Asr Madhab
-extension AsrMadhabExtension on AsrMadhab {
-  String get displayName {
-    switch (this) {
-      case AsrMadhab.shafi:
-        return 'Shafi (Standard)';
-      case AsrMadhab.hanafi:
-        return 'Hanafi (Later)';
-    }
-  }
-
-  String get displayNameAr {
-    switch (this) {
-      case AsrMadhab.shafi:
-        return 'الشافعي (المبكر)';
-      case AsrMadhab.hanafi:
-        return 'الحنفي (المؤخر)';
-    }
+  static AsrMadhab fromValue(String value) {
+    return AsrMadhab.values.firstWhere(
+      (madhab) => madhab.value == value,
+      orElse: () => AsrMadhab.shafi,
+    );
   }
 }

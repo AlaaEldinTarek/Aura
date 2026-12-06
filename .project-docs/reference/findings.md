@@ -582,6 +582,7 @@ Check only when a phase touches the area:
   `asrMadhabFromPref`; F36a closed). **The duplicate enums still exist** (`enum AsrMadhab` in `asr_madhab_selection.dart:4` and
   `prayer_settings.dart:97`; `AdhanCalculationMethod` vs `CalculationMethod`), so what remains is a structural cleanup for
   refactor phase P3, not a fix-track item.
+  **Status 2026-12-06 (Option A, docs/designs/fix-f49f.md): P1 DONE on `fix/f49f`: the UI `AsrMadhab` merged into the core one (one type; `asr_madhab_selection.dart` deleted), the dead `setCalculationMethod` / `setAsrMadhab` and the unused display extensions removed; pinned by `test/core/models/prayer_settings_pref_test.dart` (stored values, native names, EN/AR strings; green before and after); device checks D1-D4 NOT run. P2 (fold `AdhanCalculationMethod` into `CalculationMethod`) NOT approved, not started.**
 - **(g) Contract doc error** — `contracts/prefs-keys.md` listed `aura_prefs` as holding "custom adhan" and
   `aura_silent_mode.silent_mode_enabled` as native-only; code shows custom adhan is in memory only and the flag has
   no writer. **Corrected in `contracts/prefs-keys.md` in the settings EGM commit (2026-11-07).**
