@@ -8,7 +8,9 @@ int _streakFromRecords(List<PrayerRecord> records) {
   final Map<String, Set<String>> prayersByDay = {};
   for (final record in records) {
     if (record.status != PrayerStatus.onTime &&
-        record.status != PrayerStatus.late) continue;
+        record.status != PrayerStatus.late) {
+      continue;
+    }
     final dayKey =
         '${record.date.year}-${record.date.month}-${record.date.day}';
     prayersByDay.putIfAbsent(dayKey, () => {}).add(record.prayerName);

@@ -84,11 +84,11 @@ class _EventCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
         border: Border.all(
           color: item.daysUntil <= 7
-              ? badgeColor.withOpacity(0.35)
+              ? badgeColor.withValues(alpha: 0.35)
               : (AppConstants.border(isDark)),
         ),
         boxShadow: item.daysUntil <= 7
-            ? [BoxShadow(color: badgeColor.withOpacity(0.08), blurRadius: 8, offset: const Offset(0, 2))]
+            ? [BoxShadow(color: badgeColor.withValues(alpha: 0.08), blurRadius: 8, offset: const Offset(0, 2))]
             : null,
       ),
       child: Padding(
@@ -109,7 +109,7 @@ class _EventCard extends StatelessWidget {
                   height: chipSz,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: badgeColor.withOpacity(0.14),
+                    color: badgeColor.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
                   ),
                   child: Text(
@@ -147,9 +147,9 @@ class _EventCard extends StatelessWidget {
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: ts.scale(10.0), vertical: ts.scale(5.0)),
                   decoration: BoxDecoration(
-                    color: badgeColor.withOpacity(0.12),
+                    color: badgeColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: badgeColor.withOpacity(0.4)),
+                    border: Border.all(color: badgeColor.withValues(alpha: 0.4)),
                   ),
                   child: Text(
                     _countdownText(),

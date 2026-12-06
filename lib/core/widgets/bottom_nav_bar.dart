@@ -43,7 +43,7 @@ class AuraBottomNavBar extends ConsumerWidget {
         color: AppConstants.surface(isDark),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha: 0.1),
             blurRadius: 10,
             offset: const Offset(0, -2),
           ),
@@ -196,7 +196,7 @@ class AuraBottomNavBar extends ConsumerWidget {
                   margin: EdgeInsets.only(top: ts.scale(1.0)),
                   padding: EdgeInsets.symmetric(horizontal: ts.scale(4.0)),
                   decoration: BoxDecoration(
-                    color: AppConstants.warning.withOpacity(0.2),
+                    color: AppConstants.warning.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(

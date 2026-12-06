@@ -82,7 +82,6 @@ class _TutorialOverlayState extends State<TutorialOverlay>
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final step = widget.steps[widget.currentIndex];
     final isLast = widget.currentIndex == widget.steps.length - 1;
     // Measure in the overlay the tour is drawn in (F64): on desktop that is
@@ -128,7 +127,7 @@ class _TutorialOverlayState extends State<TutorialOverlay>
               builder: (_, __) => CustomPaint(
                 painter: _OverlayPainter(
                   targetRect: targetRect,
-                  overlayColor: Colors.black.withOpacity(0.75),
+                  overlayColor: Colors.black.withValues(alpha: 0.75),
                   borderColor: primary,
                   radius: 20,
                   pulse: _pulseAnim.value,
@@ -155,7 +154,7 @@ class _TutorialOverlayState extends State<TutorialOverlay>
                 borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.3),
+                    color: Colors.black.withValues(alpha: 0.3),
                     blurRadius: 20,
                     offset: const Offset(0, 8),
                   ),
@@ -235,12 +234,19 @@ class _OverlayPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // The frame sits 4 px outside the target. A target that spans the full
+    // width (nav bar, tab bars, stats row) would push the border past the
+    // screen edge and clip it, so keep the frame inside the screen.
+    var frame = targetRect.inflate(4);
+    final clamped = frame.intersect((Offset.zero & size).deflate(3));
+    if (clamped.width > 0 && clamped.height > 0) frame = clamped;
+
     // ── 1. Dark overlay with clear cutout ────────────────────────────────────
     canvas.saveLayer(Rect.fromLTWH(0, 0, size.width, size.height), Paint());
     canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height),
         Paint()..color = overlayColor);
     canvas.drawRRect(
-      RRect.fromRectAndRadius(targetRect.inflate(4), Radius.circular(radius)),
+      RRect.fromRectAndRadius(frame, Radius.circular(radius)),
       Paint()..blendMode = BlendMode.clear,
     );
     canvas.restore();
@@ -249,7 +255,7 @@ class _OverlayPainter extends CustomPainter {
 
     // ── 2. Solid border ───────────────────────────────────────────────────────
     canvas.drawRRect(
-      RRect.fromRectAndRadius(targetRect.inflate(4), Radius.circular(radius)),
+      RRect.fromRectAndRadius(frame, Radius.circular(radius)),
       Paint()
         ..color = borderColor
         ..style = PaintingStyle.stroke
@@ -262,11 +268,11 @@ class _OverlayPainter extends CustomPainter {
     if (pulse > 0.01) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          targetRect.inflate(4 + expand),
+          frame.inflate(expand),
           Radius.circular(radius + expand),
         ),
         Paint()
-          ..color = borderColor.withOpacity(opacity)
+          ..color = borderColor.withValues(alpha: opacity)
           ..style = PaintingStyle.stroke
           ..strokeWidth = (3.5 * (1 - pulse)).clamp(0.5, 3.5),
       );
@@ -305,9 +311,17 @@ void showTutorial({
             bool alreadyVisible = false;
             if (renderBox != null && renderBox.hasSize) {
               final offset = renderBox.localToGlobal(Offset.zero);
-              final screenSize = MediaQuery.sizeOf(nextContext);
+              final mq = MediaQuery.of(nextContext);
               final targetRect = offset & renderBox.size;
-              final screenRect = Offset.zero & screenSize;
+              // The bottom nav bar (65 px) and the system navigation inset
+              // sit on top of the page, so a target hidden behind them is
+              // not visible and the tour must scroll it into view.
+              final screenRect = Rect.fromLTRB(
+                0,
+                mq.viewPadding.top,
+                mq.size.width,
+                mq.size.height - mq.viewPadding.bottom - 65.0,
+              );
               alreadyVisible = targetRect.top >= screenRect.top &&
                   targetRect.bottom <= screenRect.bottom &&
                   targetRect.left >= screenRect.left &&

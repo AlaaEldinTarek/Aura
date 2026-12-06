@@ -11,6 +11,7 @@ import '../../core/widgets/bottom_nav_bar.dart';
 import '../../core/utils/haptic_feedback.dart' as app_haptic;
 import '../../core/utils/window_size.dart';
 import 'desktop_shell_layout.dart';
+import 'untracked_prayers_sheet.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/providers/preferences_provider.dart';
 import '../../core/providers/prayer_times_provider.dart';
@@ -75,7 +76,6 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
 
   // PageController for smooth page transitions
   final PageController _pageController = PageController();
-  bool _isPageViewDragging = false;
 
   // Back to exit functionality
   DateTime? _lastBackPressTime;
@@ -95,7 +95,7 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
       // Read prayer times BEFORE invalidating — both the after-midnight Fajr
       // snapshot and the untracked-prayer check need the pre-invalidation list.
       final resumePrayerTimes =
-          ref.read(prayerTimesProvider)?.prayerTimes ?? [];
+          ref.read(prayerTimesProvider).prayerTimes;
       final resumeFajrTime =
           resumePrayerTimes.where((p) => p.name == 'Fajr').firstOrNull?.time;
       _checkUntrackedPrayers(resumePrayerTimes);
@@ -131,7 +131,7 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
       _prayerSyncTimer = Timer.periodic(const Duration(seconds: 30), (_) {
         if (mounted) {
           final timerPrayerTimes =
-              ref.read(prayerTimesProvider)?.prayerTimes ?? [];
+              ref.read(prayerTimesProvider).prayerTimes;
           final timerFajrTime =
               timerPrayerTimes.where((p) => p.name == 'Fajr').firstOrNull?.time;
           ref
@@ -192,7 +192,7 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
       Future.delayed(
           const Duration(seconds: 3),
           () => _checkUntrackedPrayers(
-              ref.read(prayerTimesProvider)?.prayerTimes ?? []));
+              ref.read(prayerTimesProvider).prayerTimes));
 
       // Cold start: re-arm task reminders that an OEM app-freeze may have
       // cancelled while Aura was closed. Delay lets auth settle so the right
@@ -209,14 +209,14 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
       // Small delay lets prayerTimesProvider load so fajr time is available.
       Future.delayed(const Duration(seconds: 2), () {
         if (!mounted) return;
-        final pt = ref.read(prayerTimesProvider)?.prayerTimes ?? [];
+        final pt = ref.read(prayerTimesProvider).prayerTimes;
         final fajr = pt.where((p) => p.name == 'Fajr').firstOrNull?.time;
         _syncThenLoadPrayerStatus(fajr);
       });
     });
 
     // Listen for app shortcut navigation from native side (Android only)
-    if (!kIsWeb && Platform.isAndroid)
+    if (!kIsWeb && Platform.isAndroid) {
       _navigationChannel.setMethodCallHandler((call) async {
         if (call.method == 'navigateToTab') {
           // Notification / widget tap while the app is running (native also queues the pref for a cold start)
@@ -259,6 +259,7 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
           }
         }
       });
+    }
   }
 
   @override
@@ -359,7 +360,7 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
   Future<void> _syncThenLoadPrayerStatus(DateTime? fajrTime) async {
     try {
       final userId = ref.read(currentUserIdProvider);
-      if (userId != null && userId.isNotEmpty) {
+      if (userId.isNotEmpty) {
         await PrayerAlarmService.instance.syncNativePrayerStatuses(userId);
       }
     } catch (e) {
@@ -418,7 +419,6 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
     final migration = ref.read(guestMigrationProvider);
     if (!migration.isPending || migration.dialogShownThisSession) return;
     ref.read(guestMigrationProvider.notifier).markDialogShown();
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final count = migration.taskCount;
     if (!mounted) return;
     await showDialog<void>(
@@ -475,7 +475,8 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
       // Only prompt for prayers whose 20-min marking window has opened so the
       // sheet never races with canMarkPrayer on the Home / Prayer tabs.
       final pastPrayers = prayerTimes
-          .where((p) => p.name != 'Sunrise' && isPrayerTimeReached(p.name, prayerTimes))
+          .where((p) =>
+              p.name != 'Sunrise' && isPrayerTimeReached(p.name, prayerTimes))
           .toList();
       if (pastPrayers.isEmpty) return;
 
@@ -509,9 +510,6 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    // Mutable copy — rows are removed one-by-one as the user handles each prayer
-    final remaining = List<PrayerTime>.from(untrackedPrayers);
-
     _untrackedSheetOpen = true;
     showModalBottomSheet(
       context: context,
@@ -521,118 +519,19 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheetState) {
-          return Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment:
-                  isArabic ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[400],
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  isArabic ? 'صلوات لم تُسجَّل' : 'Untracked Prayers',
-                  style: theme.textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                  textAlign: isArabic ? TextAlign.right : TextAlign.left,
-                ),
-                Text(
-                  isArabic
-                      ? 'كيف أدّيت هذه الصلوات؟'
-                      : 'How did you perform these prayers?',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: isDark ? Colors.grey[400] : Colors.grey[600],
-                  ),
-                  textAlign: isArabic ? TextAlign.right : TextAlign.left,
-                ),
-                const SizedBox(height: 16),
-                ...remaining.map((prayer) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Row(
-                      children: [
-                        Text(
-                          isArabic ? prayer.nameAr : prayer.name,
-                          style: theme.textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w600),
-                        ),
-                        const Spacer(),
-                        ...[
-                          (
-                            'on_time',
-                            isArabic ? 'في وقتها' : 'On Time',
-                            AppConstants.primaryColor
-                          ),
-                          ('late', isArabic ? 'متأخر' : 'Late', Colors.orange),
-                          ('missed', isArabic ? 'فاتت' : 'Missed', Colors.red),
-                        ].map((option) {
-                          final (statusStr, label, color) = option;
-                          return Padding(
-                            padding: const EdgeInsets.only(left: 6),
-                            child: TextButton(
-                              onPressed: () async {
-                                setSheetState(() => remaining.remove(prayer));
-                                await _recordPrayerStatusFromNotification(
-                                    prayer.name, statusStr);
-                                // Auto-close when all prayers are handled
-                                if (remaining.isEmpty && ctx.mounted) {
-                                  Navigator.of(ctx).pop();
-                                  if (mounted) {
-                                    ScaffoldMessenger.of(context)
-                                        .showSnackBar(SnackBar(
-                                      content: Text(isArabic
-                                          ? '✅ أحسنت! جميع الصلوات مسجّلة'
-                                          : '✅ All caught up!'),
-                                      duration: const Duration(seconds: 2),
-                                      behavior: SnackBarBehavior.floating,
-                                    ));
-                                  }
-                                }
-                              },
-                              style: TextButton.styleFrom(
-                                foregroundColor: color,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 6),
-                                minimumSize: Size.zero,
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              ),
-                              child: Text(label,
-                                  style: AppTypography.caption
-                                      .copyWith(fontWeight: FontWeight.w600)),
-                            ),
-                          );
-                        }),
-                      ],
-                    ),
-                  );
-                }),
-                const SizedBox(height: 8),
-                Align(
-                  alignment:
-                      isArabic ? Alignment.centerLeft : Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: () => Navigator.of(ctx).pop(),
-                    child: Text(
-                      isArabic ? 'لاحقاً' : 'Later',
-                      style:
-                          AppTypography.bodyM.copyWith(color: Colors.grey[600]),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
+      builder: (ctx) => UntrackedPrayersSheet(
+        prayers: untrackedPrayers,
+        onRecord: _recordPrayerStatusFromNotification,
+        onAllHandled: () {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(isArabic
+                  ? '✅ أحسنت! جميع الصلوات مسجّلة'
+                  : '✅ All caught up!'),
+              duration: const Duration(seconds: 2),
+              behavior: SnackBarBehavior.floating,
+            ));
+          }
         },
       ),
     ).whenComplete(() {
@@ -650,7 +549,8 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
 
   Future<void> _setCurrentRoute(String route) async {
     try {
-      await _navigationChannel.invokeMethod('setCurrentRoute', {'route': route});
+      await _navigationChannel
+          .invokeMethod('setCurrentRoute', {'route': route});
     } catch (e) {
       debugPrint('🧭 setCurrentRoute failed: $e');
     }
@@ -739,16 +639,10 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
   ) async {
     try {
       // Clear reminder mode so notification returns to normal
-      const bgChannel = MethodChannel('com.aura.hala/background_service');
       const alarmChannel = MethodChannel('com.aura.hala/prayer_alarms');
 
-      // 1. Clear reminder active flag (notification goes back to normal)
-      final prefs = await SharedPreferences.getInstance();
       // We can't directly write native prefs, so schedule a new alarm
       // that will re-activate reminder mode after delayMinutes
-      final newTriggerTime = DateTime.now()
-          .add(Duration(minutes: delayMinutes))
-          .millisecondsSinceEpoch;
 
       // 2. Schedule a re-reminder alarm
       await alarmChannel.invokeMethod('scheduleReminderAlarm', {
@@ -1026,7 +920,7 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
           duration: _doubleTapDuration,
           behavior: SnackBarBehavior.floating,
           backgroundColor: isDark
-              ? AppConstants.getPrimary(isDark).withOpacity(0.95)
+              ? AppConstants.getPrimary(isDark).withValues(alpha: 0.95)
               : AppConstants.getPrimary(isDark),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
@@ -1084,7 +978,7 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
 
     final shell = PopScope(
       canPop: false,
-      onPopInvoked: (didPop) async {
+      onPopInvokedWithResult: (didPop, _) async {
         if (!didPop) await _onWillPop();
       },
       child: _isDesktop
@@ -1412,7 +1306,7 @@ class _DesktopSidebar extends ConsumerWidget {
     final isSelected = currentIndex == index;
     final textColor =
         isSelected ? primary : (AppConstants.textSecondary(isDark));
-    final itemBg = isSelected ? primary.withOpacity(0.13) : Colors.transparent;
+    final itemBg = isSelected ? primary.withValues(alpha: 0.13) : Colors.transparent;
     final icon = isSelected ? iconFilled : iconOutlined;
 
     if (collapsed) {

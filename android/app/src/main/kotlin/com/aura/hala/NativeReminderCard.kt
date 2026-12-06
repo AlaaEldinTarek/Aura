@@ -205,6 +205,8 @@ object NativeReminderCard {
             .setContentTitle(titleShown)
             .setContentText(bodyShown)
             .setCustomContentView(view)
+            .setColor(ThemedNotification.cardColor(context))
+            .setColorized(true)
             .setCustomBigContentView(view)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)

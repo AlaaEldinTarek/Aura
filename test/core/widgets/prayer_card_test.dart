@@ -100,7 +100,7 @@ void main() {
         ),
       ));
 
-      expect(find.text('Prayed'), findsOneWidget);
+      expect(find.text('I prayed'), findsOneWidget);
       expect(find.byIcon(Icons.check_circle_outline), findsOneWidget);
     });
 
@@ -180,7 +180,7 @@ void main() {
         ),
       ));
 
-      await tester.tap(find.text('Prayed'));
+      await tester.tap(find.text('I prayed'));
       expect(tapped, isTrue);
     });
   });

@@ -100,7 +100,6 @@
             android:name=".AzkarFullScreenActivity"
             android:exported="false"
             android:excludeFromRecents="true"
-            android:noHistory="true"
             android:showOnLockScreen="true"
             android:turnScreenOn="true"
             android:launchMode="singleTop"
@@ -171,6 +170,17 @@
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="prayer-countdown-timer"/>
+        </service>
+
+        <!-- Azkar notification host: foreground-service card so it takes the app colour and can be closed by the app -->
+        <service
+            android:name=".AzkarNotificationService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="post-prayer-azkar-card"/>
         </service>
 
         <!-- Silent Mode Receiver - Handles silent mode toggle from Adhan notification -->

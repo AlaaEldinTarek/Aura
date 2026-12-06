@@ -45,7 +45,7 @@ class PrayerTimeCard extends StatelessWidget {
         boxShadow: [
           if (isNext || isCurrent)
             BoxShadow(
-              color: _getPrayerColor(prayerTime.name, isDark).withOpacity(0.3),
+              color: _getPrayerColor(prayerTime.name, isDark).withValues(alpha: 0.3),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),
@@ -63,7 +63,7 @@ class PrayerTimeCard extends StatelessWidget {
               border: Border.all(
                 color: isSelected
                     ? Colors.white
-                    : Colors.white.withOpacity(0.3),
+                    : Colors.white.withValues(alpha: 0.3),
                 width: isSelected ? 2 : 1,
               ),
             ),
@@ -75,7 +75,7 @@ class PrayerTimeCard extends StatelessWidget {
                   width: ts.scale(32.0),
                   height: ts.scale(32.0),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
+                    color: Colors.white.withValues(alpha: 0.2),
                     shape: BoxShape.circle,
                   ),
                   child: Center(
@@ -117,7 +117,7 @@ class PrayerTimeCard extends StatelessWidget {
                     child: Container(
                       padding: EdgeInsets.symmetric(horizontal: ts.scale(6.0), vertical: ts.scale(2.0)),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.2),
+                        color: Colors.white.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -155,8 +155,8 @@ class PrayerTimeCard extends StatelessWidget {
     // Use Aura theme gradient (Primary Blue to Accent Cyan)
     if (isDark) {
       return [
-        AppConstants.getPrimary(isDark).withOpacity(0.8),
-        AppConstants.accentCyan.withOpacity(0.6),
+        AppConstants.getPrimary(isDark).withValues(alpha: 0.8),
+        AppConstants.accentCyan.withValues(alpha: 0.6),
       ];
     } else {
       return [

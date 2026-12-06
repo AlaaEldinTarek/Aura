@@ -35,7 +35,6 @@ class _PreferenceScreenState extends ConsumerState<PreferenceScreen> {
 
   static const int _totalSteps = 5;
 
-  bool get _isAr => _language == 'ar';
 
   // ── Carousel content per mode ─────────────────────────────────────────────
   List<_Slide> get _slides {
@@ -43,9 +42,9 @@ class _PreferenceScreenState extends ConsumerState<PreferenceScreen> {
     switch (_mode) {
       case AppMode.prayerOnly:
         return [
-          _Slide(
+          const _Slide(
             emoji: '🕌',
-            color: const Color(0xFF1565C0),
+            color: Color(0xFF1565C0),
             titleKey: 'onboarding_slide_prayer_1_title',
             subtitleKey: 'onboarding_slide_prayer_1_sub',
             features: [
@@ -54,9 +53,9 @@ class _PreferenceScreenState extends ConsumerState<PreferenceScreen> {
               _Feature('🔔', 'onboarding_slide_prayer_1_f3'),
             ],
           ),
-          _Slide(
+          const _Slide(
             emoji: '📿',
-            color: const Color(0xFF00695C),
+            color: Color(0xFF00695C),
             titleKey: 'onboarding_slide_prayer_2_title',
             subtitleKey: 'onboarding_slide_prayer_2_sub',
             features: [
@@ -65,9 +64,9 @@ class _PreferenceScreenState extends ConsumerState<PreferenceScreen> {
               _Feature('🌙', 'onboarding_slide_prayer_2_f3'),
             ],
           ),
-          _Slide(
+          const _Slide(
             emoji: '📊',
-            color: const Color(0xFF6A1B9A),
+            color: Color(0xFF6A1B9A),
             titleKey: 'onboarding_slide_prayer_3_title',
             subtitleKey: 'onboarding_slide_prayer_3_sub',
             features: [
@@ -80,9 +79,9 @@ class _PreferenceScreenState extends ConsumerState<PreferenceScreen> {
 
       case AppMode.tasksOnly:
         return [
-          _Slide(
+          const _Slide(
             emoji: '✅',
-            color: const Color(0xFF2E7D32),
+            color: Color(0xFF2E7D32),
             titleKey: 'onboarding_slide_tasks_1_title',
             subtitleKey: 'onboarding_slide_tasks_1_sub',
             features: [
@@ -91,9 +90,9 @@ class _PreferenceScreenState extends ConsumerState<PreferenceScreen> {
               _Feature('📌', 'onboarding_slide_tasks_1_f3'),
             ],
           ),
-          _Slide(
+          const _Slide(
             emoji: '🎯',
-            color: const Color(0xFFE65100),
+            color: Color(0xFFE65100),
             titleKey: 'onboarding_slide_tasks_2_title',
             subtitleKey: 'onboarding_slide_tasks_2_sub',
             features: [
@@ -102,9 +101,9 @@ class _PreferenceScreenState extends ConsumerState<PreferenceScreen> {
               _Feature('⏱️', 'onboarding_slide_tasks_2_f3'),
             ],
           ),
-          _Slide(
+          const _Slide(
             emoji: '🏆',
-            color: const Color(0xFF6A1B9A),
+            color: Color(0xFF6A1B9A),
             titleKey: 'onboarding_slide_tasks_3_title',
             subtitleKey: 'onboarding_slide_tasks_3_sub',
             features: [
@@ -123,14 +122,14 @@ class _PreferenceScreenState extends ConsumerState<PreferenceScreen> {
             titleKey: 'onboarding_slide_full_1_title',
             subtitleKey: 'onboarding_slide_full_1_sub',
             features: [
-              _Feature('🕌', 'onboarding_slide_full_1_f1'),
-              _Feature('✅', 'onboarding_slide_full_1_f2'),
-              _Feature('🏆', 'onboarding_slide_full_1_f3'),
+              const _Feature('🕌', 'onboarding_slide_full_1_f1'),
+              const _Feature('✅', 'onboarding_slide_full_1_f2'),
+              const _Feature('🏆', 'onboarding_slide_full_1_f3'),
             ],
           ),
-          _Slide(
+          const _Slide(
             emoji: '🌅',
-            color: const Color(0xFFE65100),
+            color: Color(0xFFE65100),
             titleKey: 'onboarding_slide_full_2_title',
             subtitleKey: 'onboarding_slide_full_2_sub',
             features: [
@@ -139,9 +138,9 @@ class _PreferenceScreenState extends ConsumerState<PreferenceScreen> {
               _Feature('🎯', 'onboarding_slide_full_2_f3'),
             ],
           ),
-          _Slide(
+          const _Slide(
             emoji: '📈',
-            color: const Color(0xFF2E7D32),
+            color: Color(0xFF2E7D32),
             titleKey: 'onboarding_slide_full_3_title',
             subtitleKey: 'onboarding_slide_full_3_sub',
             features: [
@@ -222,15 +221,21 @@ class _PreferenceScreenState extends ConsumerState<PreferenceScreen> {
         isMounted: () => mounted,
       );
       if (mounted) {
-        final ctx = context;
-        ctx.findAncestorStateOfType<State>(); // ensure context valid
         await ref.read(themeModeProvider.notifier).setThemeMode(_theme);
         await ref.read(appModeProvider.notifier).setMode(_mode);
         await ref.read(firstLaunchProvider.notifier).setFirstLaunch(false);
         await RatingService.instance.recordInstallDateIfNeeded();
         // Request notification permission now — user has context after onboarding
         if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
-          await Permission.notification.request();
+          // On Android 13+ this can collide with another permission request
+          // (the location prompt) and never answer, which left the button
+          // spinning forever. Give up after a few seconds and carry on.
+          await Permission.notification
+              .request()
+              .timeout(
+                const Duration(seconds: 5),
+                onTimeout: () => PermissionStatus.denied,
+              );
         }
         // result: true tells a waiting Login (guest flow) that onboarding
         // finished, so it keeps guest mode (F41a).
@@ -294,12 +299,23 @@ class _PreferenceScreenState extends ConsumerState<PreferenceScreen> {
                     selected: _language,
                     onSelect: (v) {
                       setState(() => _language = v);
-                      context.setLocale(Locale(v));
+                      // Switch the whole app now (locale + provider), so the next
+                      // onboarding pages are Arabic / right-to-left right away (F61).
+                      applyAppLanguage(
+                        v,
+                        setLocale: context.setLocale,
+                        setLanguage: ref.read(languageProvider.notifier).setLanguage,
+                        isMounted: () => mounted,
+                      );
                     },
                   ),
                   _ThemeStep(
                     selected: _theme,
-                    onSelect: (v) => setState(() => _theme = v),
+                    onSelect: (v) {
+                      setState(() => _theme = v);
+                      // Apply the theme right away so the user sees it on the next pages.
+                      ref.read(themeModeProvider.notifier).setThemeMode(v);
+                    },
                   ),
                   _ModeStep(
                     selected: _mode,
@@ -712,17 +728,17 @@ class _ModeStep extends StatelessWidget {
         subKey: 'onboarding_mode_full_sub',
         badgeKey: 'onboarding_mode_full_badge',
       ),
-      _ModeOpt(
+      const _ModeOpt(
         mode: AppMode.prayerOnly,
         emoji: '🕌',
-        color: const Color(0xFF1565C0),
+        color: Color(0xFF1565C0),
         labelKey: 'onboarding_mode_prayer_label',
         subKey: 'onboarding_mode_prayer_sub',
       ),
-      _ModeOpt(
+      const _ModeOpt(
         mode: AppMode.tasksOnly,
         emoji: '✅',
-        color: const Color(0xFF2E7D32),
+        color: Color(0xFF2E7D32),
         labelKey: 'onboarding_mode_tasks_label',
         subKey: 'onboarding_mode_tasks_sub',
       ),
