@@ -13,7 +13,7 @@ widgets, the foreground service and desktop timers. Edit it carefully (CLAUDE.md
 | File | Public providers / types | Main public methods |
 | --- | --- | --- |
 | `auth_provider.dart` | `firestoreServiceProvider`, `sharedPreferencesServiceProvider`, `authServiceProvider`, `authStateProvider` (stream), `AuthStateNotifier` / `authStateNotifierProvider`, `isLoggedInProvider`, `currentUserProvider` | `signInWithEmail`, `signUpWithEmail`, `signInWithGoogle`, `signOut`, `sendPasswordResetEmail` |
-| `prayer_times_provider.dart` | `PrayerTimesState`, `PrayerTimesNotifier` / `prayerTimesProvider`, `prayerTimesServiceProvider`, `locationServiceProvider` | `loadPrayerTimes(date, {method, madhab})`, `updateNextPrayer()`, `setCalculationMethod`, `setAsrMadhab` |
+| `prayer_times_provider.dart` | `PrayerTimesState`, `PrayerTimesNotifier` / `prayerTimesProvider`, `prayerTimesServiceProvider`, `locationServiceProvider` | `loadPrayerTimes(date, {method, madhab})`, `setCalculationMethod`, `setAsrMadhab` |
 | `daily_prayer_status_provider.dart` | `DailyPrayerStatus`, `DailyPrayerStatusNotifier` / `dailyPrayerStatusProvider` | `computeEffectiveToday`, `load`, `loadMonth`, `markDate` / `unmarkDate`, `markToday` / `unmarkToday`, `updatePrayer` / `removePrayer`, `startLiveSync` / `stopLiveSync` |
 | `preferences_provider.dart` | Notifier + provider pairs: theme mode, language, first launch, guest mode, vibration (enabled / simplified), silent mode (enabled / duration), dynamic color, task notifications, Jumu'ah reminder, task reminder minutes, app mode, prayer tracking, daily summary time; `AppMode` enum; `tabNavigationProvider` (-1), `showTutorialProvider` | one setter each (`setThemeMode`, `setLanguage`, `setEnabled`, `setMinutes`, `setMode`, `setTime`, …) |
 | `task_provider.dart` | `taskServiceProvider`, `currentUserIdProvider`, `tasksProvider` (family by `TaskFilterParams`), `allTasksProvider`, `taskWidgetSyncProvider`, `taskStatisticsProvider`, `todayTasksProvider`, `upcomingTasksProvider`, `highPriorityTasksProvider`, `TaskFilterParams` | — (stream / derived) |
@@ -48,7 +48,7 @@ widgets, the foreground service and desktop timers. Edit it carefully (CLAUDE.md
   occurrence (`nextOccurrences`) → post-prayer checks (`postChecksToSchedule`, never cancelled). Task digest → prayer-record
   cleanup run after them once per wall-clock day (`_lastDailyEffectsDate`).
 - **Day transition**: a 1-minute timer (`_quickUpdateNextPrayer`) only flips next/current flags. A full
-  `loadPrayerTimes` runs when the next prayer falls on a later date. `updateNextPrayer` reloads for the next prayer's date.
+  `loadPrayerTimes` runs when the next prayer falls on a later date.
   On desktop, a wall-clock gap of more than 3 min (sleep) re-runs `DesktopPrayerScheduler.schedulePrayerTimers`.
 - **Platform split**: `_isDesktop` (Windows/macOS/Linux) uses the desktop services. Every other platform uses the
   Android-native paths (`PrayerAlarmService`, `BackgroundServiceManager`).
