@@ -9,6 +9,7 @@ import 'dhikr_service.dart';
 import 'task_service.dart';
 import 'wird_marker_service.dart';
 import 'wird_service.dart';
+import '../utils/firestore_read_log.dart';
 
 /// The Wird achievements the marker values qualify for. [khatmaCount] and
 /// [pages] come from `WirdMarkerService.khatmaCountLocal` and `progressTotalLocal`.
@@ -132,6 +133,7 @@ class AchievementService {
           .doc(userId)
           .collection('achievements')
           .get();
+      FirestoreReadLog.note('achievement.getEarnedAchievements', snapshot.docs.length);
 
       return snapshot.docs.map((doc) {
         final data = doc.data();
@@ -167,6 +169,7 @@ class AchievementService {
             .doc(userId)
             .collection('achievements')
             .get();
+        FirestoreReadLog.note('achievement.checkJuzAchievements', snapshot.docs.length);
         return snapshot.docs.map((doc) {
           final data = doc.data();
           return data['id'] as String? ?? doc.id;
@@ -181,6 +184,7 @@ class AchievementService {
   /// Returns the list of newly earned achievements this call.
   Future<List<Achievement>> checkAndAward({required String userId}) async {
     if (userId == 'guest_user') return [];
+    FirestoreReadLog.start('checkAndAward');
     final newlyEarned = <Achievement>[];
 
     try {
@@ -189,6 +193,7 @@ class AchievementService {
           .doc(userId)
           .collection('achievements')
           .get();
+      FirestoreReadLog.note('achievement.checkAndAward', earnedSnapshot.docs.length);
 
       final earnedIds = earnedSnapshot.docs.map((doc) {
         final data = doc.data();
