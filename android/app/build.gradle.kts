@@ -42,7 +42,8 @@ android {
 
     defaultConfig {
         applicationId = "com.aura.hala"
-        minSdk = flutter.minSdkVersion
+        // MIN-1 (docs/designs/raise-min-sdk.md): Android 10, the oldest version the owner tests.
+        minSdk = 29
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
