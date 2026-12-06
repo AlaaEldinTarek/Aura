@@ -10,6 +10,7 @@ import '../models/prayer_record.dart' show getCurrentUserId;
 import 'notification_service.dart';
 import 'desktop_notification_service.dart';
 import 'achievement_service.dart';
+import '../utils/firestore_read_log.dart';
 
 class TaskService {
   TaskService._();
@@ -257,6 +258,7 @@ class TaskService {
           .orderBy('createdAt', descending: true)
           .limit(limit)
           .get();
+      FirestoreReadLog.note('task.getTasksOnce', snapshot.docs.length);
 
       final tasks = snapshot.docs.map((doc) => Task.fromFirestore(doc)).toList();
       for (final task in tasks) {
