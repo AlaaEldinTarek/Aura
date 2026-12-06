@@ -81,10 +81,9 @@ class AzkarNotifier extends StateNotifier<AzkarState> {
     final lastDate = prefs.getString(_kStreakDateKey) ?? '';
 
     int streak = state.streakCount;
-    int sessions = state.totalSessions + 1;
 
     if (lastDate == today) {
-      // Already counted today — just increment sessions if not already done
+      // Already counted today — streak unchanged
     } else {
       final yesterday = _yesterdayKey();
       if (lastDate == yesterday) {
@@ -97,7 +96,7 @@ class AzkarNotifier extends StateNotifier<AzkarState> {
       await prefs.setString(_kStreakDateKey, today);
     }
 
-    state = state.copyWith(streakCount: streak, totalSessions: sessions);
+    state = state.copyWith(streakCount: streak);
   }
 
   static String _yesterdayKey() {
@@ -113,7 +112,6 @@ class AzkarNotifier extends StateNotifier<AzkarState> {
       completedEvening: {},
       dateKey: today,
       streakCount: state.streakCount,
-      totalSessions: state.totalSessions,
     );
     _save();
   }

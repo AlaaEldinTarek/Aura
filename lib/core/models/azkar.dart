@@ -201,14 +201,12 @@ class AzkarState {
   final Set<String> completedEvening;
   final String dateKey;
   final int streakCount;
-  final int totalSessions;
 
   const AzkarState({
     required this.completedMorning,
     required this.completedEvening,
     required this.dateKey,
     required this.streakCount,
-    required this.totalSessions,
   });
 
   bool get isMorningComplete =>
@@ -232,14 +230,12 @@ class AzkarState {
     Set<String>? completedEvening,
     String? dateKey,
     int? streakCount,
-    int? totalSessions,
   }) {
     return AzkarState(
       completedMorning: completedMorning ?? this.completedMorning,
       completedEvening: completedEvening ?? this.completedEvening,
       dateKey: dateKey ?? this.dateKey,
       streakCount: streakCount ?? this.streakCount,
-      totalSessions: totalSessions ?? this.totalSessions,
     );
   }
 
@@ -248,7 +244,6 @@ class AzkarState {
         'completedEvening': completedEvening.toList(),
         'dateKey': dateKey,
         'streakCount': streakCount,
-        'totalSessions': totalSessions,
       };
 
   factory AzkarState.fromJson(Map<String, dynamic> json, String todayKey) {
@@ -263,7 +258,6 @@ class AzkarState {
           : {},
       dateKey: todayKey,
       streakCount: json['streakCount'] as int? ?? 0,
-      totalSessions: json['totalSessions'] as int? ?? 0,
     );
   }
 
@@ -274,7 +268,6 @@ class AzkarState {
       completedEvening: {},
       dateKey: today,
       streakCount: 0,
-      totalSessions: 0,
     );
   }
 

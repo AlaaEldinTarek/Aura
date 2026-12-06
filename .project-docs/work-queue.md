@@ -68,7 +68,7 @@
 - [x] F32e — PR #186 MERGED, 2026-12-01; spec docs/designs/fix-p6-unused-screens.md; full `flutter test` 1044 pass, analyze 401 issues / 0 errors
 - [x] F40c — PR #186 MERGED (same PR as F32e)
 - [x] F41d — PR #186 MERGED (same PR as F32e)
-- [ ] F42d — part done: `AzkarNotifier.resetDay` removed, PR #187 MERGED, 2026-12-01; `AzkarState.totalSessions` NOT touched (saved in the Azkar JSON; needs its own approved spec)
+- [x] F42d — `AzkarNotifier.resetDay` removed (PR #187 MERGED, 2026-12-01); `AzkarState.totalSessions` removed 2026-12-06 on `fix/f42d` (Option A, owner approved phase f42d; spec docs/designs/fix-f42d.md; PR not opened yet); `flutter analyze` and full `flutter test` results in the PR; device checks D1-D4 NOT run
 - [x] F45c — PR #186 MERGED (same PR as F32e)
 - [x] F46c — ModeSelectionScreen and the /mode_selection route removed: PR #187 MERGED, 2026-12-01; spec docs/designs/fix-p6-dead-routes.md; full `flutter test` 1044 pass, analyze 413 issues / 0 errors
 - [x] F47e — PR #186 MERGED (same PR as F32e)
