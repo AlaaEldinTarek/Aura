@@ -441,8 +441,8 @@ Check only when a phase touches the area:
   visible after midnight until the app process restarts.
 - **(c) Inline EN/AR strings** (title, tabs, header) — **Tag: fix track, LOW.**
 - **(d) Dead code** — **Tag: P6.** `AzkarState.totalSessions` is written (`_onSessionComplete`) but never read;
-  `AzkarNotifier.resetDay` has no callers. **Part FIXED 2026-12-01: `resetDay` removed on `fix/p6-dead-routes` (PR #187, MERGED 2026-12-01). `totalSessions` NOT removed: it is saved in the Azkar JSON (`azkar.dart:252, :267`), so removing it changes stored data and needs its own approved spec.**
-- Backlog (UNVERIFIED): `totalSessions` also grows on every un-tick/re-tick of the last item; deprecated
+  `AzkarNotifier.resetDay` has no callers. **Part FIXED 2026-12-01: `resetDay` removed on `fix/p6-dead-routes` (PR #187, MERGED 2026-12-01). `totalSessions` removed 2026-12-06 on `fix/f42d` (spec docs/designs/fix-f42d.md, Option A; legacy JSON key ignored on load, no migration; unit-tested, device checks D1-D4 NOT run).**
+- Backlog: ~~`totalSessions` also grows on every un-tick/re-tick~~ moot, the field is gone (F42d); deprecated
   `withOpacity`.
 - Contract doc gap — **RESOLVED 2026-11-07**: `azkar_state` / `azkar_streak_date` added to prefs-keys.md.
 
@@ -806,6 +806,7 @@ drift check also re-confirmed F16, F25, F30a/b/f, F32a/d, F36a/c, F38a/c, F42, F
   `task_provider.dart:23–25` ("autoDispose"), `PrayerAlarmReceiver.kt:587–590` (placeholder times), `FocusModeReceiver`
   KDoc (fullScreenIntent).
   **Status 2026-12-01: part FIXED on `fix/p6-android-dead`, PR #188, not merged:** `BackgroundServiceHandler.kt`, duplicate INTERNET permission, unused `quran_service` import, the four junk files under `res/`. **Also FIXED 2026-12-01 on `fix/p6-khatma-route` (71eccf9, 7c7c491, 098cdba), PR #190, not merged:** the `/khatma_dua` named route (VERIFIED unused: nothing pushes the name; the screen is still opened from the celebration screen by a direct `MaterialPageRoute`) and the stale `autoDispose` comment in `task_provider.dart:23–25`. **The dead variable `y` in `WirdService.undoComplete` is STALE:** the only `y` left in `wird_service.dart` is a used local at `:694–695`; no code change. NOT done: `updateNextPrayer` (edit-carefully file) and the three Kotlin stale comments (edit-carefully files).
+  **Status 2026-12-06: `PrayerTimesNotifier.updateNextPrayer` FIXED (removed) on `fix/f52o` (P1 of docs/designs/fix-f52o.md, owner approved); source-tested. The three Kotlin stale comments (`AdhanFullScreenActivity.kt`, `PrayerAlarmReceiver.kt`, `FocusModeReceiver` KDoc) are P2, not yet approved or done.**
 - **(p) Dart and native `proportional` differ** — **Tag: P3 (two calc engines; memory "next-prayer architecture").**
   Dart maps it to MWL 18°/17° (`prayer_times_service.dart:272–274`), native uses 15°/15°
   (`NativePrayerCalculator.kt:235`). Not selectable in the UI today.
