@@ -83,6 +83,44 @@ class SilentRestoreTest {
         assertEquals(2, Regex("""^\s+restoreRingerMode\(context\)""", RegexOption.MULTILINE).findAll(src).count())
     }
 
+    // --- F56: not while a Focus session is still running ---
+
+    @Test
+    fun `vibrate is not restored while focus runs`() {
+        assertFalse(SilentModeState.shouldRestoreRingerMode(1, focusActive = true))
+        assertTrue(SilentModeState.shouldRestoreRingerMode(1, focusActive = false))
+    }
+
+    @Test
+    fun `other modes are skipped whether or not focus runs`() {
+        for (m in listOf(0, 2)) for (f in listOf(true, false)) assertFalse("mode $m focus $f", SilentModeState.shouldRestoreRingerMode(m, f))
+    }
+
+    @Test
+    fun `focus session active only inside its window`() {
+        val start = 1_000_000L
+        assertTrue(SilentModeState.isFocusSessionActive(start, 25, start + 60_000L))
+        assertFalse(SilentModeState.isFocusSessionActive(start, 25, start + 25 * 60_000L))
+        assertFalse("stale state after a crash", SilentModeState.isFocusSessionActive(start, 25, start + 10 * 3_600_000L))
+    }
+
+    @Test
+    fun `empty focus state is not active`() {
+        assertFalse(SilentModeState.isFocusSessionActive(0L, 0, 5_000_000L))
+        assertFalse(SilentModeState.isFocusSessionActive(0L, 25, 5_000_000L))
+        assertFalse(SilentModeState.isFocusSessionActive(1_000L, 0, 5_000L))
+    }
+
+    @Test
+    fun `restore reads the focus state before checking`() {
+        val body = restoreBody()
+        val prefs = body.indexOf("getSharedPreferences(\"aura_focus_state\"")
+        val check = body.indexOf("SilentModeState.shouldRestoreRingerMode(")
+        assertTrue("focus prefs not read", prefs >= 0)
+        assertTrue(body.contains("SilentModeState.isFocusSessionActive("))
+        assertTrue("focus state must be read before the check", prefs < check)
+    }
+
     // --- T3: the save in PrayerAlarmReceiver is unchanged (this fix must not move it) ---
 
     @Test
