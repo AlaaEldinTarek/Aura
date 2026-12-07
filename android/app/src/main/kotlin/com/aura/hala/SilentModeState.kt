@@ -40,8 +40,19 @@ object SilentModeState {
      * F51s: the end of the vibrate window (and the "Stop Vibrate" button) puts the saved ringer mode back only while
      * the phone is STILL in vibrate, the mode the window itself set. Any other current mode means something else
      * changed it since (Focus Mode restoring its own mode, or the user), and the saved value, which can be a stale
-     * silent read taken under Focus Mode's Do Not Disturb, must not overwrite it.
+     * silent read taken under Focus Mode's Do Not Disturb, must not overwrite it. F56: it is also skipped while a
+     * Focus session is still running ([focusActive]), because that session restores its own mode when it ends.
      * Spec: docs/designs/fix-silent-restore-focus.md, Option A.
      */
-    fun shouldRestoreRingerMode(currentRingerMode: Int): Boolean = currentRingerMode == RINGER_VIBRATE
+    fun shouldRestoreRingerMode(currentRingerMode: Int, focusActive: Boolean = false): Boolean =
+        !focusActive && currentRingerMode == RINGER_VIBRATE
+
+    /**
+     * F56: a Focus session counts as running when its saved state (prefs `aura_focus_state`, written by
+     * FocusModeService, emptied when the session ends) holds a start time and the session has not reached its end.
+     * A leftover state from a crashed session past its end time is not active, so it cannot block restores forever.
+     * Spec: docs/designs/fix-silent-restore-focus-running.md, Option A.
+     */
+    fun isFocusSessionActive(startedAt: Long, durationMinutes: Int, now: Long): Boolean =
+        startedAt > 0 && durationMinutes > 0 && now < startedAt + durationMinutes * 60_000L
 }

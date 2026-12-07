@@ -29,6 +29,7 @@ import '../../core/widgets/share_card.dart';
 import '../../core/services/logout_cleanup.dart';
 import '../../core/services/shared_preferences_service.dart';
 import '../../core/utils/share_util.dart';
+import '../../core/utils/firestore_read_log.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -794,6 +795,7 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   Future<Map<String, dynamic>> _loadProfileStats() async {
+    FirestoreReadLog.start('_loadProfileStats');
     try {
       final userId = getCurrentUserId();
       final now = DateTime.now();

@@ -52,11 +52,13 @@ code): CLAUDE.md Rules.
 - `ToggleSilentModeReceiver.kt` (also contains `SilentOffReceiver`) — vibrate-window actions.
   Restore (end of window and "Stop Vibrate", both via `restoreRingerMode`): puts `saved_ringer_mode` back only while the
   phone is still in vibrate (`SilentModeState.shouldRestoreRingerMode`, F51s). Under Focus Mode's Do Not Disturb the
-  saved value can be a stale silent (0), so a phone that is no longer in vibrate is left alone. Boot restore
+  saved value can be a stale silent (0), so a phone that is no longer in vibrate is left alone. It is also left alone while a Focus session is
+  still running (`SilentModeState.isFocusSessionActive` over the `aura_focus_state` prefs, F56); Focus restores its own mode. Boot restore
   (`PrayerBootReceiver`) keeps its own restore, unchanged. (The unused `SilentModeAutomation.cancelAll` and `StopAdhanReceiver`
   were removed, F51q.)
 - `NativeNotificationReceiver.kt`, `TaskReminderReceiver.kt` — native delivery for Flutter-scheduled notifications
   (layer 1); set `widget_target_tab`.
+  F59: `schedule()` also saves a record per notification id (prefs `aura_native_notif_records`); `PrayerBootReceiver` replays them after boot behind the session gate (`replayAll`; repeating records roll forward by whole days, past one-shots are dropped, `NativeNotifReplay`). `cancel()` and the logout cleanup remove the records.
 - `FlutterPrefs.kt` — read/write `FlutterSharedPreferences` with `flutter.` prefix (`putInt` stores Long).
 - Deleted (F51q / F52o), no sender, caller or manifest entry: `SilentModeAutomation.kt`, `StopAdhanReceiver.kt`, `BackgroundServiceHandler.kt`,
   `RingProgressView.kt`, `AuraAccessibilityService.kt`, `WidgetUpdateService.kt`.

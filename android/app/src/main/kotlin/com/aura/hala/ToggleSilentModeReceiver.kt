@@ -275,9 +275,16 @@ private fun restoreRingerMode(context: Context) {
     try {
         // F51s: only undo the vibrate the prayer window set. If the phone is no longer in vibrate (Focus Mode
         // restored its own mode, or the user changed it), leave it alone.
+        // F56: also skip while a Focus session is still running; it restores its own mode when it ends.
         val currentRingerMode = audioManager.ringerMode
-        if (!SilentModeState.shouldRestoreRingerMode(currentRingerMode)) {
-            Log.d("SilentOffReceiver", "⏭️ Ringer mode is $currentRingerMode (not vibrate), restore of $savedRingerMode skipped")
+        val focusPrefs = context.getSharedPreferences("aura_focus_state", Context.MODE_PRIVATE)
+        val focusActive = SilentModeState.isFocusSessionActive(
+            focusPrefs.getLong("started_at", 0L),
+            focusPrefs.getInt("duration_minutes", 0),
+            System.currentTimeMillis(),
+        )
+        if (!SilentModeState.shouldRestoreRingerMode(currentRingerMode, focusActive)) {
+            Log.d("SilentOffReceiver", "⏭️ Restore of $savedRingerMode skipped (ringer mode $currentRingerMode, focus running: $focusActive)")
             return
         }
         audioManager.ringerMode = savedRingerMode
