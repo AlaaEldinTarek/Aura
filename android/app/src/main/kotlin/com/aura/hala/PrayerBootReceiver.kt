@@ -72,6 +72,7 @@ class PrayerBootReceiver : BroadcastReceiver() {
                     restartForegroundService(context)
                     DailyRecalcReceiver.schedule(context)
                     PrayerRecalcWorker.schedule(context)
+                    NativeNotificationReceiver.replayAll(context) // F59: Dart-scheduled reminders
                 }, 30000) // 30 seconds delay
             }
         }
