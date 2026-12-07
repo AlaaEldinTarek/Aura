@@ -23,7 +23,7 @@ Verified against code 2026-11-07 (reference/2026-11-07_DRIFT_REPORT.md). Native 
   `DEBOUNCE_MS` (500 ms). Device checks S28 rerun and S28b are still pending.
 - `FocusModeActivity.kt` — `startLockTask()` / `stopLockTask()` (`onCountdownComplete`, `finishFocusMode`); DND restore
   forces filter ALL + `RINGER_MODE_NORMAL` (F51m).
-- `FocusModeReceiver.kt` — alarm entry; its `ACTION_FOCUS_COMPLETE` branch is dead (F51q).
+- `FocusModeReceiver.kt` — alarm entry (its dead `ACTION_FOCUS_COMPLETE` branch, notification 5999 and the unused `focus_mode` channel code were removed, F51q).
 - Channel `com.aura.hala/focus_mode` (in `MainActivity`): `scheduleFocusAlarm`, `cancelFocusAlarm`, `canDrawOverlays`,
   `requestOverlayPermission`, `getFocusCompletedTaskId`, `isAccessibilityServiceEnabled`,
   `requestAccessibilityPermission`, `hasDndAccess`, `requestDndAccess`.
@@ -34,5 +34,6 @@ Verified against code 2026-11-07 (reference/2026-11-07_DRIFT_REPORT.md). Native 
 - **Focus "Done"** (`FocusModeActivity.markTaskDone`, `FocusModeService` `ACTION_TASK_DONE`): saves the completion for the app and
   removes the task's reminder card at once (`TaskReminderCard.cancelForTask`: finds the card by its own extras, cancels via
   `TaskReminderReceiver.cancel`, F51t). The task itself is completed when the Tasks screen next opens, with `onlyComplete: true`.
-- `aura_focus_state`: start timestamp (write-only, F51q). `aura_focus_mode` (`completed_task_id`, `completed_at`) is
-  written only by the dead branch. See contracts/prefs-keys.md.
+  `FocusModeService`'s `ACTION_TASK_DONE` and `ACTION_TASK_NOT_DONE` have no sender (nothing starts the service with them), but
+  F51t pins the Done branch's `cancelForTask` in `TaskCardCancelTest`, so F51q P2 left both in place.
+- `aura_focus_state`: the service persists its start time, task and the saved ringer and DND filter, and reads the saved audio state back on a restart (`FocusModeService.enableSilentMode`, F51m / F51s); it is not write-only. `aura_focus_mode` is reserved and unused since the dead `ACTION_FOCUS_COMPLETE` branch was removed (F51q). See contracts/prefs-keys.md.

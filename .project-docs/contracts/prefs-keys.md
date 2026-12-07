@@ -15,14 +15,14 @@ daily-summary notifications always English, daily summary time reverting to 21:0
 ## Files (Kotlin `getSharedPreferences` call counts)
 | File | Sites | Used by | Confidence |
 | --- | --- | --- | --- |
-| `aura_prayer_times` | 44 | PrayerForegroundService, PrayerAlarmReceiver, AdhanFullScreenActivity, StopAdhanReceiver, DailySummaryReceiver, NativePrayerCalculator, JumuahReminderReceiver, PrayerWidgets, DailyContentWidget, MainActivity (channel writes) | Verified |
-| `aura_silent_mode` | native state only | SilentModeAutomation, AdhanFullScreenActivity, ToggleSilentModeReceiver, PrayerForegroundService, MainActivity (clears the flags on start when a timed window ended more than 5 min ago; end time 0 = permanent vibrate is never cleared; `SilentModeState`) | Verified (native state: `is_silent_active`, `saved_ringer_mode`, `silent_end_time`; `silent_mode_enabled` moved to `FlutterSharedPreferences` — F49a fix) |
+| `aura_prayer_times` | 43 | PrayerForegroundService, PrayerAlarmReceiver, AdhanFullScreenActivity, DailySummaryReceiver, NativePrayerCalculator, JumuahReminderReceiver, PrayerWidgets, DailyContentWidget, MainActivity (channel writes) | Verified |
+| `aura_silent_mode` | native state only | AdhanFullScreenActivity, ToggleSilentModeReceiver, PrayerForegroundService, MainActivity (clears the flags on start when a timed window ended more than 5 min ago; end time 0 = permanent vibrate is never cleared; `SilentModeState`) | Verified (native state: `is_silent_active`, `saved_ringer_mode`, `silent_end_time`; `silent_mode_enabled` moved to `FlutterSharedPreferences` — F49a fix) |
 | `aura_prefs` | 0 | none | Verified. All readers removed by settings-bridge: `adhan_enabled` W/R (now `FlutterSharedPreferences`); `language` reader (F49h); `customAdhanPath` (F49b: resolved from `selected_adhan_id`); `notifications_enabled` dead check (F49i, commit 4). File is vestigial — no writer, no reader |
 | `aura_tasks_widget` | 3 (`TasksWidget.kt:19,261`, `MainActivity.kt:323`) | TasksWidget, MainActivity `updateTasksWidget` | Partial — undocumented before Step 2 |
-| `aura_focus_state` | 2 (`FocusModeService.kt:33`) | FocusModeService (`duration_minutes`, `started_at`, …) | Partial — undocumented before Step 2 |
-| `aura_focus_mode` | 1 | FocusModeReceiver (`completed_task_id`, `completed_at`) | Partial |
+| `aura_focus_state` | 2 (`FocusModeService.kt:33`) | FocusModeService writes it (`task_id`, `duration_minutes`, `started_at`, `saved_ringer_mode`, `saved_dnd_filter`, …) and READS `saved_ringer_mode` / `saved_dnd_filter` in `enableSilentMode` on a restart (F51m, F51s; pinned by `test/core/services/f51m_source_test.dart` T5, T6) | Verified (the earlier "write-only" note was wrong) |
+| `aura_focus_mode` | 0 | RESERVED, never written on devices: only the removed `ACTION_FOCUS_COMPLETE` branch wrote it (`completed_task_id`, `completed_at`; F51q) | Removed |
 | `FlutterSharedPreferences` (`flutter.`) | via `FlutterPrefs.kt` | Flutter plugin + Kotlin | Verified |
-| `${packageName}_preferences` | 3 (`FocusModeActivity.kt:455`, `FocusModeService.kt:172`, `MainActivity.kt:760`) | Focus Mode ONLY: native writes, MainActivity reads for `getFocusCompletedTaskId` — do NOT use for anything else | Verified |
+| `${packageName}_preferences` | 3 (`FocusModeActivity.kt`, `FocusModeService.kt` `ACTION_TASK_DONE` branch (no sender, kept: F51t pins it), `MainActivity.kt`) | Focus Mode ONLY: native writes, MainActivity reads for `getFocusCompletedTaskId` — do NOT use for anything else | Verified |
 
 ## Cross-boundary keys — `FlutterSharedPreferences` (Dart name; stored as `flutter.<name>`)
 | Name | Dart location | Kotlin location | Read/Write | Dynamic? | Confidence |
@@ -62,8 +62,7 @@ daily-summary notifications always English, daily summary time reverting to 21:0
   `combined_widget_tab_{widgetId}`,
   `last_adhan_fired_{name}` (6 h duplicate guard, `PrayerAlarmReceiver`), `fg_user_stopped` (`PrayerForegroundService`;
   cleared by `startService`, so boot ignores it — findings F51i).
-- `aura_focus_state` (`FocusModeService`): write-only, no reader. `aura_focus_mode` (`FocusModeReceiver`): written
-  only on a dead path, no reader (findings F51q).
+- `aura_focus_state` (`FocusModeService`): read AND written (see the table row); it is NOT write-only. `aura_focus_mode` is reserved and never written since the dead `ACTION_FOCUS_COMPLETE` path went (F51q).
 - `aura_silent_mode`: `is_silent_active`, `saved_ringer_mode`, `silent_end_time` (native state only; `silent_mode_enabled`
   now read from `FlutterSharedPreferences` via `FlutterPrefs` — F49a fix).
 - `aura_tasks_widget`: `task_count`, `tasks_done`, `tasks_total`, `streak`, `language`, `task_{i}_{id|title|time|category|priority|overdue|subtaskDone|subtaskTotal}`, `saved_date` (local `yyyy-MM-dd`, English digits; written natively by `MainActivity` `updateTasksWidget` via `tasksWidgetToday()`, no Dart change; `TasksWidget` and `NextTaskWidget` treat a snapshot whose `saved_date` is not today as empty: `task_count`, `tasks_done`, `tasks_total` read as 0, `streak` unchanged; a snapshot without `saved_date` counts as current; F51o P3).

@@ -16,15 +16,15 @@ adb logcat | grep "🕌"
 | `NotificationService` | none | 24 | Partial (Dart only) |
 | `PrayerTimes` | none | 8 | Partial (Dart only) |
 | `AdhanPlayer` | `AdhanPlayer` TAG | 18 | Verified |
-| `SilentMode` | `SilentMode` TAG (+ substring in `ToggleSilentMode`) | 9 | Verified |
+| `SilentMode` | none of its own since F51q (the `SilentMode` TAG went with `SilentModeAutomation.kt`); still matches `ToggleSilentMode` as a substring | 9 | Partial (Dart + substring) |
 | `🕌` | in log lines of `PrayerForegroundService`, `AdhanFullScreenActivity`, `JumuahReminderReceiver` | some of 18 Dart hits are UI strings, not logs | Partial |
 
 ## Kotlin TAGs (`private const val TAG`)
 AdhanFullScreen, AdhanPlayer, AlarmCleanup (F70: `🧹 [F70]` cleanup lines), AzkarAlarmReceiver, AzkarFullScreen, CombinedPrayerWidget,
 DailyContentWidget, DailyRecalcReceiver, DailySummaryReceiver, FocusMode, FocusModeReceiver, FocusModeService,
 JumuahReminder, NativeNotifReceiver, NativePrayerCalc, NextTaskWidget, PrayerAlarmReceiver, PrayerBootReceiver,
-PrayerForegroundService, PrayerRecalcWorker, PrayerRescheduleService, SessionState (F70: `🔐 [SESSION] gate caller=… active=… isGuest=… currentUserNull=…` at every re-armer), SilentMode, SilentOffReceiver, StopAdhanReceiver,
-TaskReminderReceiver, TasksWidget, ToggleSilentMode. (`BackgroundServiceHandler` and `WidgetUpdateService` were removed with their files, F51q / F52o.)
+PrayerForegroundService, PrayerRecalcWorker, PrayerRescheduleService, SessionState (F70: `🔐 [SESSION] gate caller=… active=… isGuest=… currentUserNull=…` at every re-armer), SilentOffReceiver,
+TaskReminderReceiver, TasksWidget, ToggleSilentMode. (`BackgroundServiceHandler`, `WidgetUpdateService` and `StopAdhanReceiver` were removed with their files, F51q / F52o.)
 Inline literal tags in MainActivity: `MainActivity`, `PrayerChannel`, `FocusModeChannel`, `BackgroundService`, `AdhanChannel`.
 
 ## Emoji prefixes

@@ -44,8 +44,6 @@ object AdhanPlayer {
      * Register volume change receiver to catch volume button presses on lock screen
      */
     private fun registerVolumeReceiver(context: Context) {
-        unregisterVolumeReceiver()
-
         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         lastVolumeIndex = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
 
@@ -123,20 +121,6 @@ object AdhanPlayer {
             Log.e(TAG, "❌ [MEDIA_SESSION] Release error: ${e.message}")
         }
         mediaSession = null
-    }
-
-    /**
-     * Unregister volume change receiver
-     */
-    private fun unregisterVolumeReceiver() {
-        volumeReceiver?.let {
-            try {
-                // We need an application context to unregister
-                // This is handled in releasePlayer()
-            } catch (e: Exception) {
-                Log.e(TAG, "❌ [VOLUME RECEIVER] Unregister error: ${e.message}")
-            }
-        }
     }
 
     private var appContext: Context? = null

@@ -137,16 +137,6 @@
             </intent-filter>
         </receiver>
 
-        <!-- Stop Adhan Receiver -->
-        <receiver
-            android:name=".StopAdhanReceiver"
-            android:enabled="true"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="com.aura.hala.STOP_ADHAN"/>
-            </intent-filter>
-        </receiver>
-
         <!-- Prayer Boot Receiver -->
         <receiver
             android:name=".PrayerBootReceiver"
