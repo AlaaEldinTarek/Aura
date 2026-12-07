@@ -135,3 +135,4 @@ No runtime behavior changes, so no device check applies. A normal install should
 - 2026-12-06: drafted from reading the four places on `main` 9d5b02e. Not reviewed (no EGM review, no second reader). All three owner decisions open.
 - 2026-12-06: owner chose Option A (decision 1). Decisions 2 and 3 open. Waiting for "approve phase f52o-p1" (and later "approve phase f52o-p2").
 - 2026-12-06: owner approved phase f52o-p1. Implemented on `fix/f52o`: `updateNextPrayer` removed, providers README updated, `test/core/providers/f52o_source_test.dart` added. P2 pending.
+- 2026-12-07: owner approved phase f52o-p2 after #191 merged. Three comments replaced on `fix/f52o-p2` (comments only; Kotlin tests 229 run, only the existing `AzkarCardTest` failure).
