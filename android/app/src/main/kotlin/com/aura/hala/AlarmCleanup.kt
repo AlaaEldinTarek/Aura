@@ -52,6 +52,7 @@ object AlarmCleanup {
         step("service") { PrayerForegroundService.stopService(app) }
         step("alarms") { cancelled = cancelAlarms(app) }
         step("worker") { PrayerRecalcWorker.cancel(app) }
+        step("native notification records") { NativeNotificationReceiver.clearRecords(app) } // F59
         step("notifications") {
             (app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancelAll()
         }

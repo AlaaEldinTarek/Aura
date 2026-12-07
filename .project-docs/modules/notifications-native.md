@@ -58,6 +58,7 @@ code): CLAUDE.md Rules.
   `StopAdhanReceiver.kt` — declared, nothing sends `STOP_ADHAN` (F51q).
 - `NativeNotificationReceiver.kt`, `TaskReminderReceiver.kt` — native delivery for Flutter-scheduled notifications
   (layer 1); set `widget_target_tab`.
+  F59: `schedule()` also saves a record per notification id (prefs `aura_native_notif_records`); `PrayerBootReceiver` replays them after boot behind the session gate (`replayAll`; repeating records roll forward by whole days, past one-shots are dropped, `NativeNotifReplay`). `cancel()` and the logout cleanup remove the records.
 - `FlutterPrefs.kt` — read/write `FlutterSharedPreferences` with `flutter.` prefix (`putInt` stores Long).
 - Dead (F51q / F52o): `SilentModeAutomation.kt` (`SilentModeScheduler` only).
   (`BackgroundServiceHandler.kt`, `RingProgressView.kt`, `AuraAccessibilityService.kt`, `WidgetUpdateService.kt` were
