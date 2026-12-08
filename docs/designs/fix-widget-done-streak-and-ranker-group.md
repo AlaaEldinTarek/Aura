@@ -68,3 +68,7 @@ notification keeps the group "alive" (UNVERIFIED on other Android versions and o
 | D1 | Emulator, cold start from the Next Task widget Done on the last open task: the streak increments (no "task list unavailable" log) |
 | D2 | Done on a task that is not the last: no streak change (regression) |
 | D3 | (Part 2, if chosen) after all reminder cards are gone, no `ranker_group` entry remains in `dumpsys notification` |
+
+## Owner decisions
+
+- 2026-12-08: Part 1 = option A (local one-shot read, 3 s guard kept as last resort). Part 2 = option A (leave the system summary; no code). Finding IDs still to pick. Code for Part 1 needs "approve phase f60-p1".
