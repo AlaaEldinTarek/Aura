@@ -672,6 +672,7 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         try {
             val fullScreenIntent = AdhanFullScreenActivity.getIntent(context, prayerName, prayerNameAr)
             fullScreenIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            FocusModeActivity.releasePinForOverlay() // F57: lock task would refuse this launch
             context.startActivity(fullScreenIntent)
             Log.d(TAG, "📱 [FULLSCREEN] Launched full screen adhan activity")
         } catch (e: Exception) {

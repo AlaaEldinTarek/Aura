@@ -21,7 +21,7 @@ Verified against code 2026-11-07 (reference/2026-11-07_DRIFT_REPORT.md). Native 
   `FocusModeService.isAdhanOrAzkarVisible()`) the monitor does not relaunch and the touch blocker switches to
   `FLAG_NOT_TOUCHABLE`, for at most `MAX_PAUSE_MS` (20 min); a relaunch needs the focus screen invisible for
   `DEBOUNCE_MS` (500 ms). Device checks S28 rerun and S28b are still pending.
-- `FocusModeActivity.kt` — `startLockTask()` / `stopLockTask()` (`onCountdownComplete`, `finishFocusMode`); DND restore
+- `FocusModeActivity.kt` — F57: `FocusModeActivity.releasePinForOverlay()` (called by `PrayerAlarmReceiver` and `AzkarAlarmReceiver` just before they start the adhan/azkar screen) unpins a running Focus screen, because lock task refuses activities outside the pinned task; the pin returns in `onResume` (`startLockTask()` while the timer runs) when the service monitor relaunches Focus. Also `startLockTask()` / `stopLockTask()` (`onCountdownComplete`, `finishFocusMode`); DND restore
   forces filter ALL + `RINGER_MODE_NORMAL` (F51m).
 - `FocusModeReceiver.kt` — alarm entry (its dead `ACTION_FOCUS_COMPLETE` branch, notification 5999 and the unused `focus_mode` channel code were removed, F51q).
 - Channel `com.aura.hala/focus_mode` (in `MainActivity`): `scheduleFocusAlarm`, `cancelFocusAlarm`, `canDrawOverlays`,

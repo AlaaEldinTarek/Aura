@@ -74,3 +74,4 @@ during Focus, and F51f's hand-off code has no use.
 ## Owner decisions
 
 - 2026-12-08: Option A (unpin for the adhan and azkar screens, re-pin automatically when both are gone or after `MAX_PAUSE_MS`). Both screens allowed. Finding ID still to pick. Code needs "approve phase <name>" (suggested: f57-p1).
+- 2026-12-08: owner approved phase f57-p1. Implemented on `docs/f57-decisions`: `FocusModeActivity.releasePinForOverlay()` (weak reference to the running activity; skips a finished or finishing one; main-thread safe) called by `PrayerAlarmReceiver` and `AzkarAlarmReceiver` right before `startActivity`; the pin returns through the existing `onResume` `startLockTask()` when the monitor relaunches Focus. Kotlin unit tests pass (new `FocusPinReleaseTest`, 6), `flutter test` 1100 pass. Device checks D1-D4 NOT run (emulator only, needs a build).
