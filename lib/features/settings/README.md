@@ -15,7 +15,6 @@ or logic change without an approved spec.
 | `settings_screen.dart` | `SettingsScreen()` (route `/settings`). Private: `_SettingsScreenState` (pickers for silent duration, task reminder minutes, language, theme, daily summary time) |
 | `calculation_method_dialog.dart` | `CalculationMethodDialog.show(context, currentMethod:) → Future<String?>`: 12 methods only; tap selects, Done returns the value, close/back returns null (F57) |
 | `asr_madhab_dialog.dart` | `AsrMadhabDialog.show(context, currentMadhab:) → Future<String?>`: Shafi / Hanafi only, same behavior (F57) |
-| `adhan_calculation_method.dart` | `enum AdhanCalculationMethod` (12 values, `.value` strings e.g. `'MuslimWorldLeague'`, `'UmmAlQura'`), `getLocalizedName`, `fromValue` (fallback MWL) |
 | `iqama_settings_screen.dart` | `IqamaSettingsScreen()` (route `/iqama_settings`) |
 | `adhan_downloads_screen.dart` | `AdhanDownloadsScreen()` (route `/adhan_downloads`); `AdhanReciter`, `availableAdhans` (5 reciters, jsDelivr URLs), `downloadProvider` / `DownloadNotifier` (`downloadAdhan`, `deleteAdhan`, `isDownloaded`, `getDownloadedPath`, `checkDownloadedStatus`), `DownloadStatus`, `DownloadInfo` |
 

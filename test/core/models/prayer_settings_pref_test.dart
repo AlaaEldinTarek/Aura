@@ -1,12 +1,11 @@
 import 'dart:io';
 
 import 'package:aura_app/core/models/prayer_settings.dart';
-import 'package:aura_app/features/settings/adhan_calculation_method.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // F49f characterization test. Pins every stored value, native name and shown
 // string BEFORE the enums are merged, and must stay green after (the import of
-// the UI AsrMadhab merged into the core one in P1, the AdhanCalculationMethod one changes in P2).
+// the UI AsrMadhab merged into the core one in P1, the AdhanCalculationMethod one in P2).
 // The string snapshots below are copied verbatim from the UI enums on main
 // (2026-12-06).
 void main() {
@@ -49,7 +48,7 @@ void main() {
       'description': 'University of Islamic Sciences, Karachi',
       'descriptionAr': 'جامعة العلوم الإسلامية في كراتشي',
     },
-    'ummAlQura': {
+    'makkah': {
       'value': 'UmmAlQura',
       'nameEn': 'Umm Al-Qura University, Makkah',
       'nameAr': 'أم القرى',
@@ -70,7 +69,7 @@ void main() {
       'description': 'Moonsighting Committee (global)',
       'descriptionAr': 'لجنة الرؤية (عالمية)',
     },
-    'northAmerica': {
+    'isna': {
       'value': 'NorthAmerica',
       'nameEn': 'ISNA (North America)',
       'nameAr': 'أمريكا الشمالية',
@@ -149,8 +148,8 @@ void main() {
 
   group('Calculation method (F49f)', () {
     test('T4: the 12 UI strings are unchanged', () {
-      expect(AdhanCalculationMethod.values.map((m) => m.name).toSet(), methods.keys.toSet());
-      for (final m in AdhanCalculationMethod.values) {
+      expect(CalculationMethod.uiMethods.map((m) => m.name).toSet(), methods.keys.toSet());
+      for (final m in CalculationMethod.uiMethods) {
         final e = methods[m.name]!;
         expect(m.value, e['value'], reason: m.name);
         expect(m.nameEn, e['nameEn'], reason: m.name);
@@ -175,7 +174,7 @@ void main() {
         'Singapore': 'singapore',
         'MoonsightingCommittee': 'moonsightingCommittee',
       };
-      expect(AdhanCalculationMethod.values.map((m) => m.value).toSet(), expected.keys.toSet());
+      expect(CalculationMethod.uiMethods.map((m) => m.value).toSet(), expected.keys.toSet());
       expected.forEach((stored, native) {
         expect(calculationMethodFromPref(stored).name, native, reason: stored);
       });
@@ -202,6 +201,31 @@ void main() {
       expect(all, isNot(contains('AsrMadhabExtension')));
       expect(all, isNot(contains('CalculationMethodExtension')));
       expect(File('lib/features/settings/asr_madhab_selection.dart').existsSync(), isFalse);
+    });
+  });
+
+  group('One calculation method type (F49f P2)', () {
+    test('T7: AdhanCalculationMethod is gone; the picker lists the 12 methods', () {
+      final all = Directory('lib')
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.dart'))
+          .map((f) => f.readAsStringSync())
+          .join('\n');
+      expect(RegExp(r'enum AdhanCalculationMethod\b').hasMatch(all), isFalse);
+      expect(File('lib/features/settings/adhan_calculation_method.dart').existsSync(), isFalse);
+      expect(CalculationMethod.uiMethods.length, 12);
+      expect(CalculationMethod.uiMethods, isNot(contains(CalculationMethod.fixedAngle)));
+      expect(CalculationMethod.uiMethods, isNot(contains(CalculationMethod.proportional)));
+    });
+
+    test('T8: fromValue keeps its old behavior', () {
+      for (final m in CalculationMethod.uiMethods) {
+        expect(CalculationMethod.fromValue(m.value), m, reason: m.name);
+      }
+      expect(CalculationMethod.fromValue('unknown'), CalculationMethod.muslimWorldLeague);
+      // the native name form is not a stored picker value
+      expect(CalculationMethod.fromValue('makkah'), CalculationMethod.muslimWorldLeague);
     });
   });
 }

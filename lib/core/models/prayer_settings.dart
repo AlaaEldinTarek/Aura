@@ -1,81 +1,192 @@
 /// Calculation methods for prayer times
 enum CalculationMethod {
   // Muslim World League (default)
-  muslimWorldLeague,
+  muslimWorldLeague(
+    value: 'MuslimWorldLeague',
+    nameEn: 'Muslim World League',
+    nameAr: 'رابطة العالم الإسلامي',
+    description: 'Muslim World League (MWL)',
+    descriptionAr: 'رابطة العالم الإسلامي',
+  ),
 
   // Islamic Society of North America (ISNA)
-  isna,
+  isna(
+    value: 'NorthAmerica',
+    nameEn: 'ISNA (North America)',
+    nameAr: 'أمريكا الشمالية',
+    description: 'Islamic Society of North America',
+    descriptionAr: 'الجمعية الإسلامية في أمريكا الشمالية',
+  ),
 
   // Egyptian General Authority of Survey
-  egyptian,
+  egyptian(
+    value: 'Egyptian',
+    nameEn: 'Egyptian General Authority',
+    nameAr: 'المعهد المصري',
+    description: 'Egyptian General Authority of Survey',
+    descriptionAr: 'المعهد المصري للمساحة',
+  ),
 
   // Umm Al-Qura University, Makkah
-  makkah,
+  makkah(
+    value: 'UmmAlQura',
+    nameEn: 'Umm Al-Qura University, Makkah',
+    nameAr: 'أم القرى',
+    description: 'Umm Al-Qura University, Makkah',
+    descriptionAr: 'جامعة أم القرى بمكة المكرمة',
+  ),
 
   // University of Islamic Sciences, Karachi
-  karachi,
+  karachi(
+    value: 'Karachi',
+    nameEn: 'University of Islamic Sciences, Karachi',
+    nameAr: 'جامعة كراتشي',
+    description: 'University of Islamic Sciences, Karachi',
+    descriptionAr: 'جامعة العلوم الإسلامية في كراتشي',
+  ),
 
   // Institute of Geophysics, University of Tehran
-  tehran,
+  tehran(
+    value: 'Tehran',
+    nameEn: 'Tehran',
+    nameAr: 'طهران',
+    description: 'Institute of Geophysics, University of Tehran',
+    descriptionAr: 'معهد الجيوفيزياء، جامعة طهران',
+  ),
 
   // Kuwaiti Ministry of Awqaf and Islamic Affairs
-  kuwait,
+  kuwait(
+    value: 'Kuwait',
+    nameEn: 'Kuwait',
+    nameAr: 'الكويت',
+    description: 'Kuwait calculation method',
+    descriptionAr: 'طريقة حساب الكويت',
+  ),
 
   // Fixed angle method (12 degrees)
-  fixedAngle,
+  fixedAngle(
+    value: 'fixedAngle',
+    nameEn: 'fixedAngle',
+    nameAr: 'fixedAngle',
+    description: 'fixedAngle',
+    descriptionAr: 'fixedAngle',
+  ),
 
   // Proportional method
-  proportional,
+  proportional(
+    value: 'proportional',
+    nameEn: 'proportional',
+    nameAr: 'proportional',
+    description: 'proportional',
+    descriptionAr: 'proportional',
+  ),
 
   // Qatar (Umm al-Qura variant with an 18° Fajr)
-  qatar,
+  qatar(
+    value: 'Qatar',
+    nameEn: 'Qatar',
+    nameAr: 'قطر',
+    description: 'Qatar calculation method',
+    descriptionAr: 'طريقة حساب قطر',
+  ),
 
   // Dubai (The Gulf Region)
-  dubai,
+  dubai(
+    value: 'Dubai',
+    nameEn: 'Dubai',
+    nameAr: 'دبي',
+    description: 'Dubai calculation method',
+    descriptionAr: 'طريقة حساب دبي',
+  ),
 
   // Diyanet, Turkey
-  turkey,
+  turkey(
+    value: 'Turkey',
+    nameEn: 'Turkey',
+    nameAr: 'تركيا',
+    description: 'Diyanet (Turkey) calculation method',
+    descriptionAr: 'طريقة حساب رئاسة الشؤون الدينية التركية',
+  ),
 
   // Singapore
-  singapore,
+  singapore(
+    value: 'Singapore',
+    nameEn: 'Singapore',
+    nameAr: 'سنغافورة',
+    description: 'Singapore calculation method',
+    descriptionAr: 'طريقة حساب سنغافورة',
+  ),
 
   // Moonsighting Committee (seasonal Fajr/Isha bounds)
-  moonsightingCommittee,
+  moonsightingCommittee(
+    value: 'MoonsightingCommittee',
+    nameEn: 'Moonsighting Committee',
+    nameAr: 'لجنة الرؤية',
+    description: 'Moonsighting Committee (global)',
+    descriptionAr: 'لجنة الرؤية (عالمية)',
+  );
+
+  /// The string the settings screens store in the `calculation_method` pref
+  /// ('UmmAlQura', 'NorthAmerica' ...). Native receives [name] instead. The two
+  /// methods outside the picker ([fixedAngle], [proportional]) carry their name
+  /// here and in every text field; none of it is ever shown.
+  final String value;
+  final String nameEn;
+  final String nameAr;
+  final String description;
+  final String descriptionAr;
+
+  const CalculationMethod({
+    required this.value,
+    required this.nameEn,
+    required this.nameAr,
+    required this.description,
+    required this.descriptionAr,
+  });
+
+  /// The 12 methods the picker offers (every method except [fixedAngle] and
+  /// [proportional]), in enum order.
+  static const List<CalculationMethod> uiMethods = [
+    muslimWorldLeague,
+    isna,
+    egyptian,
+    makkah,
+    karachi,
+    tehran,
+    kuwait,
+    qatar,
+    dubai,
+    turkey,
+    singapore,
+    moonsightingCommittee,
+  ];
+
+  String getLocalizedName(bool isArabic, {bool showDescription = false}) {
+    if (showDescription) {
+      return isArabic ? descriptionAr : description;
+    }
+    return isArabic ? nameAr : nameEn;
+  }
+
+  /// The picker method stored as [value]; unknown → [muslimWorldLeague].
+  static CalculationMethod fromValue(String value) {
+    return uiMethods.firstWhere(
+      (method) => method.value == value,
+      orElse: () => muslimWorldLeague,
+    );
+  }
 }
 
 /// Maps a stored `calculation_method` pref to its internal method.
 ///
 /// Accepts the picker values saved by the settings screens
-/// (`AdhanCalculationMethod.value`, e.g. 'UmmAlQura', 'Qatar') and an exact
+/// (`CalculationMethod.value`, e.g. 'UmmAlQura', 'Qatar') and an exact
 /// enum name ('makkah'). Each UI value maps to its own method. Null or unknown
 /// → [CalculationMethod.muslimWorldLeague]. The enum names are what native
 /// receives as `prayer_calc_method` (contract, see contracts/prefs-keys.md).
 CalculationMethod calculationMethodFromPref(String? value) {
-  switch (value) {
-    case 'MuslimWorldLeague':
-      return CalculationMethod.muslimWorldLeague;
-    case 'Egyptian':
-      return CalculationMethod.egyptian;
-    case 'Karachi':
-      return CalculationMethod.karachi;
-    case 'UmmAlQura':
-      return CalculationMethod.makkah;
-    case 'NorthAmerica':
-      return CalculationMethod.isna;
-    case 'Kuwait':
-      return CalculationMethod.kuwait;
-    case 'Tehran':
-      return CalculationMethod.tehran;
-    case 'Qatar':
-      return CalculationMethod.qatar;
-    case 'Dubai':
-      return CalculationMethod.dubai;
-    case 'Turkey':
-      return CalculationMethod.turkey;
-    case 'Singapore':
-      return CalculationMethod.singapore;
-    case 'MoonsightingCommittee':
-      return CalculationMethod.moonsightingCommittee;
+  for (final m in CalculationMethod.uiMethods) {
+    if (m.value == value) return m;
   }
   for (final m in CalculationMethod.values) {
     if (m.name == value) return m;

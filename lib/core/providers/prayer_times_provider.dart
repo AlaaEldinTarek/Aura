@@ -496,7 +496,7 @@ class PrayerTimesNotifier extends StateNotifier<PrayerTimesState> {
 
   /// Get calculation method from preferences.
   /// Handles both CalculationMethod.name format ('makkah') and
-  /// AdhanCalculationMethod.value format ('UmmAlQura').
+  /// CalculationMethod.value format ('UmmAlQura').
   CalculationMethod _getCalculationMethod() {
     if (_prefs == null) return CalculationMethod.muslimWorldLeague;
     return calculationMethodFromPref(_prefs!.getString('calculation_method'));

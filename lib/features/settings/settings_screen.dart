@@ -19,7 +19,6 @@ import '../../core/widgets/setting_tile.dart';
 import '../../core/utils/app_language.dart';
 import '../../core/utils/pre_prayer_reminder.dart';
 import '../../core/utils/pre_prayer_reminder_labels.dart';
-import 'adhan_calculation_method.dart';
 import 'asr_madhab_dialog.dart';
 import '../../core/models/prayer_settings.dart';
 import 'calculation_method_dialog.dart';
@@ -110,7 +109,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     SettingTile(
                       icon: Icons.calculate_outlined,
                       title: 'prayer_calc_method_title'.tr(),
-                      subtitle: AdhanCalculationMethod.fromValue(_calculationMethod)
+                      subtitle: CalculationMethod.fromValue(_calculationMethod)
                           .getLocalizedName(isArabic),
                       onTap: () async {
                         final v = await CalculationMethodDialog.show(context,
