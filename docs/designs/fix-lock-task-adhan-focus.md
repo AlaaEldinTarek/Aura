@@ -70,3 +70,7 @@ during Focus, and F51f's hand-off code has no use.
 | D2 | Same, then the azkar screen shows and the pin returns after it |
 | D3 | Adhan screen left open past `MAX_PAUSE_MS`: Focus re-pins |
 | D4 | No Focus session: adhan and azkar behave as today (regression) |
+
+## Owner decisions
+
+- 2026-12-08: Option A (unpin for the adhan and azkar screens, re-pin automatically when both are gone or after `MAX_PAUSE_MS`). Both screens allowed. Finding ID still to pick. Code needs "approve phase <name>" (suggested: f57-p1).
