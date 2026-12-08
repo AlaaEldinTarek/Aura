@@ -12,9 +12,9 @@ import kotlin.math.abs
 /**
  * BroadcastReceiver for Focus Mode.
  *
- * Uses notification with fullScreenIntent (same pattern as Adhan)
- * to reliably show over lock screen on ALL devices including Huawei/EMUI.
- * Also starts FocusModeService for guaranteed persistence.
+ * At the alarm it starts FocusModeService (monitoring and persistence) and
+ * launches FocusModeActivity directly with startActivity. It posts no
+ * notification and uses no fullScreenIntent.
  */
 class FocusModeReceiver : BroadcastReceiver() {
 

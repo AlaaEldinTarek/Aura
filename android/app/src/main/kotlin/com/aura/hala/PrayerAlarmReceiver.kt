@@ -729,9 +729,10 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
             }
         }
 
-        // After Fajr or Isha, request Flutter to recalculate prayer times for the new day.
-        // PrayerRescheduleService uses placeholder times, so we rely on Flutter (which has
-        // the Adhan library) for accurate rescheduling via requestFlutterUpdate().
+        // After Fajr or Isha, ask Flutter to recalculate prayer times for the new day.
+        // PrayerRescheduleService only re-arms alarms from the times Flutter last saved,
+        // so fresh times for a new day come from Flutter (which has the Adhan library)
+        // via requestFlutterUpdate().
         if (prayerName == "Fajr" || prayerName == "Isha") {
             Log.d(TAG, "🔄 Triggering Flutter update after $prayerName for fresh prayer times")
             PrayerForegroundService.requestFlutterUpdateStatic(context)

@@ -355,7 +355,7 @@ class AdhanFullScreenActivity : AppCompatActivity() {
         if (silentEnabled && SilentModeState.adhanButtonsVisible(isSilentActive, silentEndTime, System.currentTimeMillis())) {
             btnContainer.visibility = View.VISIBLE
 
-            // Stop Vibrate — turns off vibration then closes
+            // Stop Vibrate — sends DISMISS_SILENT, then disables the button; the screen stays open
             findViewById<Button>(R.id.btnVibrateAlways).apply {
                 text = if (isArabic) "إيقاف الاهتزاز" else "Stop Vibrate"
                 setOnClickListener {
