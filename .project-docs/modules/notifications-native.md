@@ -47,8 +47,12 @@ code): CLAUDE.md Rules.
 - `AzkarAlarmReceiver.kt` (iqama + 10 min, or adhan + 15 min; IDs 9001–9006) → `AzkarFullScreenActivity.kt`
   (post-prayer azkar counters; extra items at Fajr/Maghrib). Double launch: F51j.
 - `JumuahReminderReceiver.kt` — see Jumu'ah below.
-- `PrayerBootReceiver.kt` — after boot/update: `PrayerRescheduleService` (dataSync foreground service), recalc worker,
-  `rescheduleJumuahReminder()`, foreground service via `startServiceIfAllowed` (F51i fixed; F51l).
+- `PrayerBootReceiver.kt` — after boot/update: at once (`goAsync` + a thread, behind the session gate) `PrayerRescheduler` (prayer alarms
+  from the saved times, no foreground service), daily summary, `rescheduleJumuahReminder()`, daily recalc, F59 replay; after 30 s the same
+  re-arm again plus the recalc worker and the foreground service via `startServiceIfAllowed` (F51i fixed; F51l). The 30 s timer alone could
+  be frozen by the Android 14 cached-app freezer, and a dataSync service cannot be started from a boot receiver on Android 15+ (spec
+  `docs/designs/fix-boot-rearm-frozen-process.md`, option B).
+- `PrayerRescheduler.kt` — `rescheduleFromSavedTimes(context)`: arms the five prayer alarms from `aura_prayer_times`, native recalc when none is in the future. Shared by the boot receiver and `PrayerRescheduleService`.
 - `ToggleSilentModeReceiver.kt` (also contains `SilentOffReceiver`) — vibrate-window actions.
   Restore (end of window and "Stop Vibrate", both via `restoreRingerMode`): puts `saved_ringer_mode` back only while the
   phone is still in vibrate (`SilentModeState.shouldRestoreRingerMode`, F51s). Under Focus Mode's Do Not Disturb the

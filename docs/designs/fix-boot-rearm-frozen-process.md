@@ -87,3 +87,4 @@ Document that after a reboot the user opens Aura once. Weak: the adhan is the ap
 | D2 | Same at +90 s: no duplicates after the second pass, notification 9999 present, no errors in logcat |
 | D3 | Signed-out (no session) boot: nothing armed in either pass |
 | D4 | nova 5T regression (auto-launch on, app not opened): behavior unchanged |
+- 2026-12-08: owner approved phase boot-rearm-b (Option B). Implemented on `fix/boot-rearm-immediate`: `PrayerRescheduler` (shared re-arm, no service), `PrayerBootReceiver` re-arms at once under `goAsync` behind the session gate and again after 30 s (plus the foreground service and the worker); the receiver no longer starts `PrayerRescheduleService`, so the Android 15 dataSync-from-boot risk no longer applies to the prayer re-arm. Kotlin tests pass (new `BootRearmImmediateTest`, T7 in `F51eghklTest` now reads `PrayerRescheduler.kt`). Device checks D1-D4 NOT run (emulator only, needs a build).

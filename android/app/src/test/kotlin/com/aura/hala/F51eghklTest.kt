@@ -83,12 +83,13 @@ class F51eghklTest {
         assertTrue("mediaPlayer = null not found after NOT FOUND log", window.contains("mediaPlayer = null"))
     }
 
-    // T7 — PrayerRescheduleService calls calculateAndSave when scheduled == 0 (F51l)
+    // T7 — the prayer re-arm calls calculateAndSave when scheduled == 0 (F51l; the logic moved from
+    // PrayerRescheduleService to PrayerRescheduler in the boot-rearm-b phase, the service delegates to it)
     @Test
-    fun `PrayerRescheduleService calls calculateAndSave when no future times found`() {
-        val src = source("PrayerRescheduleService.kt")
+    fun `PrayerRescheduler calls calculateAndSave when no future times found`() {
+        val src = source("PrayerRescheduler.kt")
         // Both the guard condition and the call must appear in the source.
-        assertTrue("calculateAndSave not found in PrayerRescheduleService", src.contains("calculateAndSave"))
+        assertTrue("calculateAndSave not found in PrayerRescheduler", src.contains("calculateAndSave"))
         assertTrue("scheduled == 0 guard not found", src.contains("scheduled == 0"))
         // They must be close together (within the same if-block).
         val guardIdx = src.indexOf("scheduled == 0")
