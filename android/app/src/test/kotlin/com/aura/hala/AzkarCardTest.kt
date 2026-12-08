@@ -88,7 +88,7 @@ class AzkarCardTest {
             "activityIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)",
             "context.startActivity(activityIntent)",
             "AzkarFullScreenActivity.getIntent(context, prayerName, prayerNameAr)",
-            "NotificationManagerCompat.from(context).notify(getAzkarNotificationId(prayerName), notif)",
+            "NotificationManagerCompat.from(context).notify(notifId, notif)",
             "NotificationManager.IMPORTANCE_HIGH"
         )
         val text = r.replace("\r\n", "\n")
