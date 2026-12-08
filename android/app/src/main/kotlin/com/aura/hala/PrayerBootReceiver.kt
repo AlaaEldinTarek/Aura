@@ -59,42 +59,69 @@ class PrayerBootReceiver : BroadcastReceiver() {
                     Log.d(TAG, "🔕 [SILENT] Cleared stale silent-mode state on boot")
                 }
 
-                // Wait a bit for the system to fully start
-                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                    // F70: no session (signed out, no guest) means nothing is re-armed after a boot or an update
-                    if (!SessionState.isSessionActive(context, "boot")) {
-                        Log.d(TAG, "🔐 [SESSION] gate closed, boot re-arm skipped")
-                        return@postDelayed
+                // Re-arm at once, off the main thread, and keep the receiver alive until it is done.
+                // The Android 14 cached-app freezer can freeze this process before the 30 s timer below
+                // fires, so nothing that matters may wait for it alone.
+                val pending = goAsync()
+                Thread {
+                    try {
+                        rearmAlarms(context)
+                    } catch (e: Exception) {
+                        Log.e(TAG, "❌ Immediate boot re-arm failed: ${e.message}")
+                    } finally {
+                        pending.finish()
                     }
-                    reschedulePrayerAlarms(context)
-                    rescheduleDailySummary(context)
-                    rescheduleJumuahReminder(context)
-                    restartForegroundService(context)
-                    DailyRecalcReceiver.schedule(context)
-                    PrayerRecalcWorker.schedule(context)
-                    NativeNotificationReceiver.replayAll(context) // F59: Dart-scheduled reminders
+                }.start()
+
+                // Second pass after the system has settled: the same idempotent re-arm, plus the foreground
+                // service and the 6 h recalculation job. Best effort; the immediate pass above is the one that counts.
+                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                    Thread { rearmDeferred(context) }.start()
                 }, 30000) // 30 seconds delay
             }
         }
     }
 
     /**
-     * Reschedule all prayer alarms after boot
+     * Re-arm everything that is only an AlarmManager alarm or a saved preference. Idempotent (every call
+     * replaces its own alarm), so the immediate pass and the 30 s pass can both run it.
+     */
+    private fun rearmAlarms(context: Context) {
+        // F70: no session (signed out, no guest) means nothing is re-armed after a boot or an update
+        if (!SessionState.isSessionActive(context, "boot")) {
+            Log.d(TAG, "🔐 [SESSION] gate closed, boot re-arm skipped")
+            return
+        }
+        reschedulePrayerAlarms(context)
+        rescheduleDailySummary(context)
+        rescheduleJumuahReminder(context)
+        DailyRecalcReceiver.schedule(context)
+        NativeNotificationReceiver.replayAll(context) // F59: Dart-scheduled reminders
+    }
+
+    /** Second pass: the alarms again, then the parts that want a settled system. */
+    private fun rearmDeferred(context: Context) {
+        try {
+            rearmAlarms(context)
+            if (!SessionState.isSessionActive(context, "boot_deferred")) return
+            restartForegroundService(context)
+            PrayerRecalcWorker.schedule(context)
+        } catch (e: Exception) {
+            Log.e(TAG, "❌ Deferred boot re-arm failed: ${e.message}")
+        }
+    }
+
+    /**
+     * Reschedule all prayer alarms after boot, directly (no foreground service: a dataSync service
+     * cannot be started from a boot receiver on Android 15+).
      */
     private fun reschedulePrayerAlarms(context: Context) {
         Log.d(TAG, "Rescheduling prayer alarms")
-
-        val serviceIntent = Intent(context, PrayerRescheduleService::class.java)
-
         try {
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                context.startForegroundService(serviceIntent)
-            } else {
-                context.startService(serviceIntent)
-            }
-            Log.d(TAG, "Prayer reschedule service started")
+            val armed = PrayerRescheduler.rescheduleFromSavedTimes(context)
+            Log.d(TAG, "Prayer alarms re-armed after boot: $armed from saved times")
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to start prayer reschedule service: ${e.message}")
+            Log.e(TAG, "Failed to re-arm prayer alarms: ${e.message}")
         }
     }
 

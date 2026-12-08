@@ -8,7 +8,6 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.os.IBinder
-import android.text.format.DateFormat
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.aura.hala.R
@@ -17,7 +16,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.util.Date
 
 /**
  * Service that reschedules prayer time alarms
@@ -105,46 +103,10 @@ class PrayerRescheduleService : Service() {
     }
 
     /**
-     * Reschedule prayer alarms using real times saved by Flutter in aura_prayer_times.
-     * Never uses placeholder times — inaccurate placeholders caused double adhan when
-     * a placeholder fired after the real prayer had already played.
+     * Reschedule prayer alarms using real times saved by Flutter in aura_prayer_times (shared with the
+     * boot receiver, see [PrayerRescheduler]). The "scheduled == 0" case runs the native recalc there.
      */
     private suspend fun rescheduleAllPrayers() {
-        Log.d(TAG, "Rescheduling prayer alarms from saved real times")
-
-        val prayerPrefs = getSharedPreferences("aura_prayer_times", Context.MODE_PRIVATE)
-        val now = System.currentTimeMillis()
-
-        // Prayers as stored by Flutter's PrayerWidgetService (key → English name, Arabic name)
-        val prayerMap = listOf(
-            Triple("fajr_time",    "Fajr",    "الفجر"),
-            Triple("dhuhr_time",   "Zuhr",    "الظهر"),
-            Triple("asr_time",     "Asr",     "العصر"),
-            Triple("maghrib_time", "Maghrib", "المغرب"),
-            Triple("isha_time",    "Isha",    "العشاء")
-        )
-
-        var scheduled = 0
-        for ((key, name, nameAr) in prayerMap) {
-            val timeMs = prayerPrefs.getString(key, null)?.toLongOrNull() ?: continue
-            if (timeMs <= now) {
-                Log.d(TAG, "⏭️ [RESCHEDULE] $name already passed ($key), skipping")
-                continue
-            }
-            PrayerAlarmReceiver.schedulePrayerAlarm(
-                this, name, nameAr, timeMs,
-                PrayerAlarmReceiver.getNotificationId(name)
-            )
-            Log.d(TAG, "✅ [RESCHEDULE] $name → ${DateFormat.format("HH:mm", Date(timeMs))}")
-            scheduled++
-            delay(100)
-        }
-
-        if (scheduled == 0) {
-            Log.w(TAG, "⚠️ [RESCHEDULE] No future times in cache — running native recalc")
-            NativePrayerCalculator.calculateAndSave(this)
-        } else {
-            Log.d(TAG, "✅ [RESCHEDULE] Scheduled $scheduled prayer alarms from real times")
-        }
+        PrayerRescheduler.rescheduleFromSavedTimes(this)
     }
 }
