@@ -51,7 +51,7 @@ Navigation out: `/qibla`, `/prayer_tracking`, toolkit (`/qibla`, `/azkar`, `/dhi
   rescheduled here. Method/madhab: each tile opens its own dialog (`settings/calculation_method_dialog.dart`,
   `settings/asr_madhab_dialog.dart`, F57); only a changed value returned by Done is saved
   (`_PrayerSettingsPageState._saveCalculationSettings` writes prefs, then `prayerTimesProvider.loadPrayerTimes(DateTime.now())`, FX-0).
-- **Calculation values**: the UI stores `AdhanCalculationMethod.value` / `AsrMadhab.value` (`'MuslimWorldLeague'`,
+- **Calculation values**: the UI stores `CalculationMethod.value` / `AsrMadhab.value` (`'MuslimWorldLeague'`,
   `'Hanafi'` …). `prayerTimesProvider` maps them with `calculationMethodFromPref` / `asrMadhabFromPref`
   (`core/models/prayer_settings.dart`): every method has its own value and `'Hanafi'` applies (FX-0, F36a). The same
   writer exists in `settings_screen.dart`.

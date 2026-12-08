@@ -30,7 +30,6 @@ import '../../core/services/location_service.dart';
 import '../../core/widgets/desktop_location_dialog.dart';
 import '../settings/calculation_method_dialog.dart';
 import '../settings/asr_madhab_dialog.dart';
-import '../settings/adhan_calculation_method.dart';
 import '../../core/models/prayer_settings.dart';
 import '../../core/utils/haptic_feedback.dart' as haptic;
 import '../../core/utils/prayer_time_rules.dart';
@@ -1435,7 +1434,7 @@ class _PrayerSettingsPageState extends ConsumerState<PrayerSettingsPage> {
                 color: AppConstants.getPrimary(isDark)),
             title: Text('prayer_calc_method_title'.tr()),
             subtitle: Text(
-              AdhanCalculationMethod.fromValue(_calculationMethod)
+              CalculationMethod.fromValue(_calculationMethod)
                   .getLocalizedName(isArabic),
             ),
             trailing: Icon(Icons.chevron_right,
