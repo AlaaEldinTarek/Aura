@@ -304,8 +304,10 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
         // task list BEFORE completing; unknown list (not loaded) = no streak change.
         var streakIds = <String>[];
         try {
-          final tasks = await ref
-              .read(allTasksProvider.future)
+          // One-shot read, not the allTasksProvider stream: nobody watches that autoDispose stream on a cold start from
+          // the widget, so its first emission could exceed the guard and the streak was skipped (F60).
+          final tasks = await TaskService.instance
+              .getIncompleteTasks(userId)
               .timeout(const Duration(seconds: 3));
           final open = tasks.where((t) => !t.isCompleted);
           streakIds = streakCountingIds(
