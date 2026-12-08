@@ -171,6 +171,10 @@ class TaskService {
   /// All incomplete tasks, filtered server-side — unlike getTasksOnce, whose
   /// createdAt-descending page of 100 can silently drop OLD incomplete tasks
   /// for users with many tasks.
+  /// One-shot read of every incomplete task (no stream, no provider). Used where the list is needed once and a
+  /// cold `allTasksProvider` stream may not have emitted yet (widget/notification Done, F60).
+  Future<List<Task>> getIncompleteTasks(String userId) => _getIncompleteTasks(userId);
+
   Future<List<Task>> _getIncompleteTasks(String userId) async {
     if (_isGuest(userId)) {
       await _initLocalTasks();

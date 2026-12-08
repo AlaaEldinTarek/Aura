@@ -72,3 +72,4 @@ notification keeps the group "alive" (UNVERIFIED on other Android versions and o
 ## Owner decisions
 
 - 2026-12-08: Part 1 = option A (local one-shot read, 3 s guard kept as last resort). Part 2 = option A (leave the system summary; no code). Finding IDs still to pick. Code for Part 1 needs "approve phase f60-p1".
+- 2026-12-08: owner approved phase f60-p1. Implemented on `docs/f60-decisions`: `TaskService.getIncompleteTasks` (public one-shot read over the existing private one) used by `_handleWidgetIntent` before completing; 3 s guard and "unknown list = no change" kept. `flutter analyze` 0 issues, full `flutter test` 1100 pass. Device checks D1/D2 NOT run (emulator only, needs a build).
