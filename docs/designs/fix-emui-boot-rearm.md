@@ -65,3 +65,7 @@ Document as an EMUI limitation. The emulator and other OEMs are fine.
 | D1 | nova 5T, an Aura widget on the home screen: reboot, unlock, do not open the app; after about 1 minute `dumpsys alarm` lists the prayer alarms |
 | D2 | Same without any widget: expected to still fail (documents the limit) |
 | D3 | Emulator regression: boot re-arm still works, no duplicate alarms |
+
+## Owner decisions
+
+- 2026-12-08: Option A (re-arm from widget `onUpdate`, only when the alarms are missing, behind the session gate). Only helps users who keep an Aura widget; accepted. No user note (B not chosen). Finding ID still to pick. D1 needs the nova 5T and the owner's go-ahead for the phone (device checks are emulator-only until told). Code needs "approve phase <name>" (suggested: f58-p1).
