@@ -65,3 +65,8 @@ Document as an EMUI limitation. The emulator and other OEMs are fine.
 | D1 | nova 5T, an Aura widget on the home screen: reboot, unlock, do not open the app; after about 1 minute `dumpsys alarm` lists the prayer alarms |
 | D2 | Same without any widget: expected to still fail (documents the limit) |
 | D3 | Emulator regression: boot re-arm still works, no duplicate alarms |
+
+## Owner decisions
+
+- 2026-12-08: Option A (re-arm from widget `onUpdate`, only when the alarms are missing, behind the session gate). Only helps users who keep an Aura widget; accepted. No user note (B not chosen). Finding ID still to pick. D1 needs the nova 5T and the owner's go-ahead for the phone (device checks are emulator-only until told). Code needs "approve phase <name>" (suggested: f58-p1).
+- 2026-12-08: owner approved phase f58-p1. Implemented on `docs/f58-decisions`: `PrayerRescheduler.rearmIfMissingAsync` (session gate, then a `FLAG_NO_CREATE` check for any future-time prayer without an alarm, then `rescheduleFromSavedTimes`, on a worker thread under `goAsync`) called from the `onUpdate` of the three widgets in the spec plus `NextTaskWidget` (one extra provider, same Aura widget family). Kotlin unit tests pass (new `EmuiWidgetRearmTest`), `flutter test` 1100 pass. Device checks D1-D3 NOT run: D1 needs the nova 5T (owner go-ahead, and it is not yet known that EMUI delivers `onUpdate` to a stopped app after boot), D3 can run on the emulator after a build.

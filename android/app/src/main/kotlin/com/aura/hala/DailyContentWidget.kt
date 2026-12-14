@@ -16,6 +16,7 @@ class DailyContentWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         for (id in appWidgetIds) updateAppWidget(context, appWidgetManager, id)
         scheduleWidgetUpdate(context)
+        PrayerRescheduler.rearmIfMissingAsync(context, goAsync(), "widget_daily") // F58: EMUI sends no boot broadcast
     }
 
     override fun onEnabled(context: Context) {
