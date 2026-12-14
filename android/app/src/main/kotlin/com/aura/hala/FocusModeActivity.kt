@@ -49,6 +49,30 @@ class FocusModeActivity : AppCompatActivity() {
 
         var isActivityVisible: Boolean = false
             private set
+
+        private var current: java.lang.ref.WeakReference<FocusModeActivity>? = null
+
+        /**
+         * F57: lock task mode refuses to start an activity outside the pinned task, so the adhan and azkar screens
+         * were blocked during a Focus session. The alarm receivers call this just BEFORE launching them: it unpins
+         * the running Focus screen. The pin comes back by itself: [onResume] calls startLockTask() again when the
+         * Focus screen returns to the front (the service monitor relaunches it once the adhan/azkar screen is gone,
+         * or after [FocusModeService.MAX_PAUSE_MS]). Returns true when a pin was released.
+         */
+        fun releasePinForOverlay(): Boolean {
+            val activity = current?.get() ?: return false
+            if (activity.isTimerFinished || activity.isFinishing) return false
+            val release = Runnable { try { activity.stopLockTask() } catch (_: Exception) {} }
+            if (Looper.myLooper() == Looper.getMainLooper()) {
+                release.run()
+            } else {
+                val done = java.util.concurrent.CountDownLatch(1)
+                activity.runOnUiThread { release.run(); done.countDown() }
+                done.await(500, java.util.concurrent.TimeUnit.MILLISECONDS)
+            }
+            Log.d(TAG, "[FOCUS] Pin released for the adhan/azkar screen")
+            return true
+        }
     }
 
     private lateinit var taskId: String
@@ -92,6 +116,7 @@ class FocusModeActivity : AppCompatActivity() {
         Log.d(TAG, "[FOCUS] Starting focus mode for: $taskTitle (${durationMinutes}min)")
 
         isActivityVisible = true
+        current = java.lang.ref.WeakReference(this)
 
         wakeUpAndUnlockScreen()
         acquireWakeLock()
@@ -650,6 +675,7 @@ class FocusModeActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        if (current?.get() === this) current = null
         countDownTimer?.cancel()
         stopPulseAnimation()
         if (::wakeLock.isInitialized && wakeLock.isHeld) {

@@ -186,6 +186,7 @@ class AzkarAlarmReceiver : BroadcastReceiver() {
         // Launch the full-screen activity directly
         try {
             activityIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            FocusModeActivity.releasePinForOverlay() // F57: lock task would refuse this launch
             context.startActivity(activityIntent)
             Log.d(TAG, "✅ [AZKAR] Full-screen activity launched")
         } catch (e: Exception) {
