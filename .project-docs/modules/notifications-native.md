@@ -52,7 +52,7 @@ code): CLAUDE.md Rules.
   re-arm again plus the recalc worker and the foreground service via `startServiceIfAllowed` (F51i fixed; F51l). The 30 s timer alone could
   be frozen by the Android 14 cached-app freezer, and a dataSync service cannot be started from a boot receiver on Android 15+ (spec
   `docs/designs/fix-boot-rearm-frozen-process.md`, option B).
-- `PrayerRescheduler.kt` — `rescheduleFromSavedTimes(context)`: arms the five prayer alarms from `aura_prayer_times`, native recalc when none is in the future. Shared by the boot receiver and `PrayerRescheduleService`.
+- `PrayerRescheduler.kt` — `rescheduleFromSavedTimes(context)`: arms the five prayer alarms from `aura_prayer_times`, native recalc when none is in the future. Shared by the boot receiver and `PrayerRescheduleService`. F58 (EMUI sends no boot broadcast): `rearmIfMissingAsync(context, goAsync(), caller)` is called from the `onUpdate` of `AllPrayersWidget`, `DailyContentWidget`, `TasksWidget` and `NextTaskWidget`; behind the session gate, it re-arms from the saved times only when a prayer with a future saved time has no registered alarm (`FLAG_NO_CREATE` lookup; a reboot clears every alarm). Helps only users with an Aura widget on the home screen (spec `docs/designs/fix-emui-boot-rearm.md`, option A).
 - `ToggleSilentModeReceiver.kt` (also contains `SilentOffReceiver`) — vibrate-window actions.
   Restore (end of window and "Stop Vibrate", both via `restoreRingerMode`): puts `saved_ringer_mode` back only while the
   phone is still in vibrate (`SilentModeState.shouldRestoreRingerMode`, F51s). Under Focus Mode's Do Not Disturb the
