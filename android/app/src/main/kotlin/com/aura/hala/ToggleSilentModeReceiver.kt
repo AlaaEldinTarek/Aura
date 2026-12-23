@@ -135,9 +135,15 @@ class ToggleSilentModeReceiver : BroadcastReceiver() {
         Log.d(TAG, "❌ Cancelled auto-restore alarm - will stay in VIBRATE until user changes it")
 
         // Set to VIBRATE mode permanently (not SILENT)
+        // F76: not while DND is on (Focus Mode may have started since the adhan); the write would turn DND off
+        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         try {
-            audioManager.ringerMode = AudioManager.RINGER_MODE_VIBRATE
-            Log.d(TAG, "📳 Set to VIBRATE mode (permanent)")
+            if (SilentModeState.isDndOn(notificationManager.currentInterruptionFilter)) {
+                Log.d(TAG, "⏭️ Do Not Disturb is on - ringer mode left unchanged")
+            } else {
+                audioManager.ringerMode = AudioManager.RINGER_MODE_VIBRATE
+                Log.d(TAG, "📳 Set to VIBRATE mode (permanent)")
+            }
         } catch (e: Exception) {
             Log.e(TAG, "❌ Error setting ringer mode: ${e.message}")
         }

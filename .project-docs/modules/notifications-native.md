@@ -58,7 +58,9 @@ code): CLAUDE.md Rules.
   phone is still in vibrate (`SilentModeState.shouldRestoreRingerMode`, F51s). Under Focus Mode's Do Not Disturb the
   saved value can be a stale silent (0), so a phone that is no longer in vibrate is left alone. It is also left alone while a Focus session is
   still running (`SilentModeState.isFocusSessionActive` over the `aura_focus_state` prefs, F56); Focus restores its own mode. Boot restore
-  (`PrayerBootReceiver`) keeps its own restore, unchanged. (The unused `SilentModeAutomation.cancelAll` and `StopAdhanReceiver`
+  (`PrayerBootReceiver`) keeps its own restore, unchanged. F76: while Do Not Disturb is on (`SilentModeState.isDndOn`), the adhan
+  starts no vibrate window and "Keep Vibrate" does not write the ringer mode, because that write makes Android turn DND off
+  (spec `docs/designs/fix-dnd-dropped-at-adhan.md`, option A). (The unused `SilentModeAutomation.cancelAll` and `StopAdhanReceiver`
   were removed, F51q.)
 - `NativeNotificationReceiver.kt`, `TaskReminderReceiver.kt` — native delivery for Flutter-scheduled notifications
   (layer 1); set `widget_target_tab`.
