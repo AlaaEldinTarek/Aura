@@ -1,5 +1,5 @@
 # Designs
-EGM specs (checked in, living). Master spec: `aura-refactor.md` (Step 4). Phase specs: `aura-refactor-pN-<name>.md` (P3, P5).
+EGM specs (checked in, living). Refactor brief: `aura-refactor-concepts.md` (Step 3, decisions accepted, ADR 0003). Master spec: `aura-refactor.md` (Step 4, not written). Phase specs: `aura-refactor-pN-<name>.md` (P3, P5).
 
 Fix-track specs (ADR 0001):
 - `fx-0-prayer-settings.md` — FX-0: correct method / madhab, per-date times, full refresh, Kotlin adhan port, calculation
