@@ -1,7 +1,7 @@
 # Fix: the adhan turns Do Not Disturb off (F76)
 
-- **Status:** Option A approved by the owner 2026-12-23 ("approve phase f76-p1"); implemented, not committed. 249
-  Kotlin and 1100 Dart tests pass; D1-D3 PASS on the emulators, D4 partly, D5 (nova 5T) NOT run
+- **Status:** Option A approved by the owner 2026-12-23 ("approve phase f76-p1"); implemented in d179c06. 249
+  Kotlin and 1100 Dart tests pass; D1-D3 PASS on the emulators, D4 PASS on the nova 5T, D5 partly
 - **Date:** 2026-12-23
 - **Level:** C for the code; this document is level A
 - **Finding:** F76 (MEDIUM proposed; native Kotlin, prayer vibrate window). Found during the F57 device checks
@@ -101,8 +101,8 @@ Contracts: no change to prefs keys, notification IDs, channels, MethodChannels, 
 | D2 | PASS on all three: DND and ringer unchanged, no restore alarm armed. Window end sent by hand (`SilentOffReceiver`), 20 minutes not waited |
 | D3 | PASS on all three: normal -> vibrate -> normal. Window end sent by hand |
 | Keep vibrate with DND on | PASS on all three: DND stays 1 (button broadcast, not a tap) |
-| D4 | PARTLY: the adhan player is running under Focus DND on all three, and Android 14 and 16 report `mutedState:none`; not heard by ear, and a DND setting that blocks media NOT tested |
-| D5 | NOT run (nova 5T) |
+| D4 | PASS on the nova 5T: the owner heard the adhan during Focus with DND on. Emulators: the adhan player is running under Focus DND on all three, and Android 14 and 16 report `mutedState:none`; a DND setting that blocks media NOT tested |
+| D5 | PARTLY (nova 5T, debug build, guest mode): D1 PASS, DND stayed 1 during the adhan, ringer 2 and DND 0 after Focus. D3 NOT run |
 
 ## Not in scope, noticed while reading (UNVERIFIED)
 
