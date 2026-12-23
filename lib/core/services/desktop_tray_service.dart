@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart'
-    show getApplicationSupportDirectory;
 import 'package:tray_manager/tray_manager.dart';
 import 'package:window_manager/window_manager.dart';
 import '../models/prayer_time.dart';
@@ -289,8 +287,6 @@ class DesktopTrayService with TrayListener, WindowListener {
       return;
     }
     debugPrint('🚪 [TRAY] Quit requested');
-    await _resolveQuitLogPath();
-    _writeQuitLog('quit clicked');
 
     // Let the tray menu close first.
     await Future<void>.delayed(const Duration(milliseconds: 100));
@@ -300,7 +296,6 @@ class DesktopTrayService with TrayListener, WindowListener {
     // block it.
     Timer(const Duration(seconds: 2), () {
       debugPrint('⏰ [TRAY] Quit: fallback timer fired, calling exit(0)');
-      _writeQuitLog('fallback fired');
       exit(0);
     });
     debugPrint('⏲️ [TRAY] Quit: fallback timer started (2 s)');
@@ -308,7 +303,6 @@ class DesktopTrayService with TrayListener, WindowListener {
     try {
       await trayManager.destroy();
       debugPrint('✅ [TRAY] Quit: tray icon destroyed');
-      _writeQuitLog('tray destroyed');
     } catch (e) {
       debugPrint('⚠️ [TRAY] Quit: tray destroy error: $e');
     }
@@ -324,46 +318,8 @@ class DesktopTrayService with TrayListener, WindowListener {
       debugPrint('🚪 [TRAY] Quit: window destroy called');
       await windowManager.destroy();
       debugPrint('✅ [TRAY] Quit: window destroy returned');
-      _writeQuitLog('window destroyed');
     } catch (e) {
       debugPrint('⚠️ [TRAY] Quit: window destroy error: $e');
-    }
-  }
-
-  // ── TEMPORARY quit file log ───────────────────────────────────────────────
-  // TEMPORARY: remove this block and its `_writeQuitLog` calls once the owner
-  // confirms the Quit fix works. See docs/designs/tray-quit-fix.md, Follow-ups
-  // ("Remove the temporary file log").
-
-  static const _quitLogFileName = 'tray_quit_log.txt';
-  String? _quitLogPath;
-
-  /// Finds the log file path once and prints it. Bounded by a timeout and
-  /// never throws, so it cannot stop the quit.
-  Future<void> _resolveQuitLogPath() async {
-    try {
-      final dir = await getApplicationSupportDirectory()
-          .timeout(const Duration(seconds: 1));
-      _quitLogPath = '${dir.path}${Platform.pathSeparator}$_quitLogFileName';
-      debugPrint('📝 [TRAY] Quit log file: $_quitLogPath');
-    } catch (e) {
-      debugPrint('⚠️ [TRAY] Quit log path error: $e');
-    }
-  }
-
-  /// Appends "<timestamp> <step>" and flushes at once. Synchronous on
-  /// purpose: the line is on disk before the next quit step starts.
-  void _writeQuitLog(String step) {
-    final path = _quitLogPath;
-    if (path == null) return;
-    try {
-      File(path).writeAsStringSync(
-        '${DateTime.now().toIso8601String()} $step\n',
-        mode: FileMode.append,
-        flush: true,
-      );
-    } catch (e) {
-      debugPrint('⚠️ [TRAY] Quit log write error: $e');
     }
   }
 }
