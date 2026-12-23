@@ -55,4 +55,12 @@ object SilentModeState {
      */
     fun isFocusSessionActive(startedAt: Long, durationMinutes: Int, now: Long): Boolean =
         startedAt > 0 && durationMinutes > 0 && now < startedAt + durationMinutes * 60_000L
+
+    /**
+     * F76: true when Do Not Disturb is on, from `NotificationManager.currentInterruptionFilter` (2 priority, 3 none,
+     * 4 alarms; literals, no Android classes here). 1 (all) and 0 (unknown) are not DND. While DND is on the prayer code
+     * must not write the ringer mode: Android reads an app moving it from silent to vibrate as "leave DND".
+     * Spec: docs/designs/fix-dnd-dropped-at-adhan.md, Option A.
+     */
+    fun isDndOn(interruptionFilter: Int): Boolean = interruptionFilter in 2..4
 }

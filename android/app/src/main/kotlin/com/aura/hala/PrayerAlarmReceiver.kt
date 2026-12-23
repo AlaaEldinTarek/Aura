@@ -846,6 +846,13 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
             true
         }
 
+        // F76: DND (Focus Mode's or the user's own) already keeps the phone quiet, and writing vibrate now would make
+        // Android turn it off. Start no vibrate window at all: nothing saved, nothing to restore.
+        if (SilentModeState.isDndOn(notificationManager.currentInterruptionFilter)) {
+            Log.d(TAG, "⏭️ [VIBRATE] Do Not Disturb is on - no vibrate window for $prayerName")
+            return
+        }
+
         // Save current ringer mode — only when not already in a silent-mode cycle so that a
         // "Keep Silent" from a previous prayer doesn't overwrite the original pre-vibrate mode.
         if (!silentPrefs.getBoolean("is_silent_active", false)) {
