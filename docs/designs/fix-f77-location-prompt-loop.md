@@ -1,6 +1,7 @@
 # Fix: the location prompt comes back forever after "No thanks" (F77)
 
-- **Status:** Draft, waiting for the owner's decisions and "approve phase f77-p1"
+- **Status:** Option A approved by the owner 2026-12-23 ("approve phase f77-p1"); implemented on `fix/f77`. 1110 Dart tests
+  pass, analyze 0 issues; device results are below
 - **Date:** 2026-12-23
 - **Level:** C for the code; this document is level A
 - **Finding:** F77 (HIGH). Found on an Android 17 emulator with release 1.2.0+61; also in 1.1.0
@@ -56,7 +57,7 @@ Smallest change, but a user who declines gets no prayer times and no adhan. Not 
 
 Breaks the loop, but the reload also keeps the day change, the next prayer and the alarms up to date. Not recommended.
 
-## Decisions for the owner
+## Decisions (owner, 2026-12-23: all three as recommended)
 
 1. Option A, B, C or D? (recommended: A)
 2. After a refusal, may Google's prompt appear again the next time the app starts? (recommended: yes, once per start.
@@ -102,6 +103,15 @@ Then `flutter analyze` with 0 issues and all Dart tests. No Kotlin code changes.
 | D3 | Home and back five times: no prompt. Force-stop and reopen: at most one prompt | same |
 | D4 | Location Accuracy on: times load as before, without a prompt | needs the owner's OK to accept Google's prompt on the emulator |
 | D5 | Normal start and resume | nova 5T |
+
+### Results 2026-12-24 (run by Claude, release build c6a6416, Android 17 emulator, guest mode)
+
+| Step | Result |
+| --- | --- |
+| D1 | PASS: one "No thanks", no second prompt, app usable |
+| D2 | PASS: Fajr 6:23 AM and the city shown; 15 `PrayerAlarmReceiver` alarms armed |
+| D3 | PASS: five resumes, no prompt; one prompt after force-stop and reopen |
+| D4, D5 | NOT run (Google's prompt not accepted; no phone connected) |
 
 ## Rollback
 

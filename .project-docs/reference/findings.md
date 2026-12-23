@@ -1129,7 +1129,8 @@ The T3 daily summary card follows prayers tracked in the app through the native 
 - With device location off there is no prompt and the app opens; the next prayer stays "Loading... --:--".
 - Aura keeps no phone location between resumes (`prayer_times_provider.dart:75`), so existing users with Location Accuracy
   off may be affected too (INFERRED). Not checked: the nova 5T, older Android versions.
-- **Tag: fix track, HIGH (blocks new users who decline); owner to decide whether it blocks the 1.2.0 upload.** Spec: docs/designs/fix-f77-location-prompt-loop.md (Draft).
+- **Tag: fix track, HIGH (blocks new users who decline); owner to decide whether it blocks the 1.2.0 upload.** Spec: docs/designs/fix-f77-location-prompt-loop.md. FIXED
+  in c6a6416 on `fix/f77` (not merged); D1-D3 PASS on the emulator, D4 and D5 not run.
 
 ## Doc conflicts found while relocating old CLAUDE.md (code wins; resolve in Step 2)
 | # | Old CLAUDE.md said | Observed 2026-11-06 | Status |
