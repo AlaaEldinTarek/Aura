@@ -1120,6 +1120,18 @@ The T3 daily summary card follows prayers tracked in the app through the native 
 - Undocumented prefs files `aura_tasks_widget`, `aura_focus_state`; undocumented IDs 1–6, 2000, 4001, 5001–5006,
   5998, 5999, 9999 and channels `prayer_check`, `azkar_reminder`, `focus_mode`, `focus_mode_service`, `prayer_reschedule`.
 
+## F77 — Google "Location Accuracy" prompt comes back forever after "No thanks" (emulator, 2026-12-23) — VERIFIED
+- Android 17 emulator, clean install, location permission granted, Location Accuracy off, no saved location. "No thanks"
+  brings the same prompt back each time: at least 16 times in release 1.1.0, 6 of 6 in release 1.2.0+61. The app cannot be used.
+- Cause (code + logcat): closing the prompt resumes the app; `main_wrapper_screen.dart:102` invalidates
+  `prayerTimesProvider` on every resume; with no saved location the reload calls `Geolocator.getCurrentPosition`
+  (`location_service.dart:84`), which shows the prompt again. No cooldown after a refusal.
+- With device location off there is no prompt and the app opens; the next prayer stays "Loading... --:--".
+- Aura keeps no phone location between resumes (`prayer_times_provider.dart:75`), so existing users with Location Accuracy
+  off may be affected too (INFERRED). Not checked: the nova 5T, older Android versions.
+- **Tag: fix track, HIGH (blocks new users who decline); owner to decide whether it blocks the 1.2.0 upload.** Spec: docs/designs/fix-f77-location-prompt-loop.md. FIXED
+  in c6a6416 on `fix/f77` (not merged); D1-D3 PASS on the emulator, D4 and D5 not run.
+
 ## Doc conflicts found while relocating old CLAUDE.md (code wins; resolve in Step 2)
 | # | Old CLAUDE.md said | Observed 2026-11-06 | Status |
 | --- | --- | --- | --- |

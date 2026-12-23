@@ -34,6 +34,7 @@ Native names used here are contracts: [method-channels](/.project-docs/contracts
 | `task_widget_service.dart` | `TaskWidgetService.saveTasks`, `refreshWidget` (tasks widget) |
 | `adhan_player_service.dart` | `AdhanPlayerService`: play/stop adhan, enabled/vibration flags, custom adhan |
 | `platform_channel_service.dart` | `PlatformChannelService` (static): battery-optimization + exact-alarm checks/settings |
+| `gps_locator.dart` | `GpsLocator`: Android position for `LocationService`; Google's location prompt at most once per app run, then last known / built-in service (F77) |
 | `location_service.dart` | `LocationService`: permission, GPS, manual location, `getBestLocation` (desktop: manual > 24 h cache `desktop_ip_*` > IP lookup via ipapi.co > stale cache > Mecca), `detectDesktopLocation`; `LocationData`; top-level `getLocalizedCityName` |
 | `geocoding_service.dart` | `GeocodingService`: `searchCity`, `getLocalizedCityName`; `CityResult` |
 | `desktop_notification_service.dart` | `DesktopNotificationService`: toasts (pre-prayer, adhan, post-check, task, wird), timer-based task/wird/digest scheduling |

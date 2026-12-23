@@ -6,6 +6,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:geocoding/geocoding.dart';
 import 'geocoding_service.dart';
+import 'gps_locator.dart';
 
 bool get _isDesktop =>
     !kIsWeb && (Platform.isWindows || Platform.isMacOS || Platform.isLinux);
@@ -40,6 +41,20 @@ class LocationService {
   static final LocationService instance = LocationService._();
 
   SharedPreferences? _prefs;
+
+  /// Android only: asks Google's location prompt at most once per app run (F77).
+  final GpsLocator _androidLocator = GpsLocator(
+    googlePosition: () => Geolocator.getCurrentPosition(
+      desiredAccuracy: LocationAccuracy.high,
+    ),
+    systemPosition: () => Geolocator.getCurrentPosition(
+      desiredAccuracy: LocationAccuracy.high,
+      forceAndroidLocationManager: true,
+      timeLimit: const Duration(seconds: 10),
+    ),
+    lastKnownPosition: () =>
+        Geolocator.getLastKnownPosition(forceAndroidLocationManager: true),
+  );
 
   Future<SharedPreferences> get _preferences async {
     _prefs ??= await SharedPreferences.getInstance();
@@ -80,6 +95,8 @@ class LocationService {
     if (permission == LocationPermission.deniedForever) {
       throw Exception('Location permissions are permanently denied');
     }
+
+    if (!kIsWeb && Platform.isAndroid) return _androidLocator.locate();
 
     return await Geolocator.getCurrentPosition(
       desiredAccuracy: LocationAccuracy.high,
