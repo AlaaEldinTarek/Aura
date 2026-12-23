@@ -1127,8 +1127,9 @@ The T3 daily summary card follows prayers tracked in the app through the native 
   `prayerTimesProvider` on every resume; with no saved location the reload calls `Geolocator.getCurrentPosition`
   (`location_service.dart:84`), which shows the prompt again. No cooldown after a refusal.
 - With device location off there is no prompt and the app opens; the next prayer stays "Loading... --:--".
-- Not checked: the nova 5T, older Android versions, and what happens when a location is already saved.
-- **Tag: fix track, HIGH (blocks new users who decline); owner to decide whether it blocks the 1.2.0 upload.** No spec yet.
+- Aura keeps no phone location between resumes (`prayer_times_provider.dart:75`), so existing users with Location Accuracy
+  off may be affected too (INFERRED). Not checked: the nova 5T, older Android versions.
+- **Tag: fix track, HIGH (blocks new users who decline); owner to decide whether it blocks the 1.2.0 upload.** Spec: docs/designs/fix-f77-location-prompt-loop.md (Draft).
 
 ## Doc conflicts found while relocating old CLAUDE.md (code wins; resolve in Step 2)
 | # | Old CLAUDE.md said | Observed 2026-11-06 | Status |
