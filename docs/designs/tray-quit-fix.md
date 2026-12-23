@@ -352,9 +352,9 @@ Revert the T2 commit. `_quit()` returns to `setPreventClose(false)` plus `exit(0
 
 ## Follow-ups (not part of this spec)
 
-- **Remove the temporary file log** (the helper in `desktop_tray_service.dart` and the
-  `tray_quit_log.txt` writes) once the owner confirms the fix works. It needs its own go-ahead, as a
-  code change.
+- ~~**Remove the temporary file log** (the helper in `desktop_tray_service.dart` and the
+  `tray_quit_log.txt` writes) once the owner confirms the fix works.~~ Done 2026-12-23: the owner
+  confirmed Quit works and approved the removal. Log files already on a PC are not deleted.
 - ~~Stale menu item ids after a rebuild while the menu is open (hypothesis 2).~~ Moved into this spec
   as phase T2b (2026-11-16).
 - **Native `TerminateProcess` in `windows/runner`:** only if T3 shows the process still stays.
