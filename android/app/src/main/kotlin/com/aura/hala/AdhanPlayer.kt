@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.os.VibrationEffect
@@ -22,6 +23,13 @@ import java.io.IOException
  */
 object AdhanPlayer {
     private const val TAG = "AdhanPlayer"
+
+    /** The adhan is an alarm: it plays at the alarm volume, not at the media volume (F78). */
+    private val ADHAN_ATTRIBUTES: AudioAttributes = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_ALARM)
+        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+        .build()
+
     private var mediaPlayer: MediaPlayer? = null
     private var currentPrayer: String? = null
     private var volumeReceiver: BroadcastReceiver? = null
@@ -45,14 +53,14 @@ object AdhanPlayer {
      */
     private fun registerVolumeReceiver(context: Context) {
         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        lastVolumeIndex = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
+        lastVolumeIndex = audioManager.getStreamVolume(AudioManager.STREAM_ALARM)
 
         volumeReceiver = object : BroadcastReceiver() {
             override fun onReceive(ctx: Context, intent: Intent) {
                 if (intent.action == "android.media.VOLUME_CHANGED_ACTION") {
                     val streamType = intent.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", -1)
-                    if (streamType == AudioManager.STREAM_MUSIC) {
-                        val newVolume = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
+                    if (streamType == AudioManager.STREAM_ALARM) {
+                        val newVolume = audioManager.getStreamVolume(AudioManager.STREAM_ALARM)
                         if (newVolume != lastVolumeIndex) {
                             lastVolumeIndex = newVolume
                             Log.d(TAG, "🔊 [VOLUME] Volume changed to $newVolume — stopping adhan")
@@ -71,7 +79,7 @@ object AdhanPlayer {
     /**
      * Set up a MediaSession with a remote VolumeProvider so hardware volume keys
      * stop the adhan regardless of audio output (speaker, wired, Bluetooth, AirPods).
-     * Unlike the VOLUME_CHANGED_ACTION receiver (which only sees STREAM_MUSIC and
+     * Unlike the VOLUME_CHANGED_ACTION receiver (which only sees STREAM_ALARM and
      * misses Bluetooth absolute-volume changes), the VolumeProvider receives the raw
      * key press through the active media session — works for every output device.
      */
@@ -224,6 +232,7 @@ object AdhanPlayer {
 
         return try {
             mediaPlayer = MediaPlayer()
+            mediaPlayer?.setAudioAttributes(ADHAN_ATTRIBUTES)
             mediaPlayer?.setOnCompletionListener {
                 Log.d(TAG, "✅ [CUSTOM] Playback completed for $prayerName")
                 releasePlayer()
@@ -262,6 +271,7 @@ object AdhanPlayer {
 
         try {
             mediaPlayer = MediaPlayer()
+            mediaPlayer?.setAudioAttributes(ADHAN_ATTRIBUTES)
             mediaPlayer?.setOnCompletionListener {
                 Log.d(TAG, "✅ [BUILT-IN] Playback completed for $prayerName")
                 releasePlayer()
@@ -377,6 +387,7 @@ object AdhanPlayer {
     private fun playDefaultSound(context: Context) {
         try {
             val player = MediaPlayer()
+            player.setAudioAttributes(ADHAN_ATTRIBUTES)
             player.setDataSource(context, android.provider.Settings.System.DEFAULT_NOTIFICATION_URI)
             player.prepare()
             player.start()
