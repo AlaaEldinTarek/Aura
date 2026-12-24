@@ -92,8 +92,10 @@ D3 matters most: the media session that catches the keys in the background was o
 | D1 | PASS: media at 0, the adhan player runs with `USAGE_ALARM`, alarm volume 6 of 7 (the sound itself cannot be heard) |
 | D2 | PASS: the key stopped the adhan; alarm and media volume unchanged |
 | D3, another app in front | PASS: the media session stopped the adhan; alarm and media volume unchanged |
-| D3, screen off | FAIL in the simulation: the key did not stop the adhan. The build before this fix does the same, so it is not a regression. Whether a real button works is UNKNOWN: check on the nova 5T |
-| D4 to D6 | NOT run (nova 5T, owner) |
+| D3, screen off | FAIL in the simulation: the key did not stop the adhan. The build before this fix does the same, so it is not a regression. A real button works on the nova 5T (below) |
+| D3, screen off, real button | PASS on the nova 5T (owner-observed) |
+| D4, D5 | PASS on the nova 5T (owner-observed) |
+| D6 | PASS on the nova 5T (owner reported OK: the phone's speaker plays too, as expected) |
 
 ## Rollback
 
