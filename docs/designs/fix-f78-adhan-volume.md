@@ -45,7 +45,7 @@ Needs new UI and text, and does not help when the phone is not in the user's han
 2. With headphones connected, is it OK that the adhan is also heard from the phone's speaker? (recommended: yes, like an
    alarm clock)
 3. Add one line about this to the release notes? (recommended: yes; proposed text below)
-   - en: `• The adhan now follows your phone's alarm volume.`
+   - en: `• The adhan now follows the alarm volume.`
    - ar: `• صوت الأذان يتبع الآن مستوى صوت المنبّه في هاتفك.`
 
 ## Files (Option A)
