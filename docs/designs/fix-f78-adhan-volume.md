@@ -1,6 +1,7 @@
 # Fix: the adhan is silent when the media volume is low (F78)
 
-- **Status:** Draft, waiting for the owner's decisions and "approve phase f78-p1"
+- **Status:** Approved by the owner 2026-12-24 ("approve phase f78-p1", all three as recommended); implemented on `fix/f78`
+  (5386596). 252 Kotlin and 1110 Dart tests pass, analyze 0 issues; device results are below
 - **Date:** 2026-12-24
 - **Level:** C for the code; this document is level A
 - **Finding:** F78. Seen by the owner on the nova 5T with release 1.2.0+61; the owner wants it fixed before the Play upload
@@ -39,7 +40,7 @@ Changes the user's own volume and must restore it, also after a crash. A video o
 
 Needs new UI and text, and does not help when the phone is not in the user's hand. Not recommended.
 
-## Decisions for the owner
+## Decisions (owner, 2026-12-24: all three as recommended)
 
 1. Option A, B or C? (recommended: A)
 2. With headphones connected, is it OK that the adhan is also heard from the phone's speaker? (recommended: yes, like an
@@ -83,6 +84,16 @@ Then all Kotlin tests, all Dart tests, and `flutter analyze` with 0 issues.
 | D6 | Headphones: where the adhan is heard | nova 5T, if headphones are available |
 
 D3 matters most: the media session that catches the keys in the background was only used with media sound so far.
+
+### Results 2026-12-24 (run by Claude, release build 5386596, Android 17 emulator)
+
+| Step | Result |
+| --- | --- |
+| D1 | PASS: media at 0, the adhan player runs with `USAGE_ALARM`, alarm volume 6 of 7 (the sound itself cannot be heard) |
+| D2 | PASS: the key stopped the adhan; alarm and media volume unchanged |
+| D3, another app in front | PASS: the media session stopped the adhan; alarm and media volume unchanged |
+| D3, screen off | FAIL in the simulation: the key did not stop the adhan. The build before this fix does the same, so it is not a regression. Whether a real button works is UNKNOWN: check on the nova 5T |
+| D4 to D6 | NOT run (nova 5T, owner) |
 
 ## Rollback
 
