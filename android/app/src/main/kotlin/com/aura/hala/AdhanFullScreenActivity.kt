@@ -292,20 +292,34 @@ class AdhanFullScreenActivity : AppCompatActivity() {
         }
     }
 
+    /** True from the volume press that stopped the adhan until that key is released. */
+    private var stopKeyHeld = false
+
     /**
-     * Catch volume button presses — stop adhan immediately
+     * Catch volume button presses — stop adhan immediately.
+     * The press that stops the adhan is consumed, also while it is held, so it cannot change a volume (F78).
      */
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         if (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
+            if (stopKeyHeld && (event?.repeatCount ?: 0) > 0) return true
+            stopKeyHeld = false
             Log.d(TAG, "🔊 [ADHAN] Volume button pressed — stopping adhan")
             if (AdhanPlayer.isPlaying()) {
                 AdhanPlayer.stop()
                 // The tickRunnable will detect audio stopped and switch to iqama countdown
+                stopKeyHeld = true
+                return true
             }
-            // Don't consume — let system adjust volume normally
-            return super.onKeyDown(keyCode, event)
         }
         return super.onKeyDown(keyCode, event)
+    }
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean {
+        if (stopKeyHeld && (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN)) {
+            stopKeyHeld = false
+            return true
+        }
+        return super.onKeyUp(keyCode, event)
     }
 
     private fun setupUI() {

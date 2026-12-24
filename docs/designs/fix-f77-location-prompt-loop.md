@@ -111,7 +111,8 @@ Then `flutter analyze` with 0 issues and all Dart tests. No Kotlin code changes.
 | D1 | PASS: one "No thanks", no second prompt, app usable |
 | D2 | PASS: Fajr 6:23 AM and the city shown; 15 `PrayerAlarmReceiver` alarms armed |
 | D3 | PASS: five resumes, no prompt; one prompt after force-stop and reopen |
-| D4, D5 | NOT run (Google's prompt not accepted; no phone connected) |
+| D4 | NOT run (Google's prompt not accepted) |
+| D5 | PASS on the nova 5T (owner-observed, clean install of the release APK) |
 
 ## Rollback
 

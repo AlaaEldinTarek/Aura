@@ -1130,7 +1130,14 @@ The T3 daily summary card follows prayers tracked in the app through the native 
 - Aura keeps no phone location between resumes (`prayer_times_provider.dart:75`), so existing users with Location Accuracy
   off may be affected too (INFERRED). Not checked: the nova 5T, older Android versions.
 - **Tag: fix track, HIGH (blocks new users who decline); owner to decide whether it blocks the 1.2.0 upload.** Spec: docs/designs/fix-f77-location-prompt-loop.md. FIXED
-  in c6a6416 on `fix/f77` (not merged); D1-D3 PASS on the emulator, D4 and D5 not run.
+  in c6a6416, PR #222 MERGED 2026-12-24 (871ce9e); D1-D3 PASS on the emulator, D5 PASS on the nova 5T, D4 not run.
+
+## F78 — The adhan follows the media volume, not the alarm volume (nova 5T, 2026-12-24)
+- Owner heard no adhan with the media volume low; it was audible after raising it. Code: `AdhanPlayer.kt` sets no audio
+  attributes on its `MediaPlayer` and tracks `STREAM_MUSIC` for the volume-key stop. Existing behavior, not a 1.2.0 regression.
+- **FIXED in 5386596 on `fix/f78` (not merged):** owner chose the alarm volume. Spec docs/designs/fix-f78-adhan-volume.md;
+  D1 to D3 run on the Android 17 emulator, D4 to D6 PASS on the nova 5T 2026-12-24 (owner). With the screen off, a real volume
+  button stops the adhan on the nova 5T; only the simulated key on the emulator does not.
 
 ## Doc conflicts found while relocating old CLAUDE.md (code wins; resolve in Step 2)
 | # | Old CLAUDE.md said | Observed 2026-11-06 | Status |
