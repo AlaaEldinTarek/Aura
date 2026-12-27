@@ -1135,7 +1135,7 @@ The T3 daily summary card follows prayers tracked in the app through the native 
 ## F78 — The adhan follows the media volume, not the alarm volume (nova 5T, 2026-12-24)
 - Owner heard no adhan with the media volume low; it was audible after raising it. Code: `AdhanPlayer.kt` sets no audio
   attributes on its `MediaPlayer` and tracks `STREAM_MUSIC` for the volume-key stop. Existing behavior, not a 1.2.0 regression.
-- **FIXED in 5386596 on `fix/f78` (not merged):** owner chose the alarm volume. Spec docs/designs/fix-f78-adhan-volume.md;
+- **FIXED in 5386596, PR #223 MERGED 2026-12-24 (4c59c9a):** owner chose the alarm volume. Spec docs/designs/fix-f78-adhan-volume.md;
   D1 to D3 run on the Android 17 emulator, D4 to D6 PASS on the nova 5T 2026-12-24 (owner). With the screen off, a real volume
   button stops the adhan on the nova 5T; only the simulated key on the emulator does not.
 
