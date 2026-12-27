@@ -18,7 +18,9 @@ Native names used here are contracts: [method-channels](/.project-docs/contracts
 | `prayer_alarm_service.dart` | `PrayerAlarmService`: native adhan/reminder/post-check alarms, `scheduleDailyPrayerAlarms`, exact-alarm permission, native status sync (`getNativePrayerStatuses`, `syncNativePrayerStatuses`), daily summary |
 | `prayer_times_service.dart` | `PrayerTimesService()`: `getPrayerTimes` (calculated for the requested date itself; Umm al-Qura Dhuhr +3), `getNextPrayer`, `getCurrentPrayer`, `getTimeRemaining`, static `loadIqamaMinutes` |
 | `prayer_tracking_service.dart` | `PrayerTrackingService`: `recordPrayer`, `deletePrayerRecord`, day/range/month reads, `watchDay` stream, `getStatistics`, `calculateCurrentStreak`, `cleanupFuturePrayerRecords` |
-| `task_service.dart` | `TaskService`: task stream/once/paging, add/update/toggle/delete/reorder, `getStatistics`, guest migration, `rescheduleAllTaskReminders`; `TaskStatistics` |
+| `task_service.dart` | `TaskService`: task stream/once/paging, add/update/toggle/delete/reorder, `getStatistics`, `rescheduleAllTaskReminders`; `TaskStatistics` |
+| `guest_task_store.dart` | `GuestTaskStore` (owns `guest_tasks`: unassigned + account-claimed entries), `mergePendingTasks`, `overlayPendingTasks` |
+| `guest_task_sync.dart` | `GuestTaskSync` (sign-in prompt flag, claim, upload, retry), `GuestTaskRemote` / Firestore implementation |
 | `wird_service.dart` | `WirdService`: settings, daily progress (`creditPages` / `removePages`), juz/khatma (legacy), streak/stats, reminders, `syncToFirestore` / `syncFromFirestore` |
 | `wird_marker_service.dart` | `WirdMarkerService.instance`: the Wird marker record (prefs `wird_marker`, undo record `wird_marker_undo`, Firestore `users/{uid}/wird/marker`): `placeMarker`, `moveMarker`, `undoMove`, `completeKhatma`, `restartWird`, `resetAll`, `syncMarker`, `compose`, `khatmaCountLocal`, `progressTotalLocal` |
 | `wird_marker_logic.dart` | Pure marker rules, no I/O: `applySetup`, `applyMove`, `applyKhatma`, `applyRestart`, `applyUndo`, `decideSync`, `progressTotal`, `composeWirdState`, `averagePerCompletedDay` |
@@ -54,8 +56,9 @@ Native names used here are contracts: [method-channels](/.project-docs/contracts
 
 ### Invariants
 - **Guest** (`'guest_user'`): tasks and prayer records stay in local prefs and never touch Firestore
-  (`TaskService`, `PrayerTrackingService`); dhikr, achievements and wird cloud sync are skipped. Guest migration
-  (`migrateGuestTasksToFirestore`) batch-writes under new ids, then clears local data; on failure local data is kept.
+  (`TaskService`, `PrayerTrackingService`); dhikr, achievements and wird cloud sync are skipped. Guest tasks accepted for
+  an account are uploaded under their local id and removed only after server confirmation; until then `TaskService`
+  overlays them on that account's lists and edits them on-device.
 - **Prayer names**: canonical `'Zuhr'`; native keys built with `nativePrayerKey` (Zuhr → `dhuhr`).
   Several ID/request-code maps match only `'Zuhr'` (a `'Dhuhr'` name falls back to 0/1000).
 - **Platform split**: Android-only code paths are guarded (`_isAndroid` / `defaultTargetPlatform`); desktop

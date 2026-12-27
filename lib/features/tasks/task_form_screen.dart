@@ -131,7 +131,8 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
           estimatedMinutes: _estimatedMinutes,
         );
 
-        if (task != null && mounted) {
+        if (task == null) throw Exception('save failed');
+        if (mounted) {
           // Schedule focus mode alarm if enabled
           if (_focusModeEnabled && effectiveDueDate != null) {
             final prefs = await SharedPreferences.getInstance();
@@ -180,7 +181,8 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
           estimatedMinutes: _estimatedMinutes,
         );
 
-        if (success && mounted) {
+        if (!success) throw Exception('save failed');
+        if (mounted) {
           // Update focus mode alarm
           if (_focusModeEnabled && effectiveDueDate != null) {
             final prefs = await SharedPreferences.getInstance();
@@ -1755,10 +1757,11 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
     final userId = ref.read(currentUserIdProvider);
 
     try {
-      await TaskService.instance.deleteTask(
+      final deleted = await TaskService.instance.deleteTask(
         userId: userId,
         taskId: widget.task!.id,
       );
+      if (!deleted) throw Exception('delete failed');
 
       if (mounted) {
         final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(

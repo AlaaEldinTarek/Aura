@@ -28,8 +28,12 @@ Verified against code 2026-11-07 (reference/2026-11-07_DRIFT_REPORT.md). Collect
 - Login pulls only wird (`_syncUserData`). Tasks are a live stream keyed by `currentUserIdProvider`; prayer statuses
   come from the Firestore listener (Android) or desktop timer (prayer-tracking.md § Live sync).
 - Guest → account: theme / language / wird are pushed only when the Firestore user doc does not exist yet; signing into
-  an existing account pulls cloud wird over local. Guest tasks migrate only after a prompt
-  (`pending_guest_migration_uid` → `guestMigrationProvider.migrate()`).
+  an existing account pulls cloud wird over local.
+- Guest tasks are never uploaded automatically. Each actual sign-in owes one prompt; "Later" leaves them unassigned and
+  Profile → Sync tasks stays available. Accepting claims exactly the shown batch for that uid
+  (`guest_task_store.dart`), then `guest_task_sync.dart` writes `users/{uid}/tasks/{localId}` (stable id = no
+  duplicates). Claimed tasks show only for that account (`TaskService` overlay) until confirmed; retried on shell
+  entry, resume, reconnect and from Profile.
 
 ## Related
 - Android app data backup is disabled (stale auth token caused random logout) — commit d3bfd01 (from git log).

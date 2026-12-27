@@ -36,7 +36,8 @@ it reads and writes through auth, preference, task, achievement and prayer-track
 - **App Tour** resets all eight tutorial flags (`setTutorialCompleted(false)`, `setTutorial*Seen(false)`).
 - **Version**: Windows shows `AppConstants.desktopVersion` (findings F28); other platforms `PackageInfo`
   `version+buildNumber`.
-- **Guest sync card**: shown while `guestMigrationProvider.isPending`; button → `migrate()` then a success snackbar.
+- **Guest sync card**: shown while `guestMigrationProvider.isPending` (unassigned or pending tasks); "Sync tasks" →
+  `accept(offer)`, success snackbar only after server confirmation (`guest_sync_card.dart`).
 - **Logout** (F47f): confirm dialog → `authServiceProvider.signOut()` in `try` (Firebase + Google; throws if either
   fails, logged `❌ [AUTH] signOut failed`). Afterwards, if `currentUser == null` → root
   `pushNamedAndRemoveUntil('/login')` (shell cleared); still signed in → stay. Prefs and local data are kept (F59).
@@ -46,8 +47,8 @@ it reads and writes through auth, preference, task, achievement and prayer-track
 ## Side Effects
 - Firebase Auth: `updateDisplayName`, `updatePassword`, `signOut`.
 - Firestore: reads via `PrayerTrackingService` / `AchievementService` / task providers; **writes** achievements via
-  `checkAndAward` each time the badge grid mounts; guest task upload via `migrate()`.
-- SharedPreferences: tutorial flags (App Tour), `app_mode`, `pending_guest_migration_uid` (cleared by `migrate`).
+  `checkAndAward` each time the badge grid mounts; guest task upload via `accept()`.
+- SharedPreferences: tutorial flags (App Tour), `app_mode`, `guest_tasks` (through the provider).
 - Share sheet: `captureAndShare` of a `ShareCard` image (prayer streak).
 
 ## Verification

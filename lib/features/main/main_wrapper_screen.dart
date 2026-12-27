@@ -29,6 +29,7 @@ import '../../core/models/achievement.dart';
 import '../../core/providers/daily_prayer_status_provider.dart';
 import '../../core/providers/auth_provider.dart';
 import '../../core/providers/guest_migration_provider.dart';
+import 'guest_sync_prompt.dart';
 import '../../core/services/shared_preferences_service.dart';
 import '../home/home_screen.dart';
 import '../prayer/prayer_screen.dart';
@@ -107,6 +108,7 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
       // Re-arm task reminders — OEMs (EMUI/MIUI) cancel pending alarms when they
       // freeze the app; reopening restores them, like prayer alarms.
       if (!_isDesktop) TaskService.instance.rescheduleAllTaskReminders();
+      ref.read(guestMigrationProvider.notifier).resume();
     } else if (state == AppLifecycleState.paused && !_isDesktop) {
       // Release the Firestore listener while backgrounded; resume re-subscribes
       // and _syncThenLoadPrayerStatus reloads fresh data anyway.
@@ -411,43 +413,12 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
 
   Future<void> _checkGuestMigration() async {
     if (!mounted) return;
-    // Re-read the flag before deciding (F60): the provider may be new (its
-    // first load not finished) or stale from before this sign-in.
-    await ref.read(guestMigrationProvider.notifier).refresh();
-    if (!mounted) return;
-    final migration = ref.read(guestMigrationProvider);
-    if (!migration.isPending || migration.dialogShownThisSession) return;
-    ref.read(guestMigrationProvider.notifier).markDialogShown();
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-    final count = migration.taskCount;
-    if (!mounted) return;
-    await showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        title: Text('guest_sync_dialog_title'.tr()),
-        content: Text(
-          'guest_sync_dialog_body'.tr().replaceAll('%d', '$count'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text('guest_sync_later'.tr()),
-          ),
-          FilledButton(
-            onPressed: () async {
-              Navigator.of(ctx).pop();
-              await ref.read(guestMigrationProvider.notifier).migrate();
-              if (!mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('guest_sync_success'.tr())),
-              );
-            },
-            child: Text('guest_sync_now'.tr()),
-          ),
-        ],
-      ),
-    );
+    final notifier = ref.read(guestMigrationProvider.notifier);
+    // Uploads already accepted continue without asking again.
+    unawaited(notifier.resume());
+    final offer = await notifier.takeLoginPrompt();
+    if (offer == null || !mounted) return;
+    await showGuestSyncPrompt(context, offer: offer, accept: notifier.accept);
   }
 
   bool _untrackedCheckInProgress = false;

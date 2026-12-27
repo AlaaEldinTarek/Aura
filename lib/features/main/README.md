@@ -79,7 +79,8 @@ Behavior-preserving rule: no UI or logic change without an approved spec.
   `SharedPreferencesService` (`isPrayerTrackingEnabled`, `getDailySummaryTime`); `AchievementService.newAchievements`;
   `NotificationService.showAchievementNotification`; desktop: `DesktopNotificationService` (achievement).
 - Providers: `dailyPrayerStatusProvider` (`load`, `startLiveSync`, `stopLiveSync`, `markToday`), `guestMigrationProvider`
-  (`refresh` before the dialog check, `markDialogShown`, `migrate`), and the resume invalidations above.
+  (`resume` at shell entry and app resume; `takeLoginPrompt` → `guest_sync_prompt.dart` → `accept`; the provider itself
+  retries on reconnect), and the resume invalidations above.
 - SharedPreferences: read + remove the 3 widget hand-off keys. Native alarms through `prayer_alarms` (above).
 - Timers / overlays: the status-sync timer and the
   achievement toast; haptics on mobile swipe and back.

@@ -5,7 +5,7 @@ changes without an approved spec. Guest user id is `'guest_user'` (`task_service
 | Path | Dart location | Dynamic? | Confidence |
 | --- | --- | --- | --- |
 | `users/{uid}` | `firestore_service.dart:12`, `sync_service.dart:85,104` | uid | Verified |
-| `users/{uid}/tasks/{autoId}` | `task_service.dart:103–642` (guest migration batch :100–104) | uid | Verified |
+| `users/{uid}/tasks/{autoId}` | `task_service.dart`; accepted guest tasks: `guest_task_sync.dart` `FirestoreGuestTaskRemote` (id = local task id) | uid | Verified |
 | `users/{uid}/prayer_records/{prayerName}_{YYYY-MM-DD}` | `prayer_tracking_service.dart:112–687`; doc id `_recordDocId` :596–600 | uid, name, date | Verified |
 | `users/{uid}/achievements/…` | `achievement_service.dart:30,56,401` | uid | Verified |
 | `users/{uid}/dhikr_sessions/…` | `dhikr_service.dart:25–154` | uid | Verified |

@@ -1,6 +1,5 @@
 import '../utils/pending_task_done.dart';
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io' show Platform;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
@@ -10,14 +9,24 @@ import '../models/prayer_record.dart' show getCurrentUserId;
 import 'notification_service.dart';
 import 'desktop_notification_service.dart';
 import 'achievement_service.dart';
+import 'guest_task_store.dart';
 
 class TaskService {
-  TaskService._();
+  TaskService._() {
+    // A claimed task leaves the guest list at once.
+    _store.claims.listen((ids) {
+      _localTasks.removeWhere((t) => ids.contains(t.id));
+      _localTasksController?.add(List.from(_localTasks));
+    });
+    // A copy cached before the upload may be older than what was sent.
+    _store.releases.listen(_taskCache.remove);
+  }
 
   static final TaskService _instance = TaskService._();
   static TaskService get instance => _instance;
 
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  // Lazy: on-device operations must not require Firebase.
+  FirebaseFirestore get _firestore => FirebaseFirestore.instance;
 
   final Map<String, Task> _taskCache = {};
   static const int _pageSize = 20;
@@ -25,7 +34,7 @@ class TaskService {
   bool _isInitialized = false;
 
   // ── Local / guest storage ──────────────────────────────────────────────────
-  static const String _localTasksKey = 'guest_tasks';
+  final GuestTaskStore _store = GuestTaskStore.instance;
   final List<Task> _localTasks = [];
   StreamController<List<Task>>? _localTasksController;
   bool _localTasksLoaded = false;
@@ -60,59 +69,51 @@ class TaskService {
     }
     _localTasksLoaded = true;
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final json = prefs.getString(_localTasksKey);
-      if (json != null) {
-        final list = jsonDecode(json) as List;
-        _localTasks.clear();
-        _localTasks.addAll(
-          list.map((e) => Task.fromJson(e as Map<String, dynamic>)),
-        );
-      }
+      final tasks = await _store.unassigned();
+      _localTasks.clear();
+      _localTasks.addAll(tasks);
     } catch (e) {
+      _localTasksLoaded = false; // try again next time
       debugPrint('TaskService: Error loading local tasks - $e');
     }
     _localTasksController?.add(List.from(_localTasks));
   }
 
-  Future<void> _saveLocalTasks() async {
+  /// False if the change is not on disk; the list is then reloaded so it does
+  /// not show the change as saved.
+  Future<bool> _saveLocalTasks() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(
-        _localTasksKey,
-        jsonEncode(_localTasks.map((t) => t.toJson()).toList()),
-      );
+      // A list that failed to load must never replace the stored one.
+      if (!_localTasksLoaded) throw StateError('Local tasks not loaded');
+      await _store.replaceUnassigned(List.of(_localTasks));
       _localTasksController?.add(List.from(_localTasks));
+      return true;
     } catch (e) {
       debugPrint('TaskService: Error saving local tasks - $e');
-    }
-  }
-
-  Future<int> getLocalTaskCount() async {
-    await _initLocalTasks();
-    return _localTasks.length;
-  }
-
-  /// Migrate all local guest tasks to Firestore after sign-up.
-  Future<void> migrateGuestTasksToFirestore(String userId) async {
-    await _initLocalTasks();
-    if (_localTasks.isEmpty) return;
-    debugPrint('TaskService: Migrating ${_localTasks.length} guest tasks → Firestore');
-    try {
-      final batch = _firestore.batch();
-      for (final task in _localTasks) {
-        final docRef = _firestore.collection('users').doc(userId).collection('tasks').doc();
-        batch.set(docRef, task.copyWith(id: docRef.id).toFirestore());
-      }
-      await batch.commit();
       _localTasks.clear();
       _localTasksLoaded = false;
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_localTasksKey);
-      debugPrint('TaskService: Migration complete');
-    } catch (e) {
-      debugPrint('TaskService: Migration failed - $e');
+      await _initLocalTasks();
+      return false;
     }
+  }
+
+  // ── Claimed guest tasks not uploaded yet ───────────────────────────────────
+
+  /// Tasks [userId] accepted from guest mode that are still only on-device.
+  Future<List<LocalTaskEntry>> _pending(String userId) async {
+    try {
+      return await _store.ownedBy(userId);
+    } catch (e) {
+      debugPrint('TaskService: Error loading pending tasks - $e');
+      return [];
+    }
+  }
+
+  Future<Task?> _pendingTask(String userId, String taskId) async {
+    for (final e in await _pending(userId)) {
+      if (e.task.id == taskId && !e.deleted) return e.task;
+    }
+    return null;
   }
 
   // ── Initialisation ─────────────────────────────────────────────────────────
@@ -182,7 +183,11 @@ class TaskService {
         .where('isCompleted', isEqualTo: false)
         .limit(500)
         .get();
-    return snapshot.docs.map((doc) => Task.fromFirestore(doc)).toList();
+    return mergePendingTasks(
+      snapshot.docs.map((doc) => Task.fromFirestore(doc)).toList(),
+      await _pending(userId),
+      matches: (t) => !t.isCompleted,
+    );
   }
 
   // ── Streams ────────────────────────────────────────────────────────────────
@@ -218,6 +223,19 @@ class TaskService {
     // Self-refreshing poll on desktop: fetch immediately, then re-fetch every 15s so
     // edits made on another device (phone ↔ desktop) appear without a manual refresh.
     // The stream stays alive and just emits new data — no provider reload / UI flicker.
+    Stream<List<Task>> withPending(Stream<List<Task>> remote) =>
+        overlayPendingTasks(
+          remote,
+          changes: _store.changes,
+          pending: () => _store.ownedBy(userId),
+          wasConfirmed: (id) => _store.wasConfirmed(userId, id),
+          matches: (t) =>
+              (priorityFilter == null || t.priority == priorityFilter) &&
+              (categoryFilter == null || t.category == categoryFilter) &&
+              (completedFilter == null || t.isCompleted == completedFilter),
+          limit: limit,
+        );
+
     if (!kIsWeb && (Platform.isWindows || Platform.isMacOS || Platform.isLinux)) {
       List<Task> mapSnapshot(QuerySnapshot snapshot) {
         final tasks = snapshot.docs.map((doc) => Task.fromFirestore(doc)).toList();
@@ -227,21 +245,21 @@ class TaskService {
         return tasks;
       }
 
-      return Stream.fromFuture(query.get()).asyncExpand((first) async* {
+      return withPending(Stream.fromFuture(query.get()).asyncExpand((first) async* {
         yield mapSnapshot(first);
         yield* Stream.periodic(const Duration(seconds: 15))
             .asyncMap((_) => query.get())
             .map(mapSnapshot);
-      });
+      }));
     }
 
-    return query.snapshots().map((snapshot) {
+    return withPending(query.snapshots().map((snapshot) {
       final tasks = snapshot.docs.map((doc) => Task.fromFirestore(doc)).toList();
       for (final task in tasks) {
         _taskCache[task.id] = task;
       }
       return tasks;
-    });
+    }));
   }
 
   Future<List<Task>> getTasksOnce({required String userId, int limit = _pageSize}) async {
@@ -264,10 +282,10 @@ class TaskService {
       }
       _lastDocument = snapshot.docs.isEmpty ? null : snapshot.docs.last;
       debugPrint('TaskService: Loaded ${tasks.length} tasks');
-      return tasks;
+      return mergePendingTasks(tasks, await _pending(userId), limit: limit);
     } catch (e) {
       debugPrint('TaskService: Error loading tasks - $e');
-      return [];
+      return mergePendingTasks([], await _pending(userId), limit: limit);
     }
   }
 
@@ -336,7 +354,7 @@ class TaskService {
         estimatedMinutes: estimatedMinutes,
       );
       _localTasks.insert(0, task);
-      await _saveLocalTasks();
+      if (!await _saveLocalTasks()) return null;
       await _scheduleReminder(task);
       debugPrint('TaskService: Added local task ${task.id}');
       _refreshDailySummary(userId);
@@ -425,7 +443,7 @@ class TaskService {
         estimatedMinutes: estimatedMinutes,
       );
       _localTasks[idx] = updated;
-      await _saveLocalTasks();
+      if (!await _saveLocalTasks()) return false;
       if (updated.isCompleted) {
         _cancelReminder(taskId);
       } else if (updated.dueDate != null) {
@@ -437,19 +455,7 @@ class TaskService {
     }
 
     try {
-      Task? currentTask = _taskCache[taskId];
-      if (currentTask == null) {
-        final doc = await _firestore
-            .collection('users')
-            .doc(userId)
-            .collection('tasks')
-            .doc(taskId)
-            .get();
-        if (!doc.exists) return false;
-        currentTask = Task.fromFirestore(doc);
-      }
-
-      final updatedTask = currentTask.copyWith(
+      Task apply(Task currentTask) => currentTask.copyWith(
         title: title,
         description: description,
         isCompleted: isCompleted,
@@ -471,13 +477,34 @@ class TaskService {
         estimatedMinutes: estimatedMinutes,
       );
 
-      await _firestore
-          .collection('users')
-          .doc(userId)
-          .collection('tasks')
-          .doc(taskId)
-          .update(updatedTask.toFirestore());
-      _taskCache[taskId] = updatedTask;
+      // A pending task is changed on-device, on top of its latest local copy;
+      // the upload sends that. Otherwise (or if it was uploaded meanwhile) the
+      // server copy is updated.
+      // Checked first so unreadable guest data cannot block ordinary tasks.
+      var updatedTask = await _pendingTask(userId, taskId) == null
+          ? null
+          : await _store.updateOwned(userId, taskId, apply);
+      if (updatedTask == null) {
+        var currentTask = _taskCache[taskId];
+        if (currentTask == null) {
+          final doc = await _firestore
+              .collection('users')
+              .doc(userId)
+              .collection('tasks')
+              .doc(taskId)
+              .get();
+          if (!doc.exists) return false;
+          currentTask = Task.fromFirestore(doc);
+        }
+        updatedTask = apply(currentTask);
+        await _firestore
+            .collection('users')
+            .doc(userId)
+            .collection('tasks')
+            .doc(taskId)
+            .update(updatedTask.toFirestore());
+        _taskCache[taskId] = updatedTask;
+      }
 
       if (updatedTask.isCompleted) {
         _cancelReminder(taskId);
@@ -506,7 +533,7 @@ class TaskService {
         await _initLocalTasks();
         currentTask = _localTasks.firstWhere((t) => t.id == taskId, orElse: () => throw StateError('not found'));
       } else {
-        currentTask = _taskCache[taskId];
+        currentTask = await _pendingTask(userId, taskId) ?? _taskCache[taskId];
         if (currentTask == null) {
           final doc = await _firestore
               .collection('users')
@@ -553,6 +580,13 @@ class TaskService {
       return;
     }
     try {
+      for (final e in await _pending(userId)) {
+        if (!e.deleted &&
+            e.task.parentTaskId == parentTaskId &&
+            !e.task.isCompleted) {
+          await _store.deleteOwned(userId, e.task.id);
+        }
+      }
       final snapshot = await _firestore
           .collection('users')
           .doc(userId)
@@ -570,12 +604,16 @@ class TaskService {
   }
 
   Future<void> _completeRecurringTask({required String userId, required Task task}) async {
-    await updateTask(userId: userId, taskId: task.id, isCompleted: true);
+    final saved = await updateTask(userId: userId, taskId: task.id, isCompleted: true);
+    if (!saved && _isGuest(userId)) return;
     final nextDate = task.nextRecurrenceDate;
     if (nextDate == null) return;
     if (task.recurrenceEndDate != null && nextDate.isAfter(task.recurrenceEndDate!)) return;
 
     if (!_isGuest(userId)) {
+      final pendingChild = (await _pending(userId)).any((e) =>
+          !e.deleted && !e.task.isCompleted && e.task.parentTaskId == task.id);
+      if (pendingChild) return;
       final existingChildren = await _firestore
           .collection('users')
           .doc(userId)
@@ -609,7 +647,7 @@ class TaskService {
     if (_isGuest(userId)) {
       await _initLocalTasks();
       _localTasks.removeWhere((t) => t.id == taskId);
-      await _saveLocalTasks();
+      if (!await _saveLocalTasks()) return false;
       _cancelReminder(taskId);
       debugPrint('TaskService: Deleted local task $taskId');
       _refreshDailySummary(userId);
@@ -617,7 +655,11 @@ class TaskService {
     }
 
     try {
-      await _firestore.collection('users').doc(userId).collection('tasks').doc(taskId).delete();
+      // Pending tasks are removed on-device (a sent copy is deleted by the sync).
+      if (await _pendingTask(userId, taskId) == null ||
+          !await _store.deleteOwned(userId, taskId)) {
+        await _firestore.collection('users').doc(userId).collection('tasks').doc(taskId).delete();
+      }
       _taskCache.remove(taskId);
       _cancelReminder(taskId);
       debugPrint('TaskService: Deleted task $taskId');
@@ -643,8 +685,21 @@ class TaskService {
     }
 
     try {
-      final batch = _firestore.batch();
+      final pendingIds = {
+        for (final e in await _pending(userId)) e.task.id,
+      };
+      WriteBatch? batch;
       for (int i = 0; i < tasks.length; i++) {
+        // A batch update on a not-yet-uploaded document would fail the batch,
+        // so pending tasks are reordered on-device. One that was uploaded
+        // meanwhile is not found there and goes to the server.
+        if (pendingIds.contains(tasks[i].id) &&
+            await _store.updateOwned(userId, tasks[i].id,
+                    (t) => t.copyWith(manualOrder: i)) !=
+                null) {
+          continue;
+        }
+        batch ??= _firestore.batch();
         final ref = _firestore
             .collection('users')
             .doc(userId)
@@ -653,7 +708,7 @@ class TaskService {
         batch.update(ref, {'manualOrder': i});
         _taskCache[tasks[i].id] = tasks[i].copyWith(manualOrder: i);
       }
-      await batch.commit();
+      await batch?.commit();
       debugPrint('TaskService: Updated order for ${tasks.length} tasks');
     } catch (e) {
       debugPrint('TaskService: Error updating task orders - $e');

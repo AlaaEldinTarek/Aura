@@ -17,7 +17,7 @@ widgets, the foreground service and desktop timers. Edit it carefully (CLAUDE.md
 | `daily_prayer_status_provider.dart` | `DailyPrayerStatus`, `DailyPrayerStatusNotifier` / `dailyPrayerStatusProvider` | `computeEffectiveToday`, `load`, `loadMonth`, `markDate` / `unmarkDate`, `markToday` / `unmarkToday`, `updatePrayer` / `removePrayer`, `startLiveSync` / `stopLiveSync` |
 | `preferences_provider.dart` | Notifier + provider pairs: theme mode, language, first launch, guest mode, vibration (enabled / simplified), silent mode (enabled / duration), dynamic color, task notifications, Jumu'ah reminder, task reminder minutes, app mode, prayer tracking, daily summary time; `AppMode` enum; `tabNavigationProvider` (-1), `showTutorialProvider` | one setter each (`setThemeMode`, `setLanguage`, `setEnabled`, `setMinutes`, `setMode`, `setTime`, …) |
 | `task_provider.dart` | `taskServiceProvider`, `currentUserIdProvider`, `tasksProvider` (family by `TaskFilterParams`), `allTasksProvider`, `taskWidgetSyncProvider`, `taskStatisticsProvider`, `todayTasksProvider`, `upcomingTasksProvider`, `highPriorityTasksProvider`, `TaskFilterParams` | — (stream / derived) |
-| `guest_migration_provider.dart` | `GuestMigrationState`, `GuestMigrationNotifier` / `guestMigrationProvider` | `refresh()`, `migrate()`, `markDialogShown()` |
+| `guest_migration_provider.dart` | `GuestMigrationState`, `GuestMigrationNotifier` / `guestMigrationProvider` | `refresh()`, `takeLoginPrompt()`, `accept(offer)`, `resume()` |
 | `wird_provider.dart` | `quranStatsProvider`, `WirdNotifier` / `wirdStateProvider` | goals, reminders, `markComplete` / `undoComplete`, juz toggle + khatma (`resetJuzForKhatma`), marker actions (`placeMarker`, `moveMarker`, `undoMove`, `completeKhatma`, `restartWird`), `resetAllProgress` |
 | `quran_provider.dart` | `quranDataProvider`, `surahListProvider`, `juzListProvider`, `quranBookmarksProvider`, `quranReadingProgressProvider`, `quranSearchProvider`, `surahAyahsProvider` | `addBookmark`, `removeBookmark`, `replaceBookmark`, `saveProgress` |
 | `azkar_provider.dart` | `AzkarNotifier` / `azkarProvider` | `toggleItem(id, category)` |
@@ -30,9 +30,9 @@ widgets, the foreground service and desktop timers. Edit it carefully (CLAUDE.md
   Firestore sync and live sync are skipped for it (`WirdNotifier._init`, `DailyPrayerStatusNotifier.startLiveSync`).
 - **Login prefs direction** (`AuthStateNotifier._syncUserData`): returning user → device theme/language pushed **to**
   Firestore (never pulled); new user → `createUserData` with local prefs. Each Firestore call has a 5 s timeout, and errors are swallowed
-  so login still succeeds. Guest tasks are **not** auto-migrated: a `pending_guest_migration_uid` flag is set and
-  `GuestMigrationNotifier.migrate()` runs on user confirmation. `refresh()` re-reads the flag; the offer is pending
-  only when the signed-in uid equals the flag uid (otherwise flag and local tasks are kept; F60).
+  so login still succeeds. Guest tasks are **not** auto-migrated: each sign-in owes one prompt
+  (`guest_sync_prompt_uid`), and only the batch the user accepts is claimed for that uid and uploaded
+  (`services/guest_task_sync.dart`). Tasks claimed by one account are never offered to another or to a guest.
 - **Start flags** (`FirstLaunchNotifier`, `GuestModeNotifier`): start as `loading` until the first prefs read, then
   `data` (or `error`), so Splash cannot route on a default (F50b; `test/core/providers/start_flags_test.dart`).
 - **Effective prayer day** (`DailyPrayerStatusNotifier.computeEffectiveToday`): before Fajr counts as yesterday.
@@ -63,7 +63,7 @@ widgets, the foreground service and desktop timers. Edit it carefully (CLAUDE.md
 ### Side Effects
 - **SharedPreferences (literal keys in this folder)**: `calculation_method`, `asr_madhab`, `language` (read),
   `jumua_reminder_enabled`, `task_reminder_minutes`, `app_mode`, `azkar_state`, `azkar_streak_date`,
-  `pending_guest_migration_uid`. Other keys are written through `SharedPreferencesService`
+  `pending_guest_migration_uid` (legacy, via `guest_task_sync.dart`). Other keys are written through `SharedPreferencesService`
   (see [prefs contract](/.project-docs/contracts/prefs-keys.md)).
 - **Native (via services)**: `PrayerAlarmService.schedulePostPrayerCheck` / `scheduleDailyPrayerAlarms` /
   `scheduleDailySummary`; `BackgroundServiceManager.updatePrayerTimes` / `cacheAccuratePrayerTimes`;
@@ -71,7 +71,7 @@ widgets, the foreground service and desktop timers. Edit it carefully (CLAUDE.md
   `refreshWidget`. Channel contracts: [method-channels](/.project-docs/contracts/method-channels.md).
 - **Firestore (via services)**: `FirestoreService.userExists` / `createUserData` / `updateUserFields`;
   `PrayerTrackingService` record / delete / month reads, `watchDay` realtime subscription, `cleanupFuturePrayerRecords`;
-  `TaskService.getTasksStream` / `getTasksOnce` / `migrateGuestTasksToFirestore`; `WirdService` sync.
+  `TaskService.getTasksStream` / `getTasksOnce`; guest-task upload (`GuestTaskSync`); `WirdService` sync.
 - **Desktop**: `DesktopPrayerScheduler`, `DesktopAdhanService`, `DesktopTrayService`, `DesktopNotificationService`.
 - **Other**: GPS via `LocationService.getBestLocation`; a `Timer.periodic` (1 min) and stream subscriptions (connectivity,
   `watchDay`), cancelled in `dispose`; going from offline to online triggers `SyncService.syncPendingOperations()`.
