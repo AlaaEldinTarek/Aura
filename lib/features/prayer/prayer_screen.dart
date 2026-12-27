@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../core/widgets/aura_alert.dart';
 import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -268,37 +269,29 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
           _explicitlyMarked.add(prayerName);
         });
 
-        final snackBarColor = chosenStatus == PrayerStatus.late
-            ? Colors.orange
-            : chosenStatus == PrayerStatus.missed
-                ? Colors.red
-                : Colors.green;
-        final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              isArabic ? 'تم تسجيل $prayerName' : 'Recorded $prayerName',
-            ),
-            backgroundColor: snackBarColor,
-            duration: const Duration(milliseconds: 800),
-            behavior: SnackBarBehavior.floating,
-            margin: const EdgeInsets.only(bottom: 82, left: 16, right: 16),
-          ),
+        AuraAlert.show(
+          context,
+          kind: chosenStatus == PrayerStatus.late
+              ? AuraAlertKind.warning
+              : chosenStatus == PrayerStatus.missed
+                  ? AuraAlertKind.info
+                  : AuraAlertKind.success,
+          message: isArabic ? 'تم تسجيل $prayerName' : 'Recorded $prayerName',
+          autoClose: true,
         );
-        Future.delayed(const Duration(milliseconds: 800), snackCtrl.close);
       }
     } catch (e) {
       debugPrint('Error marking prayer as completed: $e');
       haptic.HapticFeedback.error();
       if (mounted) {
-        final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(isArabic ? 'خطأ: $e' : 'Error: $e'),
-            backgroundColor: Colors.red,
-            behavior: SnackBarBehavior.floating,
-            margin: const EdgeInsets.only(bottom: 82, left: 16, right: 16),
-          ),
+        AuraAlert.show(
+          context,
+          kind: AuraAlertKind.error,
+          message: isArabic ? 'خطأ: $e' : 'Error: $e',
+          actionLabel: 'retry'.tr(),
+          isValid: () => mounted,
+          onAction: () => _markPrayerAsCompleted(prayerName),
         );
-        Future.delayed(const Duration(seconds: 3), snackCtrl.close);
       }
     }
   }
@@ -330,20 +323,16 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
         haptic.HapticFeedback.error();
         // Delete failed - do not change UI state
         if (mounted) {
-          final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                isArabic
-                    ? 'فشل إلغاء تسجيل $prayerName. حاول مرة أخرى.'
-                    : 'Failed to unmark $prayerName. Please try again.',
-              ),
-              backgroundColor: Colors.red,
-              duration: const Duration(seconds: 2),
-              behavior: SnackBarBehavior.floating,
-              margin: const EdgeInsets.only(bottom: 82, left: 16, right: 16),
-            ),
+          AuraAlert.show(
+            context,
+            kind: AuraAlertKind.error,
+            message: isArabic
+                ? 'فشل إلغاء تسجيل $prayerName. حاول مرة أخرى.'
+                : 'Failed to unmark $prayerName. Please try again.',
+            actionLabel: 'retry'.tr(),
+            isValid: () => mounted,
+            onAction: () => _unmarkPrayerDirect(prayerName),
           );
-          Future.delayed(const Duration(seconds: 2), snackCtrl.close);
         }
         return;
       }
@@ -355,17 +344,12 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen>
           _explicitlyMarked.remove(prayerName);
         });
 
-        final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
+        AuraAlert.show(
+          context,
+          message:
               isArabic ? 'تم إلغاء تسجيل $prayerName' : 'Unmarked $prayerName',
-            ),
-            duration: const Duration(milliseconds: 800),
-            behavior: SnackBarBehavior.floating,
-            margin: const EdgeInsets.only(bottom: 82, left: 16, right: 16),
-          ),
+          autoClose: true,
         );
-        Future.delayed(const Duration(milliseconds: 800), snackCtrl.close);
       }
     } catch (e) {
       debugPrint('Error unmarking prayer: $e');

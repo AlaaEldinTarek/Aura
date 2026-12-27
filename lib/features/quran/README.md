@@ -36,7 +36,7 @@ and the khatma celebration and dua screens. Data comes from `../../core/` and is
 - **Bookmarks**: ayah id `'<sura>_<aya>'`, colors red / orange / green. Tapping any color on a bookmarked ayah removes it.
   If the color already has bookmarks, a dialog offers add new or replace (`_BookmarkReplaceSheet` → `replaceBookmark`).
   No count limit. The top-bar page bookmark is id `'page_<n>'` (ayah 1, default green). The Bookmarks tab deletes with
-  a confirm dialog and an undo SnackBar.
+  a confirm dialog and an alert with Undo.
 - **Ayah marker colors**: SVG marker groups sorted by y get the color of the i-th ayah sorted by `ayaNo`. Only fill
   `#231f20` is replaced, and dark mode uses pre-inverted colors because the page is RGB-inverted.
 - **Reader back**: `PopScope(canPop: false)`. At page 604 in Wird page mode, with today not completed, a khatma prompt
@@ -55,7 +55,7 @@ and the khatma celebration and dua screens. Data comes from `../../core/` and is
   `.project-docs/modules/wird.md`). The reader's top bar has a bookmark-shaped Wird icon beside the page bookmark
   (`WirdMarkerTopBarButton`): in the marker color and filled on the marker page, outline elsewhere; with no marker it opens
   the start sheet. The verse sheet offers "Set Wird marker here" / "Move Wird marker here". Moves go through
-  `moveMarker` (a move of more than the daily goal asks to confirm, `showBigMoveConfirm`) and show an Undo snackbar
+  `moveMarker` (a move of more than the daily goal asks to confirm, `showBigMoveConfirm`) and show an Undo alert
   (`undoMove`). The Wird tab has Start/Continue Reading, the setup card on a completed day (`WirdMarkerSetupCard`),
   "Undo last move" and "Restart Wird" (`restartWird`, keeps the color). "Add from Bookmarks" (`WirdBookmarkPickSheet`)
   only picks a start page; ordinary bookmarks are no longer counted.

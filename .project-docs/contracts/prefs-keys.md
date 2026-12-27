@@ -84,8 +84,13 @@ daily-summary notifications always English, daily summary time reverting to 21:0
 - Wird marker: `wird_marker` (JSON, the marker record; mirrors `users/{uid}/wird/marker`) and `wird_marker_undo` (JSON,
   one-step undo record, local only, never synced) — both in `wird_marker_service.dart`.
 - Auth / guest: `is_guest` (`AppConstants.keyIsGuest`; via `SharedPreferencesService.isGuest` / `setGuest`; written by
-  `login_screen.dart` and `auth_provider.dart`, read by Splash routing and `_syncUserData`), `pending_guest_migration_uid`
-  (String uid; written in `auth_provider.dart` `_syncUserData` when a guest with local tasks signs in; read and removed by `guest_migration_provider.dart`).
+  `login_screen.dart` and `auth_provider.dart`, read by Splash routing and `_syncUserData`), `guest_sync_prompt_uid`
+  (String uid; written on every actual sign-in by `GuestTaskSync.noteSignIn`; removed when the one sync prompt is
+  evaluated), `pending_guest_migration_uid` (legacy, no longer written; read once to owe one prompt, then removed —
+  never treated as consent).
+- Guest tasks: `guest_tasks` (JSON list; `guest_task_store.dart` is the only reader/writer). Entries without `syncOwner`
+  are unassigned guest tasks. Entries an account accepted also hold `syncOwner`, `syncRevision`, `syncAttempted`,
+  `syncDeleted`, and are removed after the server confirms them.
 - Start-up: `first_launch` (bool, default true; `AppConstants.keyFirstLaunch`; via `SharedPreferencesService.isFirstLaunch`
   / `setFirstLaunch`; set false by onboarding `_finish`; read by Splash routing (`resolveSplashRoute`) and by Login /
   Signup / "Continue as guest" (`resolvePostAuthRoute`): false = returning user on this device → Home). Doc row added

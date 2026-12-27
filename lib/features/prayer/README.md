@@ -30,7 +30,7 @@ Navigation out: `/qibla`, `/prayer_tracking`, toolkit (`/qibla`, `/azkar`, `/dhi
   `unmarkToday`; otherwise `canMarkPrayer` (20-minute rule) → `showPrayerStatusDialog` → `markToday`. Sunrise cannot be
   marked. The status list is filtered by `isPrayerTimeReached`, and every record that passes goes into
   `_explicitlyMarked` (including `missed` / `excused`). Missing status = `missed`; `isCompleted = status != missed`.
-- **Prayer names**: cards, countdown and snackbars use `nameAr` / `name` or the raw key; `getPrayerDisplayName` is not
+- **Prayer names**: cards, countdown and alerts use `nameAr` / `name` or the raw key; `getPrayerDisplayName` is not
   used in this folder (no Jumu'ah; findings F26).
 - **Tracking screen**: month data comes from `dailyPrayerStatusProvider.loadMonth(_focusedDay, forceRefresh: true)`
   (`ref.watch`, no local month map). The streak comes from `PrayerTrackingService.calculateCurrentStreak`. Today's
@@ -38,7 +38,7 @@ Navigation out: `/qibla`, `/prayer_tracking`, toolkit (`/qibla`, `/azkar`, `/dhi
   (grey "Not Prayed"), never `missed`. Day complete = all 5 present and none `missed` (so `excused` counts; F25).
   Any past day can be edited. Only the real today applies `canMarkPrayer`; tapping a future day, including the real
   today before Fajr, is rejected. Stats cover the real current month: completed = `onTime` + `late`, over days × 5.
-- **After midnight**: `_togglePrayerStatus` records to the tapped date (no remap); the snackbar says "for yesterday"
+- **After midnight**: `_togglePrayerStatus` records to the tapped date (no remap); the alert says "for yesterday"
   when that date is the effective day. Cross-folder rules: `modules/prayer-tracking.md` (rewritten 2026-11-07, F36d).
 - **Report**: data is `getPrayersForDateRange(now − 60 d, now)` + `calculateCurrentStreak`; main stats use the last
   30 days. `excused` is counted as Excused and left out of the completion denominator. `totalMissed` is derived

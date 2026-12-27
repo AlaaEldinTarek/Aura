@@ -1,4 +1,5 @@
 // Short widget and logic tests for wird_marker_widgets.dart (spec item 9).
+import 'package:aura_app/core/widgets/aura_alert.dart';
 import 'package:aura_app/core/models/quran_models.dart';
 import 'package:aura_app/core/models/wird.dart';
 import 'package:aura_app/core/models/wird_marker.dart';
@@ -176,46 +177,42 @@ void main() {
     });
   });
 
-  group('showMarkerMovedSnackBar', () {
-    Future<ScaffoldMessengerState> host(WidgetTester t) async {
+  group('showMarkerMovedAlert', () {
+    tearDown(AuraAlert.clear);
+
+    Future<BuildContext> host(WidgetTester t) async {
       await t.pumpWidget(const MaterialApp(home: Scaffold(body: SizedBox())));
-      return ScaffoldMessenger.of(t.element(find.byType(Scaffold)));
+      return t.element(find.byType(Scaffold));
     }
 
-    testWidgets('shows message and Undo, then disappears by itself', (t) async {
-      final m = await host(t);
-      showMarkerMovedSnackBar(m, message: 'moved 8', undoLabel: 'Undo', onUndo: () {});
-      await t.pump();
+    testWidgets('shows message and Undo until dismissed', (t) async {
+      final c = await host(t);
+      showMarkerMovedAlert(c, message: 'moved 8', undoLabel: 'Undo', onUndo: () {});
+      await t.pumpAndSettle();
+      await t.pump(const Duration(seconds: 10));
       expect(find.text('moved 8'), findsOneWidget);
-      expect(find.text('Undo'), findsOneWidget);
-      await t.pump(const Duration(seconds: 1)); // entrance animation, starts the timer
-      await t.pump(const Duration(seconds: 6));
+      await t.tap(find.text('close'));
       await t.pumpAndSettle();
       expect(find.text('moved 8'), findsNothing);
-      expect(find.text('Undo'), findsNothing);
     });
 
-    testWidgets('a new move replaces the old snackbar instead of queueing', (t) async {
-      final m = await host(t);
-      showMarkerMovedSnackBar(m, message: 'moved 8', undoLabel: 'Undo', onUndo: () {});
-      await t.pump();
-      showMarkerMovedSnackBar(m, message: 'moved 11', undoLabel: 'Undo', onUndo: () {});
-      await t.pump();
-      await t.pump(const Duration(milliseconds: 500));
+    testWidgets('a new move replaces the old alert instead of queueing', (t) async {
+      final c = await host(t);
+      showMarkerMovedAlert(c, message: 'moved 8', undoLabel: 'Undo', onUndo: () {});
+      showMarkerMovedAlert(c, message: 'moved 11', undoLabel: 'Undo', onUndo: () {});
+      await t.pumpAndSettle();
       expect(find.text('moved 8'), findsNothing);
       expect(find.text('moved 11'), findsOneWidget);
-      await t.pump(const Duration(seconds: 1)); // entrance animation, starts the timer
-      await t.pump(const Duration(seconds: 6));
+      await t.tap(find.text('close'));
       await t.pumpAndSettle();
       expect(find.text('moved 8'), findsNothing);
     });
 
     testWidgets('Undo calls onUndo', (t) async {
-      final m = await host(t);
+      final c = await host(t);
       var called = 0;
-      showMarkerMovedSnackBar(m, message: 'x', undoLabel: 'Undo', onUndo: () => called++);
-      await t.pump();
-      await t.pump(const Duration(milliseconds: 500));
+      showMarkerMovedAlert(c, message: 'x', undoLabel: 'Undo', onUndo: () => called++);
+      await t.pumpAndSettle();
       await t.tap(find.text('Undo'));
       expect(called, 1);
     });

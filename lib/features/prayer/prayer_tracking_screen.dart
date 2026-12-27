@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/widgets/aura_alert.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:table_calendar/table_calendar.dart';
 import '../../core/constants/app_constants.dart';
@@ -576,13 +577,14 @@ class _PrayerTrackingScreenState extends ConsumerState<PrayerTrackingScreen> {
               isArabic
                   ? 'فشل إلغاء التسجيل. حاول مرة أخرى.'
                   : 'Failed to unmark. Please try again.',
-              color: Colors.red);
+              kind: AuraAlertKind.error);
           return;
         }
         haptic.HapticFeedback.light();
         await _refreshStreak();
         _snack(
-            isArabic ? 'تم إلغاء تسجيل $prayerName' : 'Unmarked $prayerName');
+            isArabic ? 'تم إلغاء تسجيل $prayerName' : 'Unmarked $prayerName',
+            autoClose: true);
       } else {
         // ── Mark ────────────────────────────────────────────────────────────
         // A future day (whose prayers haven't happened) can never be recorded.
@@ -591,7 +593,7 @@ class _PrayerTrackingScreenState extends ConsumerState<PrayerTrackingScreen> {
             isArabic
                 ? 'لا يمكن تسجيل صلاة لم يحن وقتها بعد'
                 : "You can't record a prayer before its time",
-            color: Colors.orange,
+            kind: AuraAlertKind.warning,
           );
           return;
         }
@@ -620,7 +622,7 @@ class _PrayerTrackingScreenState extends ConsumerState<PrayerTrackingScreen> {
               isArabic
                   ? 'فشل تسجيل $prayerName. حاول مرة أخرى.'
                   : 'Failed to record $prayerName. Please try again.',
-              color: Colors.red);
+              kind: AuraAlertKind.error);
           return;
         }
         haptic.HapticFeedback.success();
@@ -632,30 +634,21 @@ class _PrayerTrackingScreenState extends ConsumerState<PrayerTrackingScreen> {
                   ? 'تم تسجيل $prayerName ليوم أمس'
                   : 'Recorded $prayerName for yesterday')
               : (isArabic ? 'تم تسجيل $prayerName' : 'Recorded $prayerName'),
-          color: Colors.green,
+          kind: AuraAlertKind.success,
         );
       }
     } catch (e) {
       debugPrint('Error toggling prayer status: $e');
       haptic.HapticFeedback.error();
-      _snack(isArabic ? 'خطأ: $e' : 'Error: $e', color: Colors.red, seconds: 3);
+      _snack(isArabic ? 'خطأ: $e' : 'Error: $e', kind: AuraAlertKind.error);
     }
   }
 
-  void _snack(String message, {Color? color, int? seconds}) {
+  void _snack(String message,
+      {AuraAlertKind kind = AuraAlertKind.info, bool? autoClose}) {
     if (!mounted) return;
-    final duration =
-        Duration(milliseconds: seconds != null ? seconds * 1000 : 800);
-    final ctrl = ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: color,
-        duration: duration,
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
-      ),
-    );
-    Future.delayed(duration, ctrl.close);
+    AuraAlert.show(context,
+        kind: kind, message: message, autoClose: autoClose);
   }
 }
 

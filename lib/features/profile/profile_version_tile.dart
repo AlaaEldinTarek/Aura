@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../core/widgets/aura_alert.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/services/prayer_alarm_service.dart';
@@ -64,8 +65,8 @@ class _ProfileVersionTileState extends State<ProfileVersionTile> {
   }
 
   Future<void> _confirmAndFire() async {
-    // Captured before any await: the dialog and snackbar outlive this build.
-    final messenger = ScaffoldMessenger.of(context);
+    // Captured before any await: the dialog and alert outlive this build.
+    final host = AuraAlert.hostOf(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -90,9 +91,9 @@ class _ProfileVersionTileState extends State<ProfileVersionTile> {
     final canSchedule = widget.canScheduleExactAlarms ??
         PrayerAlarmService.instance.canScheduleExactAlarms;
     if (!await canSchedule()) {
-      messenger.showSnackBar(
-        SnackBar(content: Text('dev_test_adhan_no_exact_alarm'.tr())),
-      );
+      AuraAlert.showOn(host,
+          kind: AuraAlertKind.warning,
+          message: 'dev_test_adhan_no_exact_alarm'.tr());
       return;
     }
 
@@ -100,49 +101,37 @@ class _ProfileVersionTileState extends State<ProfileVersionTile> {
     final fire =
         widget.fireTestAdhan ?? PrayerAlarmService.instance.testAdhanNow;
     await fire('Zuhr');
-    messenger.showSnackBar(
-      SnackBar(content: Text('dev_test_adhan_scheduled'.tr())),
-    );
+    AuraAlert.showOn(host, message: 'dev_test_adhan_scheduled'.tr());
   }
 
   Future<void> _firePostCheck() async {
-    final messenger = ScaffoldMessenger.of(context);
+    final host = AuraAlert.hostOf(context);
     await widget.firePostCheck!();
-    messenger.showSnackBar(
-      SnackBar(content: Text('dev_test_post_check_sent'.tr())),
-    );
+    AuraAlert.showOn(host, message: 'dev_test_post_check_sent'.tr());
   }
 
   Future<void> _fireDigest() async {
-    final messenger = ScaffoldMessenger.of(context);
+    final host = AuraAlert.hostOf(context);
     await widget.fireDigest!();
-    messenger.showSnackBar(
-      SnackBar(content: Text('dev_test_digest_sent'.tr())),
-    );
+    AuraAlert.showOn(host, message: 'dev_test_digest_sent'.tr());
   }
 
   Future<void> _fireAzkar() async {
-    final messenger = ScaffoldMessenger.of(context);
+    final host = AuraAlert.hostOf(context);
     await widget.fireAzkar!();
-    messenger.showSnackBar(
-      SnackBar(content: Text('dev_test_azkar_sent'.tr())),
-    );
+    AuraAlert.showOn(host, message: 'dev_test_azkar_sent'.tr());
   }
 
   Future<void> _fireJumuah() async {
-    final messenger = ScaffoldMessenger.of(context);
+    final host = AuraAlert.hostOf(context);
     await widget.fireJumuah!();
-    messenger.showSnackBar(
-      SnackBar(content: Text('dev_test_jumuah_sent'.tr())),
-    );
+    AuraAlert.showOn(host, message: 'dev_test_jumuah_sent'.tr());
   }
 
   Future<void> _fireDailySummary() async {
-    final messenger = ScaffoldMessenger.of(context);
+    final host = AuraAlert.hostOf(context);
     await widget.fireDailySummary!();
-    messenger.showSnackBar(
-      SnackBar(content: Text('dev_test_daily_summary_sent'.tr())),
-    );
+    AuraAlert.showOn(host, message: 'dev_test_daily_summary_sent'.tr());
   }
 
   @override

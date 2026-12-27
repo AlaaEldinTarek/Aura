@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/widgets/aura_alert.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:aura_app/core/constants/app_constants.dart';
@@ -455,25 +456,17 @@ class _BookmarksTab extends ConsumerWidget {
                             ),
                             FilledButton(
                               onPressed: () {
-                                final messenger = ScaffoldMessenger.of(context);
+                                final host = AuraAlert.hostOf(context);
                                 Navigator.pop(ctx);
                                 ref.read(quranBookmarksProvider.notifier).removeBookmark(bm.id);
-                                messenger.clearSnackBars();
-                                final controller = messenger.showSnackBar(
-                                  SnackBar(
-                                    content: Text('bookmark_deleted'.tr()),
-                                    duration: const Duration(seconds: 3),
-                                    behavior: SnackBarBehavior.floating,
-                                    margin: EdgeInsets.only(bottom: ts.scale(82.0), left: ts.scale(16.0), right: ts.scale(16.0)),
-                                    action: SnackBarAction(
-                                      label: 'undo'.tr(),
-                                      onPressed: () {
-                                        ref.read(quranBookmarksProvider.notifier).addBookmark(bm);
-                                      },
-                                    ),
-                                  ),
+                                AuraAlert.showOn(
+                                  host,
+                                  message: 'bookmark_deleted'.tr(),
+                                  actionLabel: 'undo'.tr(),
+                                  onAction: () => ref
+                                      .read(quranBookmarksProvider.notifier)
+                                      .addBookmark(bm),
                                 );
-                                Future.delayed(const Duration(seconds: 3), controller.close);
                               },
                               child: Text('ok'.tr()),
                             ),

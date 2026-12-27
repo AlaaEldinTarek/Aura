@@ -1,5 +1,7 @@
 import 'dart:io';
+import '../../core/widgets/aura_alert.dart';
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart' show StringTranslateExtension;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:dio/dio.dart';
@@ -323,16 +325,11 @@ class _AdhanDownloadsScreenState extends ConsumerState<AdhanDownloadsScreen> {
     if (mounted) {
       ref.read(selectedAdhanProvider.notifier).state = reciterId;
 
-      final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(isArabic ? 'تم تعيين $reciterName كالأذان الافتراضي' : '$reciterName set as default azan'),
-          backgroundColor: Colors.green,
-          duration: const Duration(seconds: 2),
-          behavior: SnackBarBehavior.floating,
-          margin: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
-        ),
+      AuraAlert.show(
+        context,
+        kind: AuraAlertKind.success,
+        message: isArabic ? 'تم تعيين $reciterName كالأذان الافتراضي' : '$reciterName set as default azan',
       );
-      Future.delayed(const Duration(seconds: 2), snackCtrl.close);
     }
   }
 
@@ -382,16 +379,11 @@ class _AdhanDownloadsScreenState extends ConsumerState<AdhanDownloadsScreen> {
                     ),
                   );
                 } else {
-                  final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(isArabic ? '✅ الإذن ممنوح' : '✅ Permission granted'),
-                      duration: const Duration(seconds: 2),
-                      backgroundColor: Colors.green,
-                      behavior: SnackBarBehavior.floating,
-                      margin: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
-                    ),
+                  AuraAlert.show(
+                    context,
+                    kind: AuraAlertKind.success,
+                    message: isArabic ? '✅ الإذن ممنوح' : '✅ Permission granted',
                   );
-                  Future.delayed(const Duration(seconds: 2), snackCtrl.close);
                 }
               }
             },
@@ -405,15 +397,11 @@ class _AdhanDownloadsScreenState extends ConsumerState<AdhanDownloadsScreen> {
                 await prefs.remove('selected_adhan_id');
                 if (context.mounted) {
                   ref.read(selectedAdhanProvider.notifier).state = null;
-                  final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(isArabic ? 'تم إعادة تعيين الأذان الافتراضي' : 'Default azan reset'),
-                      duration: const Duration(seconds: 2),
-                      behavior: SnackBarBehavior.floating,
-                      margin: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
-                    ),
+                  AuraAlert.show(
+                    context,
+                    message: isArabic ? 'تم إعادة تعيين الأذان الافتراضي' : 'Default azan reset',
+                    autoClose: true,
                   );
-                  Future.delayed(const Duration(seconds: 2), snackCtrl.close);
                 }
               },
               icon: const Icon(Icons.refresh),
@@ -635,18 +623,12 @@ class _AdhanDownloadsScreenState extends ConsumerState<AdhanDownloadsScreen> {
                   await AdhanPlayerService.instance.stopAdhan();
                   if (context.mounted) {
                     ref.read(playingAdhanProvider.notifier).state = null;
-                    // Clear any existing snackbars and show stopped message
-                    ScaffoldMessenger.of(context).clearSnackBars();
-                    final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(isArabic ? 'تم الإيقاف' : 'Stopped'),
-                        duration: const Duration(seconds: 1),
-                        backgroundColor: Colors.orange,
-                        behavior: SnackBarBehavior.floating,
-                        margin: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
-                      ),
+                    AuraAlert.show(
+                      context,
+                      message: isArabic ? 'تم الإيقاف' : 'Stopped',
+                      autoClose: true,
+                      tag: 'adhan-preview',
                     );
-                    Future.delayed(const Duration(seconds: 1), snackCtrl.close);
                   }
                 } else {
                   // Stop any currently playing adhan first
@@ -659,28 +641,18 @@ class _AdhanDownloadsScreenState extends ConsumerState<AdhanDownloadsScreen> {
 
                   if (context.mounted && started) {
                     ref.read(playingAdhanProvider.notifier).state = reciter.id;
-                    // Clear any existing snackbars first
-                    ScaffoldMessenger.of(context).clearSnackBars();
-                    final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(isArabic ? 'جاري التشغيل...' : 'Playing...'),
-                        duration: const Duration(seconds: 5),
-                        backgroundColor: Colors.green,
-                        behavior: SnackBarBehavior.floating,
-                        margin: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
-                        action: SnackBarAction(
-                          label: isArabic ? 'إيقاف' : 'Stop',
-                          textColor: Colors.white,
-                          onPressed: () async {
-                            await AdhanPlayerService.instance.stopAdhan();
-                            ref.read(playingAdhanProvider.notifier).state = null;
-                            if (!context.mounted) return;
-                            ScaffoldMessenger.of(context).clearSnackBars();
-                          },
-                        ),
-                      ),
+                    AuraAlert.show(
+                      context,
+                      message: isArabic ? 'جاري التشغيل...' : 'Playing...',
+                      actionLabel: isArabic ? 'إيقاف' : 'Stop',
+                      tag: 'adhan-preview',
+                      // Goes away by itself once the preview stops.
+                      isValid: () => mounted && ref.read(playingAdhanProvider) == reciter.id,
+                      onAction: () async {
+                        await AdhanPlayerService.instance.stopAdhan();
+                        if (mounted) ref.read(playingAdhanProvider.notifier).state = null;
+                      },
                     );
-                    Future.delayed(const Duration(seconds: 5), snackCtrl.close);
                   }
                 }
               },
@@ -714,15 +686,11 @@ class _AdhanDownloadsScreenState extends ConsumerState<AdhanDownloadsScreen> {
 
     // Show download started message
     if (mounted) {
-      final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(isArabic ? 'بدأ التحميل...' : 'Download started...'),
-          duration: const Duration(seconds: 2),
-          behavior: SnackBarBehavior.floating,
-          margin: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
-        ),
+      AuraAlert.show(
+        context,
+        message: isArabic ? 'بدأ التحميل...' : 'Download started...',
+        autoClose: true,
       );
-      Future.delayed(const Duration(seconds: 2), snackCtrl.close);
     }
 
     await ref.read(downloadProvider.notifier).downloadAdhan(
@@ -742,29 +710,22 @@ class _AdhanDownloadsScreenState extends ConsumerState<AdhanDownloadsScreen> {
       debugPrint('🔥 [ADHAN DOWNLOAD UI] Error: ${info?.error}');
 
       if (info?.status == DownloadStatus.downloaded) {
-        final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(isArabic ? 'تم التحميل بنجاح!' : 'Downloaded successfully!'),
-            backgroundColor: Colors.green,
-            duration: const Duration(seconds: 2),
-            behavior: SnackBarBehavior.floating,
-            margin: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
-          ),
+        AuraAlert.show(
+          context,
+          kind: AuraAlertKind.success,
+          message: isArabic ? 'تم التحميل بنجاح!' : 'Downloaded successfully!',
         );
-        Future.delayed(const Duration(seconds: 2), snackCtrl.close);
       } else if (info?.status == DownloadStatus.error) {
         final errorMessage = info?.error ?? 'Unknown error';
         debugPrint('🔥 [ADHAN DOWNLOAD UI] Showing error to user: $errorMessage');
-        final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('${isArabic ? 'خطأ' : 'Error'}: $errorMessage'),
-            backgroundColor: Colors.red,
-            duration: const Duration(seconds: 5),
-            behavior: SnackBarBehavior.floating,
-            margin: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
-          ),
+        AuraAlert.show(
+          context,
+          kind: AuraAlertKind.error,
+          message: '${isArabic ? 'خطأ' : 'Error'}: $errorMessage',
+          actionLabel: 'retry'.tr(),
+          isValid: () => mounted,
+          onAction: () => _downloadAdhan(reciter, isArabic),
         );
-        Future.delayed(const Duration(seconds: 5), snackCtrl.close);
       }
     }
   }
@@ -818,15 +779,11 @@ class _AdhanDownloadsScreenState extends ConsumerState<AdhanDownloadsScreen> {
       }
 
       if (mounted) {
-        final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(isArabic ? 'تم الحذف' : 'Deleted'),
-            duration: const Duration(seconds: 2),
-            behavior: SnackBarBehavior.floating,
-            margin: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
-          ),
+        AuraAlert.show(
+          context,
+          message: isArabic ? 'تم الحذف' : 'Deleted',
+          autoClose: true,
         );
-        Future.delayed(const Duration(seconds: 2), snackCtrl.close);
       }
     }
   }

@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../../core/widgets/aura_alert.dart';
 import 'dart:math' show min, max;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
@@ -140,10 +141,6 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
 
   @override
   void dispose() {
-    // The snackbar belongs to the app-level messenger and would otherwise stay
-    // on the Wird tab. Cleared after the frame, as the tree is locked here.
-    final messenger = _messenger;
-    WidgetsBinding.instance.addPostFrameCallback((_) => messenger?.clearSnackBars());
     WakelockPlus.disable();
     if (_isDesktop) {
       try { ref.read(desktopSidebarVisibleProvider.notifier).state = true; } catch (_) {}
@@ -190,14 +187,6 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
     }
   }
 
-  ScaffoldMessengerState? _messenger;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _messenger = ScaffoldMessenger.maybeOf(context);
-  }
-
   /// Moves the marker to [page]: asks first when the move is bigger than the daily
   /// goal, moves, closes the verse sheet (when [sheetContext] is given) and shows
   /// a snackbar with an Undo action.
@@ -216,11 +205,12 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
     switch (outcome) {
       case Moved(markerPage: final landed):
         final lang = context.locale.languageCode;
-        showMarkerMovedSnackBar(
-          ScaffoldMessenger.of(context),
+        showMarkerMovedAlert(
+          context,
           message: 'wird_marker_moved'.tr().replaceAll(
               '%d', NumberFormatter.withArabicNumeralsByLanguage(landed.toString(), lang)),
           undoLabel: 'wird_undo'.tr(),
+          isValid: () => mounted,
           onUndo: () async {
             final undone = await ref.read(wirdStateProvider.notifier).undoMove();
             if (mounted) showUndoOutcome(context, undone);
@@ -252,15 +242,14 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
     switch (outcome) {
       case Placed():
         final lang = context.locale.languageCode;
-        ScaffoldMessenger.of(context)
-          ..clearSnackBars()
-          ..showSnackBar(SnackBar(
-            content: Text('wird_marker_placed'.tr().replaceAll(
-                '%d',
-                NumberFormatter.withArabicNumeralsByLanguage(
-                    page.toString(), lang))),
-            duration: const Duration(seconds: 3),
-          ));
+        AuraAlert.show(
+          context,
+          kind: AuraAlertKind.success,
+          message: 'wird_marker_placed'.tr().replaceAll(
+              '%d',
+              NumberFormatter.withArabicNumeralsByLanguage(
+                  page.toString(), lang)),
+        );
       case PlaceFailed(failure: final f):
         debugPrint('⚠️ [WIRD] Marker not placed: $f');
     }
@@ -281,15 +270,13 @@ class _QuranReaderScreenState extends ConsumerState<QuranReaderScreen> {
             ref.read(wirdStateProvider).valueOrNull?.marker?.markerPage;
         if (markerPage == null) return;
         final lang = context.locale.languageCode;
-        ScaffoldMessenger.of(context)
-          ..clearSnackBars()
-          ..showSnackBar(SnackBar(
-            content: Text('wird_marker_page_label'.tr().replaceAll(
-                '%d',
-                NumberFormatter.withArabicNumeralsByLanguage(
-                    markerPage.toString(), lang))),
-            duration: const Duration(seconds: 2),
-          ));
+        AuraAlert.show(
+          context,
+          message: 'wird_marker_page_label'.tr().replaceAll(
+              '%d',
+              NumberFormatter.withArabicNumeralsByLanguage(
+                  markerPage.toString(), lang)),
+        );
     }
   }
 

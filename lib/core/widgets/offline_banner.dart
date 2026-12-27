@@ -6,6 +6,7 @@ import '../providers/connectivity_provider.dart';
 import '../providers/auth_provider.dart';
 import '../services/offline_queue_service.dart';
 import '../theme/app_typography.dart';
+import '../utils/number_formatter.dart';
 
 class OfflineBanner extends ConsumerWidget {
   const OfflineBanner({super.key});
@@ -42,26 +43,27 @@ class OfflineBanner extends ConsumerWidget {
       ),
       child: Row(
         children: [
+          // Black on amber stays readable in every theme.
           const Icon(
             Icons.cloud_off,
-            color: Colors.white,
+            color: Colors.black87,
             size: 20,
           ),
           const SizedBox(width: AppConstants.paddingSmall),
           Expanded(
             child: Text(
               pendingCount > 0
-                  ? '${'offline_mode'.tr()} ($pendingCount pending)'
+                  ? '${'offline_mode'.tr()} (${'offline_pending'.tr().replaceAll('%d', NumberFormatter.withArabicNumeralsByLanguage('$pendingCount', Localizations.localeOf(context).languageCode))})'
                   : 'offline_mode'.tr(),
               style: AppTypography.label.copyWith(
-                color: Colors.white,
+                color: Colors.black87,
                 fontWeight: FontWeight.w500,
               ),
             ),
           ),
           const Icon(
             Icons.sync,
-            color: Colors.white70,
+            color: Colors.black87,
             size: 16,
           ),
         ],

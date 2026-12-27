@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../core/widgets/aura_alert.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -11,7 +12,6 @@ import '../../core/widgets/bottom_nav_bar.dart';
 import '../../core/utils/haptic_feedback.dart' as app_haptic;
 import '../../core/utils/window_size.dart';
 import 'desktop_shell_layout.dart';
-import 'untracked_prayers_sheet.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/providers/preferences_provider.dart';
 import '../../core/providers/prayer_times_provider.dart';
@@ -30,6 +30,8 @@ import '../../core/models/achievement.dart';
 import '../../core/providers/daily_prayer_status_provider.dart';
 import '../../core/providers/auth_provider.dart';
 import '../../core/providers/guest_migration_provider.dart';
+import 'guest_sync_prompt.dart';
+import 'untracked_prayers_dialog.dart';
 import '../../core/services/shared_preferences_service.dart';
 import '../home/home_screen.dart';
 import '../prayer/prayer_screen.dart';
@@ -107,6 +109,7 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
       // Re-arm task reminders — OEMs (EMUI/MIUI) cancel pending alarms when they
       // freeze the app; reopening restores them, like prayer alarms.
       if (!_isDesktop) TaskService.instance.rescheduleAllTaskReminders();
+      ref.read(guestMigrationProvider.notifier).resume();
     } else if (state == AppLifecycleState.paused && !_isDesktop) {
       // Release the Firestore listener while backgrounded; resume re-subscribes
       // and _syncThenLoadPrayerStatus reloads fresh data anyway.
@@ -273,16 +276,13 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
   }
 
   void _showAchievementToast(Achievement achievement, bool isArabic) {
-    final overlay = Overlay.of(context);
-    late OverlayEntry entry;
-    entry = OverlayEntry(
-      builder: (_) => _AchievementToast(
-        achievement: achievement,
-        isArabic: isArabic,
-        onDone: () => entry.remove(),
-      ),
+    AuraAlert.show(
+      context,
+      kind: AuraAlertKind.success,
+      title: isArabic ? '🏆 إنجاز جديد!' : '🏆 Achievement Unlocked!',
+      message: '${achievement.iconEmoji} ${achievement.name(isArabic)}\n'
+          '${achievement.description(isArabic)}',
     );
-    overlay.insert(entry);
   }
 
   Future<void> _handleWidgetIntent() async {
@@ -414,41 +414,16 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
 
   Future<void> _checkGuestMigration() async {
     if (!mounted) return;
-    // Re-read the flag before deciding (F60): the provider may be new (its
-    // first load not finished) or stale from before this sign-in.
-    await ref.read(guestMigrationProvider.notifier).refresh();
-    if (!mounted) return;
-    final migration = ref.read(guestMigrationProvider);
-    if (!migration.isPending || migration.dialogShownThisSession) return;
-    ref.read(guestMigrationProvider.notifier).markDialogShown();
-    final count = migration.taskCount;
-    if (!mounted) return;
-    await showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        title: Text('guest_sync_dialog_title'.tr()),
-        content: Text(
-          'guest_sync_dialog_body'.tr().replaceAll('%d', '$count'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text('guest_sync_later'.tr()),
-          ),
-          FilledButton(
-            onPressed: () async {
-              Navigator.of(ctx).pop();
-              await ref.read(guestMigrationProvider.notifier).migrate();
-              if (!mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('guest_sync_success'.tr())),
-              );
-            },
-            child: Text('guest_sync_now'.tr()),
-          ),
-        ],
-      ),
+    final notifier = ref.read(guestMigrationProvider.notifier);
+    // Uploads already accepted continue without asking again.
+    unawaited(notifier.resume());
+    final offer = await notifier.takeLoginPrompt();
+    if (offer == null || !mounted) return;
+    await showGuestSyncPrompt(
+      context,
+      offer: offer,
+      accept: notifier.accept,
+      isCurrent: () => notifier.isLive(offer.account.uid),
     );
   }
 
@@ -508,39 +483,33 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
   }
 
   void _showUntrackedPrayersSheet(List<PrayerTime> untrackedPrayers) {
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final userId = ref.read(currentUserProvider)?.uid;
+    final prayers = List<PrayerTime>.of(untrackedPrayers);
 
     _untrackedSheetOpen = true;
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor:
-          isDark ? const Color(0xFF1A1B1E) : const Color(0xFFFFF8EB),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) => UntrackedPrayersSheet(
-        prayers: untrackedPrayers,
-        onRecord: _recordPrayerStatusFromNotification,
-        onAllHandled: () {
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text(isArabic
-                  ? '✅ أحسنت! جميع الصلوات مسجّلة'
-                  : '✅ All caught up!'),
-              duration: const Duration(seconds: 2),
-              behavior: SnackBarBehavior.floating,
-            ));
-          }
+    AuraAlert.dialog<void>(
+      context,
+      // Never record one account's answers under another.
+      isValid: () => mounted && ref.read(currentUserProvider)?.uid == userId,
+      builder: (_) => UntrackedPrayersDialog(
+        prayers: prayers,
+        onRecord: (prayer, status) =>
+            _recordPrayerStatusFromNotification(prayer.name, status),
+        onAllDone: () {
+          if (!mounted) return;
+          final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+          AuraAlert.show(
+            context,
+            kind: AuraAlertKind.success,
+            message:
+                isArabic ? '✅ أحسنت! جميع الصلوات مسجّلة' : '✅ All caught up!',
+          );
         },
       ),
     ).whenComplete(() {
       _untrackedSheetOpen = false;
     });
   }
-
   void _updateCurrentRoute() {
     // The channel exists only in MainActivity (same condition as the handler
     // registered in initState); other platforms have no native side.
@@ -574,16 +543,11 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
     }
 
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
-    showDialog(
-      context: context,
+    AuraAlert.dialog<void>(
+      context,
       builder: (ctx) => AlertDialog(
-        backgroundColor:
-            isDark ? const Color(0xFF1A1B1E) : const Color(0xFFFFF3D6),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
-        ),
+        scrollable: true,
         title: Text(
           isArabic
               ? 'ذكّرني لاحقاً - $prayerNameAr'
@@ -591,7 +555,7 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
           ),
-          textAlign: isArabic ? TextAlign.right : TextAlign.left,
+          textAlign: TextAlign.center,
         ),
         content: Wrap(
           spacing: 8,
@@ -609,24 +573,15 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
                 _scheduleRemindLater(
                     prayerName, prayerNameAr, prayerTime, minutes);
               },
-              backgroundColor:
-                  isDark ? const Color(0xFF1A1B1E) : const Color(0xFFFFF3D6),
-              selectedColor: AppConstants.primaryColor,
-              labelStyle: AppTypography.bodyM.copyWith(
-                color: isDark ? Colors.white : const Color(0xFF2A2418),
-                fontWeight: FontWeight.w600,
-              ),
             );
           }).toList(),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(
-              isArabic ? 'إلغاء' : 'Cancel',
-              style: AppTypography.label
-                  .copyWith(color: AppConstants.primaryColor),
-            ),
+            style: TextButton.styleFrom(
+                foregroundColor: theme.colorScheme.onSurface),
+            child: Text(isArabic ? 'إلغاء' : 'Cancel'),
           ),
         ],
       ),
@@ -657,24 +612,13 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
 
       if (mounted) {
         final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-        final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              isArabic
-                  ? 'سأذكرك بعد ${_toArabicNumerals(delayMinutes)} دقيقة'
-                  : 'Will remind you in $delayMinutes minutes',
-              textAlign: TextAlign.center,
-            ),
-            duration: const Duration(seconds: 2),
-            behavior: SnackBarBehavior.floating,
-            backgroundColor: AppConstants.primaryColor,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
-            ),
-            margin: const EdgeInsets.only(bottom: 82, left: 16, right: 16),
-          ),
+        AuraAlert.show(
+          context,
+          kind: AuraAlertKind.success,
+          message: isArabic
+              ? 'سأذكرك بعد ${_toArabicNumerals(delayMinutes)} دقيقة'
+              : 'Will remind you in $delayMinutes minutes',
         );
-        Future.delayed(const Duration(seconds: 2), snackCtrl.close);
       }
     } catch (e) {
       debugPrint('Error scheduling remind later: $e');
@@ -730,16 +674,11 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
     }
 
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
-    showDialog(
-      context: context,
+    AuraAlert.dialog<void>(
+      context,
       builder: (ctx) => AlertDialog(
-        backgroundColor:
-            isDark ? const Color(0xFF1A1B1E) : const Color(0xFFFFF3D6),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
-        ),
+        scrollable: true,
         title: Text(
           isArabic
               ? 'ذكّرني لاحقاً - $prayerNameAr'
@@ -747,7 +686,7 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
           ),
-          textAlign: isArabic ? TextAlign.right : TextAlign.left,
+          textAlign: TextAlign.center,
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -768,14 +707,6 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
                     _schedulePostPrayerRemindLater(
                         prayerName, prayerNameAr, prayerTime, minutes);
                   },
-                  backgroundColor: isDark
-                      ? const Color(0xFF1A1B1E)
-                      : const Color(0xFFFFF3D6),
-                  selectedColor: AppConstants.primaryColor,
-                  labelStyle: AppTypography.bodyM.copyWith(
-                    color: isDark ? Colors.white : const Color(0xFF2A2418),
-                    fontWeight: FontWeight.w600,
-                  ),
                 );
               }).toList(),
             ),
@@ -785,7 +716,7 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
                   ? 'صلاة $nextPrayerNameAr ستبدأ بعد ${_toArabicNumerals(minutesUntilNextAzan)} دقيقة'
                   : 'Next $nextPrayerName will start in $minutesUntilNextAzan min',
               style: theme.textTheme.bodySmall?.copyWith(
-                color: isDark ? Colors.grey[400] : Colors.grey[600],
+                color: theme.colorScheme.onSurface,
               ),
               textAlign: TextAlign.center,
             ),
@@ -794,11 +725,9 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(
-              isArabic ? 'إلغاء' : 'Cancel',
-              style: AppTypography.label
-                  .copyWith(color: AppConstants.primaryColor),
-            ),
+            style: TextButton.styleFrom(
+                foregroundColor: theme.colorScheme.onSurface),
+            child: Text(isArabic ? 'إلغاء' : 'Cancel'),
           ),
         ],
       ),
@@ -847,24 +776,13 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
 
       if (mounted) {
         final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-        final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              isArabic
-                  ? 'سأذكرك بعد ${_toArabicNumerals(delayMinutes)} دقيقة'
-                  : 'Will remind you in $delayMinutes minutes',
-              textAlign: TextAlign.center,
-            ),
-            duration: const Duration(seconds: 2),
-            behavior: SnackBarBehavior.floating,
-            backgroundColor: AppConstants.primaryColor,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
-            ),
-            margin: const EdgeInsets.only(bottom: 82, left: 16, right: 16),
-          ),
+        AuraAlert.show(
+          context,
+          kind: AuraAlertKind.success,
+          message: isArabic
+              ? 'سأذكرك بعد ${_toArabicNumerals(delayMinutes)} دقيقة'
+              : 'Will remind you in $delayMinutes minutes',
         );
-        Future.delayed(const Duration(seconds: 2), snackCtrl.close);
       }
     } catch (e) {
       debugPrint('Error scheduling post-prayer remind later: $e');
@@ -906,37 +824,15 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
     await app_haptic.HapticFeedback.light();
 
     if (mounted) {
-      final isDark = Theme.of(context).brightness == Brightness.dark;
-      final theme = Theme.of(context);
-
-      final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'press_again_to_exit'.tr(),
-            style: theme.textTheme.bodyLarge?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          duration: _doubleTapDuration,
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: isDark
-              ? AppConstants.getPrimary(isDark).withValues(alpha: 0.95)
-              : AppConstants.getPrimary(isDark),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
-          ),
-          elevation: 8,
-          margin: const EdgeInsets.only(
-            bottom: 82,
-            left: 20,
-            right: 20,
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-        ),
+      // Back again while this is shown still leaves the app.
+      AuraAlert.show(
+        context,
+        message: 'press_again_to_exit'.tr(),
+        actionLabel: 'exit_app'.tr(),
+        onAction: () => SystemNavigator.pop(),
+        onBack: () => SystemNavigator.pop(),
+        tag: 'exit-hint',
       );
-      Future.delayed(_doubleTapDuration, snackCtrl.close);
     }
 
     return false; // Prevent default back behavior
@@ -1421,160 +1317,6 @@ class _DesktopSidebar extends ConsumerWidget {
                     ),
                   ),
               ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-
-class _AchievementToast extends StatefulWidget {
-  final Achievement achievement;
-  final bool isArabic;
-  final VoidCallback onDone;
-
-  const _AchievementToast({
-    required this.achievement,
-    required this.isArabic,
-    required this.onDone,
-  });
-
-  @override
-  State<_AchievementToast> createState() => _AchievementToastState();
-}
-
-class _AchievementToastState extends State<_AchievementToast>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _slideAnim;
-  late Animation<double> _opacityAnim;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 3200),
-    );
-    _slideAnim = Tween<double>(begin: -80, end: 0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.0, 0.25, curve: Curves.easeOutCubic),
-      ),
-    );
-    _opacityAnim = TweenSequence<double>([
-      TweenSequenceItem(tween: Tween(begin: 0.0, end: 1.0), weight: 20),
-      TweenSequenceItem(tween: ConstantTween(1.0), weight: 60),
-      TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.0), weight: 20),
-    ]).animate(_controller);
-
-    _controller.forward().then((_) => widget.onDone());
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Positioned(
-      top: MediaQuery.of(context).padding.top + 12,
-      left: 16,
-      right: 16,
-      child: IgnorePointer(
-        child: Material(
-          color: Colors.transparent,
-          child: AnimatedBuilder(
-            animation: _controller,
-            builder: (_, __) => Transform.translate(
-              offset: Offset(0, _slideAnim.value),
-              child: Opacity(
-                opacity: _opacityAnim.value,
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        AppConstants.getPrimary(isDark),
-                        AppConstants.accentCyan
-                      ],
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppConstants.getPrimary(isDark)
-                            .withValues(alpha: 0.35),
-                        blurRadius: 16,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.2),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Center(
-                          child: Text(
-                            widget.achievement.iconEmoji,
-                            style: const TextStyle(fontSize: 22),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              widget.isArabic
-                                  ? '🏆 إنجاز جديد!'
-                                  : '🏆 Achievement Unlocked!',
-                              style: AppTypography.labelS.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 0.3,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              widget.achievement.name(widget.isArabic),
-                              style: AppTypography.headingS.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            Text(
-                              widget.achievement.description(widget.isArabic),
-                              style: AppTypography.caption.copyWith(
-                                color: Colors.white.withValues(alpha: 0.85),
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
             ),
           ),
         ),

@@ -33,7 +33,7 @@ Verified against code 2026-11-07 (reference/2026-11-07_DRIFT_REPORT.md). Wird (d
 - Uses `import 'dart:ui' as ui show TextDirection;` (see ui-kit.md § TextDirection conflict).
 
 ## Bookmarks
-- Bookmarks tab: delete icon per item with confirmation dialog + undo Snackbar (NOT long-press delete).
+- Bookmarks tab: delete icon per item with confirmation dialog + undo alert (NOT long-press delete).
 - Reader bookmark color: `_AyahSheet.onBookmark` is `void Function(BuildContext context, BookmarkColor color)` — the sheet
   context is passed so nested dialogs can show from inside the sheet. The callback (built in `_handleAyahTap`) shows an
   `AlertDialog` when the color already has bookmarks ("Add New" / "Choose One", keys `bookmark_dialog_title`,
