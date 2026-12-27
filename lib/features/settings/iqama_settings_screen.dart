@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/providers/prayer_times_provider.dart';
@@ -88,17 +87,17 @@ class _IqamaSettingsScreenState extends ConsumerState<IqamaSettingsScreen> {
                 end: Alignment.bottomRight,
                 colors: isDark
                     ? [
-                        AppConstants.getPrimary(isDark).withOpacity(0.15),
-                        AppConstants.accentCyan.withOpacity(0.1),
+                        AppConstants.getPrimary(isDark).withValues(alpha: 0.15),
+                        AppConstants.accentCyan.withValues(alpha: 0.1),
                       ]
                     : [
-                        AppConstants.getPrimary(isDark).withOpacity(0.08),
-                        AppConstants.accentCyan.withOpacity(0.05),
+                        AppConstants.getPrimary(isDark).withValues(alpha: 0.08),
+                        AppConstants.accentCyan.withValues(alpha: 0.05),
                       ],
               ),
               borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
               border: Border.all(
-                color: AppConstants.getPrimary(isDark).withOpacity(0.2),
+                color: AppConstants.getPrimary(isDark).withValues(alpha: 0.2),
               ),
             ),
             child: Row(
@@ -206,7 +205,7 @@ class _IqamaSettingsScreenState extends ConsumerState<IqamaSettingsScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: AppConstants.getPrimary(isDark).withOpacity(0.1),
+                color: AppConstants.getPrimary(isDark).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(AppConstants.radiusSmall),
               ),
               child: Text(

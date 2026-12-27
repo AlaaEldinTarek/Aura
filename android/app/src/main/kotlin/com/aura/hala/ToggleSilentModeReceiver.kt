@@ -10,26 +10,20 @@ import android.media.AudioManager
 import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
-import android.text.format.DateFormat
 import android.util.Log
 import com.aura.hala.R
-import java.util.Date
 
 /**
  * BroadcastReceiver for handling silent mode actions from Adhan notification buttons
- * Actions: ENABLE_SILENT, DISMISS_SILENT, EXTEND_SILENT
+ * Actions: DISMISS_SILENT, EXTEND_SILENT
  */
 class ToggleSilentModeReceiver : BroadcastReceiver() {
 
     companion object {
         private const val TAG = "ToggleSilentMode"
         private const val PREFS_NAME = "aura_silent_mode"
-        private const val KEY_SAVED_RINGER_MODE = "saved_ringer_mode"
         private const val KEY_SILENT_END_TIME = "silent_end_time"
         private const val KEY_IS_SILENT_ACTIVE = "is_silent_active"
-
-        // Default silent mode duration (20 minutes)
-        private const val DEFAULT_SILENT_DURATION_MINUTES = 20
 
         // Request code for silent OFF alarm
         private const val SILENT_OFF_REQUEST_CODE = 3999
@@ -44,9 +38,6 @@ class ToggleSilentModeReceiver : BroadcastReceiver() {
         Log.d(TAG, "🔕 Silent Mode action: $action for $prayerName")
 
         when (action) {
-            "com.aura.hala.ENABLE_SILENT" -> {
-                enableSilentMode(context, prayerName, prayerNameAr)
-            }
             "com.aura.hala.DISMISS_SILENT" -> {
                 dismissSilentMode(context)
             }
@@ -57,57 +48,6 @@ class ToggleSilentModeReceiver : BroadcastReceiver() {
                 Log.w(TAG, "Unknown action: $action")
             }
         }
-    }
-
-    /**
-     * Enable silent mode immediately
-     */
-    private fun enableSilentMode(context: Context, prayerName: String, prayerNameAr: String) {
-        Log.d(TAG, "🔕 Enabling silent mode for $prayerName")
-
-        val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        val sharedPrefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-
-        // Check if we have DND permission
-        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val hasDndPermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            try {
-                notificationManager.isNotificationPolicyAccessGranted
-            } catch (e: Exception) {
-                false
-            }
-        } else {
-            true
-        }
-
-        // Save current ringer mode
-        val currentRingerMode = audioManager.ringerMode
-        sharedPrefs.edit().putInt(KEY_SAVED_RINGER_MODE, currentRingerMode).apply()
-        Log.d(TAG, "📱 Saved current ringer mode: $currentRingerMode")
-        Log.d(TAG, "🔐 Has DND permission: $hasDndPermission")
-
-        // Set to vibrate mode (not silent/DND — user preference)
-        try {
-            audioManager.ringerMode = AudioManager.RINGER_MODE_VIBRATE
-            Log.d(TAG, "📳 Enabled VIBRATE mode")
-        } catch (e: Exception) {
-            Log.e(TAG, "❌ Error setting vibrate mode: ${e.message}")
-        }
-
-        // Mark silent mode as active
-        sharedPrefs.edit().putBoolean(KEY_IS_SILENT_ACTIVE, true).apply()
-
-        // Calculate silent end time from the user-configured duration
-        val durationMinutes = FlutterPrefs.getInt(context, "silent_mode_duration", DEFAULT_SILENT_DURATION_MINUTES)
-        val silentEndTime = System.currentTimeMillis() + durationMinutes * 60 * 1000L
-        sharedPrefs.edit().putLong(KEY_SILENT_END_TIME, silentEndTime).apply()
-        Log.d(TAG, "⏰ Silent mode will end in $durationMinutes minutes")
-
-        // Schedule automatic silent OFF
-        scheduleSilentOff(context, silentEndTime)
-
-        // Show toast
-        showSilentModeToast(context, prayerName, prayerNameAr, !hasDndPermission)
     }
 
     /**
@@ -195,9 +135,15 @@ class ToggleSilentModeReceiver : BroadcastReceiver() {
         Log.d(TAG, "❌ Cancelled auto-restore alarm - will stay in VIBRATE until user changes it")
 
         // Set to VIBRATE mode permanently (not SILENT)
+        // F76: not while DND is on (Focus Mode may have started since the adhan); the write would turn DND off
+        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         try {
-            audioManager.ringerMode = AudioManager.RINGER_MODE_VIBRATE
-            Log.d(TAG, "📳 Set to VIBRATE mode (permanent)")
+            if (SilentModeState.isDndOn(notificationManager.currentInterruptionFilter)) {
+                Log.d(TAG, "⏭️ Do Not Disturb is on - ringer mode left unchanged")
+            } else {
+                audioManager.ringerMode = AudioManager.RINGER_MODE_VIBRATE
+                Log.d(TAG, "📳 Set to VIBRATE mode (permanent)")
+            }
         } catch (e: Exception) {
             Log.e(TAG, "❌ Error setting ringer mode: ${e.message}")
         }
@@ -211,27 +157,6 @@ class ToggleSilentModeReceiver : BroadcastReceiver() {
         showKeepSilentToast(context)
 
         Log.d(TAG, "✅ Keep Silent activated - phone will vibrate until user changes ringer mode")
-    }
-
-    /**
-     * Show a toast message when silent mode is enabled
-     */
-    private fun showSilentModeToast(
-        context: Context,
-        prayerName: String,
-        prayerNameAr: String,
-        noDndPermission: Boolean
-    ) {
-        val language = getLanguagePreference(context)
-        val isArabic = language == "ar"
-
-        val message = if (isArabic) {
-            "وضع الاهتزاز لصلاة $prayerNameAr - 20 دقيقة"
-        } else {
-            "Vibrate mode for $prayerName - 20 minutes"
-        }
-
-        android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_LONG).show()
     }
 
     /**
@@ -253,44 +178,6 @@ class ToggleSilentModeReceiver : BroadcastReceiver() {
     private fun getLanguagePreference(context: Context): String {
         val sharedPrefs = context.getSharedPreferences("aura_prayer_times", Context.MODE_PRIVATE)
         return sharedPrefs.getString("language", "en") ?: "en"
-    }
-
-    /**
-     * Schedule silent OFF alarm
-     */
-    private fun scheduleSilentOff(context: Context, silentEndTime: Long) {
-        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-
-        val silentOffIntent = Intent(context, SilentOffReceiver::class.java)
-        val pendingIntentOff = PendingIntent.getBroadcast(
-            context,
-            SILENT_OFF_REQUEST_CODE,
-            silentOffIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        // Set exact alarm
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                alarmManager.setExactAndAllowWhileIdle(
-                    AlarmManager.RTC_WAKEUP,
-                    silentEndTime,
-                    pendingIntentOff
-                )
-            } else {
-                alarmManager.setExact(
-                    AlarmManager.RTC_WAKEUP,
-                    silentEndTime,
-                    pendingIntentOff
-                )
-            }
-        } catch (e: SecurityException) {
-            Log.e(TAG, "❌ Exact alarm not allowed for silent OFF: ${e.message}")
-            return
-        }
-
-        val timeStr = DateFormat.format("HH:mm", Date(silentEndTime))
-        Log.d(TAG, "⏰ Scheduled silent OFF at $timeStr")
     }
 
     /**
@@ -394,9 +281,16 @@ private fun restoreRingerMode(context: Context) {
     try {
         // F51s: only undo the vibrate the prayer window set. If the phone is no longer in vibrate (Focus Mode
         // restored its own mode, or the user changed it), leave it alone.
+        // F56: also skip while a Focus session is still running; it restores its own mode when it ends.
         val currentRingerMode = audioManager.ringerMode
-        if (!SilentModeState.shouldRestoreRingerMode(currentRingerMode)) {
-            Log.d("SilentOffReceiver", "⏭️ Ringer mode is $currentRingerMode (not vibrate), restore of $savedRingerMode skipped")
+        val focusPrefs = context.getSharedPreferences("aura_focus_state", Context.MODE_PRIVATE)
+        val focusActive = SilentModeState.isFocusSessionActive(
+            focusPrefs.getLong("started_at", 0L),
+            focusPrefs.getInt("duration_minutes", 0),
+            System.currentTimeMillis(),
+        )
+        if (!SilentModeState.shouldRestoreRingerMode(currentRingerMode, focusActive)) {
+            Log.d("SilentOffReceiver", "⏭️ Restore of $savedRingerMode skipped (ringer mode $currentRingerMode, focus running: $focusActive)")
             return
         }
         audioManager.ringerMode = savedRingerMode

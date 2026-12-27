@@ -3,12 +3,12 @@ import 'package:easy_localization/easy_localization.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/aura_button.dart';
-import 'adhan_calculation_method.dart';
+import '../../core/models/prayer_settings.dart';
 
 /// Prayer calculation method dialog: the 12 methods only (F57).
 ///
 /// A tap only moves the radio; "Done" closes and returns the chosen
-/// [AdhanCalculationMethod.value]; close (X) or back returns null.
+/// [CalculationMethod.value]; close (X) or back returns null.
 class CalculationMethodDialog extends StatefulWidget {
   final String currentMethod;
 
@@ -81,7 +81,7 @@ class _CalculationMethodDialogState extends State<CalculationMethodDialog> {
                   },
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: AdhanCalculationMethod.values.map((method) {
+                    children: CalculationMethod.uiMethods.map((method) {
                       final isSelected = _method == method.value;
                       return ListTile(
                         leading: Radio<String>(

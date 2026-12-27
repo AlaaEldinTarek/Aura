@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:easy_localization/easy_localization.dart';
 import '../constants/app_constants.dart';
 import '../models/prayer_time.dart';
 import '../models/prayer_record.dart';
@@ -53,14 +52,14 @@ class PrayerCard extends StatelessWidget {
 
     if (isCurrent) {
       cardColor = isDark
-          ? AppConstants.getPrimary(isDark).withOpacity(0.15)
-          : AppConstants.getPrimary(isDark).withOpacity(0.1);
+          ? AppConstants.getPrimary(isDark).withValues(alpha: 0.15)
+          : AppConstants.getPrimary(isDark).withValues(alpha: 0.1);
       borderColor = AppConstants.getPrimary(isDark);
       iconColor = AppConstants.getPrimary(isDark);
       borderWidth = 2;
     } else if (isNext) {
       cardColor = AppConstants.card(isDark);
-      borderColor = AppConstants.getPrimary(isDark).withOpacity(0.5);
+      borderColor = AppConstants.getPrimary(isDark).withValues(alpha: 0.5);
       iconColor = AppConstants.getPrimary(isDark);
       borderWidth = 1.5;
     } else {
@@ -83,7 +82,7 @@ class PrayerCard extends StatelessWidget {
         boxShadow: isNext || isCurrent
             ? [
                 BoxShadow(
-                  color: borderColor.withOpacity(0.3),
+                  color: borderColor.withValues(alpha: 0.3),
                   blurRadius: 12,
                   offset: const Offset(0, 4),
                 ),
@@ -141,7 +140,7 @@ class PrayerCard extends StatelessWidget {
                           ],
                           if (!isWindowOpen && !isCompleted && !wasExplicitlyMarked) ...[
                             SizedBox(width: ts.scale(4.0)),
-                            InfoTipIcon(
+                            const InfoTipIcon(
                               titleKey: 'twenty_min_rule_title',
                               bodyKey: 'twenty_min_rule_body',
                             ),
@@ -223,7 +222,7 @@ class PrayerCard extends StatelessWidget {
                 ],
               )
             : null,
-        color: isNext ? null : iconColor.withOpacity(0.1),
+        color: isNext ? null : iconColor.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
       ),
       child: Center(
@@ -299,10 +298,10 @@ class PrayerCard extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: ts.scale(10.0), vertical: ts.scale(6.0)),
       decoration: BoxDecoration(
-        color: AppConstants.getPrimary(isDark).withOpacity(0.1),
+        color: AppConstants.getPrimary(isDark).withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
         border: Border.all(
-          color: AppConstants.getPrimary(isDark).withOpacity(0.3),
+          color: AppConstants.getPrimary(isDark).withValues(alpha: 0.3),
         ),
       ),
       child: Text(
@@ -378,7 +377,7 @@ class PrayerCard extends StatelessWidget {
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: ts.scale(12.0), vertical: ts.scale(6.0)),
           decoration: BoxDecoration(
-            color: color.withOpacity(0.15),
+            color: color.withValues(alpha: 0.15),
             borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
             border: Border.all(color: color, width: 1.5),
           ),
@@ -420,10 +419,10 @@ class PrayerCard extends StatelessWidget {
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: ts.scale(12.0), vertical: ts.scale(6.0)),
           decoration: BoxDecoration(
-            color: AppConstants.getPrimary(isDark).withOpacity(0.1),
+            color: AppConstants.getPrimary(isDark).withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
             border: Border.all(
-              color: AppConstants.getPrimary(isDark).withOpacity(0.3),
+              color: AppConstants.getPrimary(isDark).withValues(alpha: 0.3),
             ),
           ),
           child: Row(
@@ -436,7 +435,7 @@ class PrayerCard extends StatelessWidget {
               ),
               SizedBox(width: ts.scale(6.0)),
               Text(
-                isArabic ? 'أديت' : 'Prayed',
+                isArabic ? 'صليت' : 'I prayed',
                 style: AppTypography.caption.copyWith(
                   color: AppConstants.getPrimary(isDark),
                   fontWeight: FontWeight.bold,

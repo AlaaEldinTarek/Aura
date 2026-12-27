@@ -12,12 +12,12 @@ Status: DRAFT — scenarios written, results NOT yet recorded (user runs them).
 | Installed Aura | `com.aura.hala` 1.0.0 (59), minSdk 24, targetSdk 36, installed 2026-06-12 |
 
 ## Compatibility target (user decision 2026-11-06)
-Supported = **current minSdk and every newer version**, not "Android 12+". Android 10 users must keep working.
+Supported = **Android 10 (API 29) and every newer version**, not "Android 12+". Android 10 users must keep working. Raised from 24 by MIN-1 (owner 2026-12-01, `docs/designs/raise-min-sdk.md`).
 SDK levels (VERIFIED): `android/app/build.gradle.kts:21,45,46` use `flutter.compileSdkVersion` / `flutter.minSdkVersion` /
-`flutter.targetSdkVersion`, which Flutter 3.38.7 resolves to **compileSdk 36, minSdk 24, targetSdk 36**
+`flutter.targetSdkVersion`, which Flutter 3.38.7 resolves to **compileSdk 36, minSdk 24, targetSdk 36**; since MIN-1 `minSdk` is set explicitly to **29** (`build.gradle.kts:45`, `compileSdk`/`targetSdk` unchanged)
 (`flutter/packages/flutter_tools/gradle/src/main/kotlin/FlutterExtension.kt:23,26,34`; `local.properties` has no
 override; installed APK reports minSdk 24 / targetSdk 36).
-- nova 5T (API 29) covers the low end. Nothing below API 29 is tested (API 24–28: UNVERIFIED).
+- nova 5T (API 29) is the lowest supported version and the lowest tested. API 24–28 are no longer supported (MIN-1).
 - An Android 14/15 emulator is **REQUIRED** for exact-alarm permission (31+), notification permission (33+) and
   full-screen-intent / foreground-service-type rules (34+). Scenarios E01–E04 — BLOCKED until the emulator is set up.
 

@@ -3,7 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/aura_button.dart';
-import 'asr_madhab_selection.dart';
+import '../../core/models/prayer_settings.dart';
 
 /// Asr madhab dialog: Shafi / Hanafi only (F57).
 ///

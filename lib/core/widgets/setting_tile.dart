@@ -44,7 +44,7 @@ class SettingTile extends StatelessWidget {
         color: Colors.transparent,
         border: Border(
           bottom: BorderSide(
-            color: isDark ? AppConstants.darkBorder.withOpacity(0.3) : AppConstants.lightBorder.withOpacity(0.3),
+            color: isDark ? AppConstants.darkBorder.withValues(alpha: 0.3) : AppConstants.lightBorder.withValues(alpha: 0.3),
             width: 1,
           ),
         ),
@@ -63,7 +63,7 @@ class SettingTile extends StatelessWidget {
                     width: iconContSz,
                     height: iconContSz,
                     decoration: BoxDecoration(
-                      color: (iconColor ?? AppConstants.getPrimary(isDark)).withOpacity(0.1),
+                      color: (iconColor ?? AppConstants.getPrimary(isDark)).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
                     ),
                     child: Icon(
@@ -77,7 +77,7 @@ class SettingTile extends StatelessWidget {
                     width: iconContSz,
                     height: iconContSz,
                     decoration: BoxDecoration(
-                      color: AppConstants.getPrimary(isDark).withOpacity(0.1),
+                      color: AppConstants.getPrimary(isDark).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
                     ),
                     child: Center(
@@ -167,7 +167,7 @@ class SettingTileSwitch extends StatelessWidget {
         color: Colors.transparent,
         border: Border(
           bottom: BorderSide(
-            color: isDark ? AppConstants.darkBorder.withOpacity(0.3) : AppConstants.lightBorder.withOpacity(0.3),
+            color: isDark ? AppConstants.darkBorder.withValues(alpha: 0.3) : AppConstants.lightBorder.withValues(alpha: 0.3),
             width: 1,
           ),
         ),
@@ -189,7 +189,7 @@ class SettingTileSwitch extends StatelessWidget {
                     width: iconContSz,
                     height: iconContSz,
                     decoration: BoxDecoration(
-                      color: (iconColor ?? AppConstants.getPrimary(isDark)).withOpacity(0.1),
+                      color: (iconColor ?? AppConstants.getPrimary(isDark)).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
                     ),
                     child: Icon(
@@ -203,7 +203,7 @@ class SettingTileSwitch extends StatelessWidget {
                     width: iconContSz,
                     height: iconContSz,
                     decoration: BoxDecoration(
-                      color: AppConstants.getPrimary(isDark).withOpacity(0.1),
+                      color: AppConstants.getPrimary(isDark).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
                     ),
                     child: Center(
@@ -243,7 +243,7 @@ class SettingTileSwitch extends StatelessWidget {
                 Switch(
                   value: value,
                   onChanged: onChanged,
-                  activeColor: AppConstants.getPrimary(isDark),
+                  activeThumbColor: AppConstants.getPrimary(isDark),
                 ),
               ],
             ),
@@ -330,7 +330,7 @@ class SettingsCard extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -370,7 +370,7 @@ class SettingsCard extends StatelessWidget {
             ),
             Divider(
               height: 1,
-              color: isDark ? AppConstants.darkBorder.withOpacity(0.3) : AppConstants.lightBorder.withOpacity(0.3),
+              color: isDark ? AppConstants.darkBorder.withValues(alpha: 0.3) : AppConstants.lightBorder.withValues(alpha: 0.3),
             ),
           ],
           Padding(

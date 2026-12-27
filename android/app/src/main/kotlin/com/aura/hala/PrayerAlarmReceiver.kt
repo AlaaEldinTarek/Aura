@@ -486,6 +486,7 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
 
             val notifId = getPostCheckNotificationId(prayerName)
             NotificationManagerCompat.from(context).cancel(notifId)
+            if (PostCheckCard.activeMode(context)?.prayerName == prayerName) PostCheckCard.dismiss(context, prayerName)
             Log.d(TAG, "📋 [POST_CHECK] Cancelled for $prayerName")
         }
 
@@ -498,6 +499,8 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
                 ?: java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
             prefs.edit().putString("prayer_status_${prayerName}_${date}", status).apply()
             Log.d(TAG, "📋 [POST_CHECK] Marked $prayerName as $status (Flutter)")
+            // Already answered inside the app: the check row has nothing left to ask.
+            if (PostCheckCard.activeMode(context)?.prayerName == prayerName) PostCheckCard.dismiss(context, prayerName)
             // Keep the daily summary card (if showing) in step with the tracked prayers (T3)
             DailySummaryCard.onTrackingChanged(context, DailySummaryReceiver.PRAYER_NAMES, date)
         }
@@ -669,6 +672,7 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         try {
             val fullScreenIntent = AdhanFullScreenActivity.getIntent(context, prayerName, prayerNameAr)
             fullScreenIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            FocusModeActivity.releasePinForOverlay() // F57: lock task would refuse this launch
             context.startActivity(fullScreenIntent)
             Log.d(TAG, "📱 [FULLSCREEN] Launched full screen adhan activity")
         } catch (e: Exception) {
@@ -726,9 +730,10 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
             }
         }
 
-        // After Fajr or Isha, request Flutter to recalculate prayer times for the new day.
-        // PrayerRescheduleService uses placeholder times, so we rely on Flutter (which has
-        // the Adhan library) for accurate rescheduling via requestFlutterUpdate().
+        // After Fajr or Isha, ask Flutter to recalculate prayer times for the new day.
+        // PrayerRescheduleService only re-arms alarms from the times Flutter last saved,
+        // so fresh times for a new day come from Flutter (which has the Adhan library)
+        // via requestFlutterUpdate().
         if (prayerName == "Fajr" || prayerName == "Isha") {
             Log.d(TAG, "🔄 Triggering Flutter update after $prayerName for fresh prayer times")
             PrayerForegroundService.requestFlutterUpdateStatic(context)
@@ -839,6 +844,13 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
             }
         } else {
             true
+        }
+
+        // F76: DND (Focus Mode's or the user's own) already keeps the phone quiet, and writing vibrate now would make
+        // Android turn it off. Start no vibrate window at all: nothing saved, nothing to restore.
+        if (SilentModeState.isDndOn(notificationManager.currentInterruptionFilter)) {
+            Log.d(TAG, "⏭️ [VIBRATE] Do Not Disturb is on - no vibrate window for $prayerName")
+            return
         }
 
         // Save current ringer mode — only when not already in a silent-mode cycle so that a
@@ -1077,6 +1089,9 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         val notificationId = getPostCheckNotificationId(prayerName)
         val dateMs = if (prayerTime > 0L) prayerTime else System.currentTimeMillis()
         val prayerDate = DailySummaryReceiver.dateKey(java.util.Calendar.getInstance().apply { timeInMillis = dateMs })
+
+        // Any button answers the check: the row leaves the one Aura card (and a fallback card, if one was posted).
+        PostCheckCard.dismiss(context, prayerName)
 
         when (action) {
             ACTION_POST_DONE -> {

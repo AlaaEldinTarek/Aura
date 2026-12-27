@@ -12,11 +12,14 @@ import android.os.Looper
 import android.util.Log
 import android.view.KeyEvent
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -42,6 +45,16 @@ class AdhanFullScreenActivity : AppCompatActivity() {
          */
         var isActivityVisible: Boolean = false
             private set
+
+        /** From Android 15 the app is drawn behind the system bars (forced edge-to-edge, target SDK 36). */
+        private const val EDGE_TO_EDGE_FORCED_SDK = 35
+
+        /**
+         * A34-5: the (top, bottom) system-bar insets to add to the X button and the button row.
+         * Below Android 15 the screen stays exactly as it was (nova 5T, API 29), so this is (0, 0) there.
+         */
+        fun adhanInsetsToApply(sdkInt: Int, topInset: Int, bottomInset: Int): Pair<Int, Int> =
+            if (sdkInt >= EDGE_TO_EDGE_FORCED_SDK) Pair(maxOf(topInset, 0), maxOf(bottomInset, 0)) else Pair(0, 0)
 
         fun getIntent(context: Context, prayerName: String, prayerNameAr: String): Intent {
             return Intent(context, AdhanFullScreenActivity::class.java).apply {
@@ -131,9 +144,38 @@ class AdhanFullScreenActivity : AppCompatActivity() {
 
         // Set UI
         setContentView(R.layout.activity_adhan_fullscreen)
+        applySystemBarInsets()
         setupUI()
 
         Log.d(TAG, "✅ [ADHAN] Full screen activity ready")
+    }
+
+    /**
+     * A34-5: keep the X button below the status bar and the Stop / Keep Vibrate row above the navigation
+     * bar when the window is drawn edge-to-edge. The layout's own 16 dp / 48 dp margins stay as the minimum
+     * gaps; the system-bar insets are added to them. Only runs on Android 15+ (see [adhanInsetsToApply]).
+     */
+    private fun applySystemBarInsets() {
+        if (Build.VERSION.SDK_INT < EDGE_TO_EDGE_FORCED_SDK) return
+        try {
+            val dismiss = findViewById<View>(R.id.btnDismiss)
+            val buttons = findViewById<View>(R.id.btnContainer)
+            val dismissLp = dismiss.layoutParams as ViewGroup.MarginLayoutParams
+            val buttonsLp = buttons.layoutParams as ViewGroup.MarginLayoutParams
+            val baseTop = dismissLp.topMargin
+            val baseBottom = buttonsLp.bottomMargin
+            ViewCompat.setOnApplyWindowInsetsListener(findViewById<View>(android.R.id.content)) { _, insets ->
+                val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+                val (top, bottom) = adhanInsetsToApply(Build.VERSION.SDK_INT, bars.top, bars.bottom)
+                dismissLp.topMargin = baseTop + top
+                buttonsLp.bottomMargin = baseBottom + bottom
+                dismiss.layoutParams = dismissLp
+                buttons.layoutParams = buttonsLp
+                insets
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "❌ [ADHAN] Could not apply system bar insets: ${e.message}")
+        }
     }
 
     private fun setupFullScreen() {
@@ -250,20 +292,34 @@ class AdhanFullScreenActivity : AppCompatActivity() {
         }
     }
 
+    /** True from the volume press that stopped the adhan until that key is released. */
+    private var stopKeyHeld = false
+
     /**
-     * Catch volume button presses — stop adhan immediately
+     * Catch volume button presses — stop adhan immediately.
+     * The press that stops the adhan is consumed, also while it is held, so it cannot change a volume (F78).
      */
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         if (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
+            if (stopKeyHeld && (event?.repeatCount ?: 0) > 0) return true
+            stopKeyHeld = false
             Log.d(TAG, "🔊 [ADHAN] Volume button pressed — stopping adhan")
             if (AdhanPlayer.isPlaying()) {
                 AdhanPlayer.stop()
                 // The tickRunnable will detect audio stopped and switch to iqama countdown
+                stopKeyHeld = true
+                return true
             }
-            // Don't consume — let system adjust volume normally
-            return super.onKeyDown(keyCode, event)
         }
         return super.onKeyDown(keyCode, event)
+    }
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean {
+        if (stopKeyHeld && (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN)) {
+            stopKeyHeld = false
+            return true
+        }
+        return super.onKeyUp(keyCode, event)
     }
 
     private fun setupUI() {
@@ -313,7 +369,7 @@ class AdhanFullScreenActivity : AppCompatActivity() {
         if (silentEnabled && SilentModeState.adhanButtonsVisible(isSilentActive, silentEndTime, System.currentTimeMillis())) {
             btnContainer.visibility = View.VISIBLE
 
-            // Stop Vibrate — turns off vibration then closes
+            // Stop Vibrate — sends DISMISS_SILENT, then disables the button; the screen stays open
             findViewById<Button>(R.id.btnVibrateAlways).apply {
                 text = if (isArabic) "إيقاف الاهتزاز" else "Stop Vibrate"
                 setOnClickListener {

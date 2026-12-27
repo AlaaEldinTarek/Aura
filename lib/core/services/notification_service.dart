@@ -92,17 +92,17 @@ class NotificationService {
     }
     tz_data.initializeTimeZones();
 
-    final AndroidInitializationSettings initializationSettingsAndroid =
+    const AndroidInitializationSettings initializationSettingsAndroid =
         AndroidInitializationSettings('@mipmap/ic_launcher');
 
-    final DarwinInitializationSettings initializationSettingsDarwin =
+    const DarwinInitializationSettings initializationSettingsDarwin =
         DarwinInitializationSettings(
       requestAlertPermission: true,
       requestBadgePermission: true,
       requestSoundPermission: true,
     );
 
-    final InitializationSettings initializationSettings = InitializationSettings(
+    const InitializationSettings initializationSettings = InitializationSettings(
       android: initializationSettingsAndroid,
       iOS: initializationSettingsDarwin,
     );
@@ -901,7 +901,7 @@ class NotificationService {
       return;
     }
 
-    final androidDetails = AndroidNotificationDetails(
+    const androidDetails = AndroidNotificationDetails(
       _taskChannelId,
       _taskChannelName,
       channelDescription: _taskChannelDescription,
@@ -911,7 +911,7 @@ class NotificationService {
       icon: '@mipmap/ic_launcher',
     );
 
-    final details = NotificationDetails(android: androidDetails);
+    const details = NotificationDetails(android: androidDetails);
     final tzScheduled = tz.TZDateTime.from(scheduled, tz.local);
 
     await _notifications.zonedSchedule(
@@ -1008,7 +1008,7 @@ class NotificationService {
       fullScreenIntent: true,
     );
 
-    final NotificationDetails platformChannelSpecifics = NotificationDetails(
+    const NotificationDetails platformChannelSpecifics = NotificationDetails(
       android: androidPlatformChannelSpecifics,
     );
 
@@ -1170,7 +1170,7 @@ class NotificationService {
         continue;
       }
 
-      final androidDetails = AndroidNotificationDetails(
+      const androidDetails = AndroidNotificationDetails(
         _wirdChannelId,
         _wirdChannelName,
         channelDescription: _wirdChannelDescription,
@@ -1180,7 +1180,7 @@ class NotificationService {
         icon: '@mipmap/ic_launcher',
       );
 
-      final details = NotificationDetails(android: androidDetails);
+      const details = NotificationDetails(android: androidDetails);
       final scheduledDate = tz.TZDateTime.from(scheduled, tz.local);
 
       await _notifications.zonedSchedule(
@@ -1293,7 +1293,7 @@ class NotificationService {
     debugPrint('📱 Permission granted: $hasPermission');
 
     // Check notification enabled for each prayer
-    final prayers = kPrayerNames;
+    const prayers = kPrayerNames;
     for (final prayer in prayers) {
       final enabled = _isNotificationEnabled(prayer);
       debugPrint('🕌 $prayer notifications: ${enabled ? "ENABLED" : "DISABLED"}');

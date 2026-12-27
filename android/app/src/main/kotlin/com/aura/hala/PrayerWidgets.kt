@@ -42,6 +42,7 @@ class AllPrayersWidget : AppWidgetProvider() {
             updateAppWidget(context, appWidgetManager, appWidgetId)
         }
         scheduleWidgetUpdate(context)
+        PrayerRescheduler.rearmIfMissingAsync(context, goAsync(), "widget_prayers") // F58: EMUI sends no boot broadcast
     }
 
     override fun onEnabled(context: Context) {

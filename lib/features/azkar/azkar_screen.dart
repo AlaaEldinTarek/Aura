@@ -215,15 +215,15 @@ class _ProgressHeader extends StatelessWidget {
           colors: isComplete
               ? [const Color(0xFFFFB300), const Color(0xFFFF8F00)]
               : [
-                  primary.withOpacity(0.15),
-                  primary.withOpacity(0.05),
+                  primary.withValues(alpha: 0.15),
+                  primary.withValues(alpha: 0.05),
                 ],
         ),
         borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
         border: Border.all(
           color: isComplete
-              ? const Color(0xFFFFB300).withOpacity(0.5)
-              : primary.withOpacity(0.2),
+              ? const Color(0xFFFFB300).withValues(alpha: 0.5)
+              : primary.withValues(alpha: 0.2),
         ),
       ),
       child: Row(
@@ -242,8 +242,8 @@ class _ProgressHeader extends StatelessWidget {
                     value: progress,
                     strokeWidth: 6,
                     backgroundColor: isComplete
-                        ? Colors.white.withOpacity(0.3)
-                        : primary.withOpacity(0.15),
+                        ? Colors.white.withValues(alpha: 0.3)
+                        : primary.withValues(alpha: 0.15),
                     valueColor: AlwaysStoppedAnimation<Color>(
                       isComplete ? Colors.white : primary,
                     ),
@@ -294,7 +294,7 @@ class _ProgressHeader extends StatelessWidget {
                         ]),
                   style: AppTypography.bodyS.copyWith(
                     color: isComplete
-                        ? Colors.white.withOpacity(0.9)
+                        ? Colors.white.withValues(alpha: 0.9)
                         : (isDark ? Colors.white60 : Colors.black54),
                   ),
                 ),
@@ -311,7 +311,7 @@ class _ProgressHeader extends StatelessWidget {
                         style: AppTypography.caption.copyWith(
                           fontWeight: FontWeight.w600,
                           color: isComplete
-                              ? Colors.white.withOpacity(0.9)
+                              ? Colors.white.withValues(alpha: 0.9)
                               : primary,
                         ),
                       ),
@@ -357,12 +357,12 @@ class _ZikrCard extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: isDone
-            ? primary.withOpacity(0.1)
+            ? primary.withValues(alpha: 0.1)
             : (AppConstants.card(isDark)),
         borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
         border: Border.all(
           color: isDone
-              ? primary.withOpacity(0.4)
+              ? primary.withValues(alpha: 0.4)
               : (AppConstants.border(isDark)),
           width: isDone ? 1.5 : 1,
         ),
@@ -418,7 +418,7 @@ class _ZikrCard extends StatelessWidget {
                       style: AppTypography.labelS.copyWith(
                         height: 1.4,
                         color: isDone
-                            ? primary.withOpacity(0.7)
+                            ? primary.withValues(alpha: 0.7)
                             : (isDark ? Colors.white54 : Colors.black45),
                         fontStyle: FontStyle.italic,
                       ),
@@ -430,8 +430,8 @@ class _ZikrCard extends StatelessWidget {
                         padding: EdgeInsets.symmetric(horizontal: ts.scale(8.0), vertical: ts.scale(3.0)),
                         decoration: BoxDecoration(
                           color: isDone
-                              ? primary.withOpacity(0.15)
-                              : (isDark ? Colors.white10 : Colors.black.withOpacity(0.06)),
+                              ? primary.withValues(alpha: 0.15)
+                              : (isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06)),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(

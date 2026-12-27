@@ -54,6 +54,7 @@ class TasksWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         for (id in appWidgetIds) updateAppWidget(context, appWidgetManager, id)
         scheduleWidgetUpdate(context)
+        PrayerRescheduler.rearmIfMissingAsync(context, goAsync(), "widget_tasks") // F58: EMUI sends no boot broadcast
     }
 
     override fun onEnabled(context: Context) { scheduleWidgetUpdate(context) }
@@ -295,6 +296,7 @@ class NextTaskWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, am: AppWidgetManager, ids: IntArray) {
         for (id in ids) updateAppWidget(context, am, id)
         scheduleUpdate(context)
+        PrayerRescheduler.rearmIfMissingAsync(context, goAsync(), "widget_next_task") // F58: EMUI sends no boot broadcast
     }
     override fun onEnabled(context: Context) { scheduleUpdate(context) }
     override fun onDisabled(context: Context) { cancelUpdate(context) }

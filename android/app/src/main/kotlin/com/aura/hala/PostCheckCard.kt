@@ -73,6 +73,14 @@ object PostCheckCard {
      * (setOnlyAlertOnce), the original `when`, and only the REMAINING timeout.
      */
     fun show(context: Context, prayerName: String, prayerNameAr: String, prayerTime: Long, keepWhen: Long?) {
+        // One card: while the permanent Aura card is running, the check is a row under Next Prayer inside it.
+        val service = PrayerForegroundService.getInstance()
+        if (service != null && keepWhen == null) {
+            startMode(context, prayerName, prayerNameAr, prayerTime)
+            service.refreshNotification()
+            Log.d(TAG, "📋 [POST_CHECK] Row added to the Aura card for $prayerName")
+            return
+        }
         val isArabic = isArabic(context)
         val prayerLabel = if (isArabic) prayerNameAr else prayerName
         val title = PostCheckActions.question(prayerLabel, isArabic)
@@ -112,6 +120,8 @@ object PostCheckCard {
             .setContentTitle(title)
             .setContentText(body)
             .setCustomContentView(view)
+            .setColor(ThemedNotification.cardColor(context))
+            .setColorized(true)
             .setCustomBigContentView(view)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
@@ -155,6 +165,107 @@ object PostCheckCard {
         } catch (e: Exception) {
             Log.e(TAG, "❌ [POST_CHECK] refreshShowing failed: ${e.message}")
         }
+    }
+
+    // ── Post-check MODE of the one Aura card (PrayerForegroundService, id 9999) ─────────────────────────────
+    private const val PREFS = "aura_prayer_times"
+    private const val K_ACTIVE = "pc_mode_active"
+    private const val K_PRAYER = "pc_mode_prayer"
+    private const val K_PRAYER_AR = "pc_mode_prayer_ar"
+    private const val K_TIME = "pc_mode_time"
+    private const val K_START = "pc_mode_start"
+    private const val K_ALERT = "pc_mode_alert_pending"
+
+    data class Mode(
+        val prayerName: String, val prayerNameAr: String, val prayerTime: Long,
+        val startMs: Long, val alertPending: Boolean
+    ) {
+        val endMs: Long get() = startMs + PostCheckActions.TIMEOUT_MS
+    }
+
+    fun startMode(context: Context, prayerName: String, prayerNameAr: String, prayerTime: Long) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(K_ACTIVE, true)
+            .putString(K_PRAYER, prayerName)
+            .putString(K_PRAYER_AR, prayerNameAr)
+            .putLong(K_TIME, prayerTime)
+            .putLong(K_START, System.currentTimeMillis())
+            .putBoolean(K_ALERT, true)
+            .apply()
+    }
+
+    /** The current check row, or null when off or past its 30 minutes (which also switches it off). */
+    fun activeMode(context: Context): Mode? {
+        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (!p.getBoolean(K_ACTIVE, false)) return null
+        val prayer = p.getString(K_PRAYER, null)
+        val start = p.getLong(K_START, 0L)
+        if (prayer == null || System.currentTimeMillis() >= start + PostCheckActions.TIMEOUT_MS) {
+            p.edit().putBoolean(K_ACTIVE, false).apply()
+            return null
+        }
+        return Mode(prayer, p.getString(K_PRAYER_AR, prayer) ?: prayer, p.getLong(K_TIME, 0L), start, p.getBoolean(K_ALERT, false))
+    }
+
+    fun markAlerted(context: Context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(K_ALERT, false).apply()
+    }
+
+    /** A button was pressed, or the check is no longer needed: the row goes, the card returns to what it was. */
+    fun dismiss(context: Context, prayerName: String? = null) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(K_ACTIVE, false).apply()
+        PrayerForegroundService.getInstance()?.refreshNotification()
+        if (prayerName != null) {
+            try {
+                NotificationManagerCompat.from(context).cancel(PrayerAlarmReceiver.getPostCheckNotificationId(prayerName))
+            } catch (e: Exception) {
+                Log.w(TAG, "⚠️ [POST_CHECK] dismiss cancel failed: ${e.message}")
+            }
+        }
+    }
+
+    /** Milliseconds left of the "just arrived" period (0 when over). */
+    fun featuredRemainingMs(mode: Mode): Long =
+        maxOf(0L, mode.startMs + AzkarCard.FEATURED_MS - System.currentTimeMillis())
+
+    /** Fills the check row of a stack layout (the row is <include>d, so its ids live in the same RemoteViews). */
+    fun fillRow(context: Context, view: RemoteViews, mode: Mode) {
+        val isArabic = isArabic(context)
+        val label = if (isArabic) mode.prayerNameAr else mode.prayerName
+        view.setTextViewText(R.id.post_check_title, PostCheckActions.question(label, isArabic))
+        view.setTextViewText(R.id.post_check_body, PostCheckActions.subtitle(isArabic))
+        ThemedNotification.iconBitmap(context, mode.prayerName)?.let { view.setImageViewBitmap(R.id.post_check_icon, it) }
+        for (spec in PostCheckActions.ALL) {
+            val viewId = when (spec.key) {
+                "done" -> R.id.btn_done
+                "late" -> R.id.btn_late
+                "missed" -> R.id.btn_missed
+                else -> R.id.btn_remind_later
+            }
+            view.setTextViewText(viewId, PostCheckActions.label(spec, isArabic))
+            view.setOnClickPendingIntent(viewId, actionPending(context, spec, mode.prayerName, mode.prayerNameAr, mode.prayerTime))
+        }
+        view.setOnClickPendingIntent(R.id.post_check_root, popupPending(context, mode.prayerName, mode.prayerNameAr, mode.prayerTime))
+    }
+
+    /** The check row alone, for the collapsed card during the "just arrived" period. */
+    fun collapsedRow(context: Context, mode: Mode): RemoteViews {
+        val row = RemoteViews(
+            context.packageName,
+            ThemedNotification.pickLayout(
+                isDark(context), isArabic(context),
+                R.layout.notification_post_check_row, R.layout.notification_post_check_row_dark,
+                R.layout.notification_post_check_row_rtl, R.layout.notification_post_check_row_dark_rtl
+            )
+        )
+        fillRow(context, row, mode)
+        // The collapsed card only has room for one line of content: the question shows, the buttons are one tap away.
+        // The subtitle is dropped too: on Android 16 its second line is cut (worse in Arabic).
+        row.setViewVisibility(R.id.post_check_buttons, android.view.View.GONE)
+        row.setViewVisibility(R.id.post_check_body, android.view.View.GONE)
+        // Own card colour: EMUI ignores setColorized, so a transparent row is white-on-white in the heads-up.
+        row.setInt(R.id.post_check_root, "setBackgroundColor", ThemedNotification.cardColor(context))
+        return row
     }
 
     /** The action PendingIntent: broadcast to PrayerAlarmReceiver, request code notificationId + spec offset. */

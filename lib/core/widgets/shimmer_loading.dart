@@ -216,7 +216,6 @@ class ShimmerLocationHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return ShimmerLoading(
       child: Container(
         padding: const EdgeInsets.all(AppConstants.paddingSmall),
@@ -457,7 +456,6 @@ class ShimmerSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return ShimmerLoading(
       child: ShimmerBox(
         width: width,
@@ -475,7 +473,6 @@ class ShimmerSectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return ShimmerLoading(
       child: ShimmerBox(
         width: width,

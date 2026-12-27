@@ -90,7 +90,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                           end: Alignment.bottomRight,
                           colors: [
                             AppConstants.getPrimary(isDark),
-                            AppConstants.getPrimary(isDark).withOpacity(0.7),
+                            AppConstants.getPrimary(isDark).withValues(alpha: 0.7),
                           ],
                         ),
                         borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
@@ -115,7 +115,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                                     NumberFormatter.withArabicNumeralsByLanguage('$visibleTotal', isArabic ? 'ar' : 'en'),
                                   ]),
                                   style: AppTypography.label.copyWith(
-                                    color: Colors.white.withOpacity(0.8),
+                                    color: Colors.white.withValues(alpha: 0.8),
                                   ),
                                 ),
                               ],
@@ -189,7 +189,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                                         ? '${NumberFormatter.withArabicNumerals('$earnedInCategory')}/${NumberFormatter.withArabicNumerals('${achievements.length}')}'
                                         : '$earnedInCategory/${achievements.length}',
                                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+                                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
                                     ),
                                   ),
                                   SizedBox(width: ts.scale(4.0)),
@@ -199,7 +199,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                                     child: Icon(
                                       Icons.expand_more,
                                       size: ts.scale(20.0),
-                                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+                                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
                                     ),
                                   ),
                                 ],
@@ -263,12 +263,12 @@ class _AchievementBadge extends StatelessWidget {
       padding: EdgeInsets.all(ts.scale(8.0)),
       decoration: BoxDecoration(
         color: isEarned
-            ? AppConstants.getPrimary(isDark).withOpacity(0.1)
+            ? AppConstants.getPrimary(isDark).withValues(alpha: 0.1)
             : (AppConstants.card(isDark)),
         borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
         border: Border.all(
           color: isEarned
-              ? AppConstants.getPrimary(isDark).withOpacity(0.5)
+              ? AppConstants.getPrimary(isDark).withValues(alpha: 0.5)
               : (AppConstants.border(isDark)),
         ),
       ),

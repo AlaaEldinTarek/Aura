@@ -558,9 +558,7 @@ final taskReminderMinutesProvider =
 });
 
 class TaskReminderMinutesNotifier extends StateNotifier<AsyncValue<int>> {
-  final SharedPreferencesService _prefsService;
-
-  TaskReminderMinutesNotifier(this._prefsService)
+  TaskReminderMinutesNotifier(SharedPreferencesService prefsService)
       : super(const AsyncValue.data(30)) {
     _init();
   }

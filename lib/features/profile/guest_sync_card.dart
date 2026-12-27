@@ -30,10 +30,10 @@ class GuestSyncCard extends ConsumerWidget {
       child: Container(
         padding: const EdgeInsets.all(AppConstants.paddingMedium),
         decoration: BoxDecoration(
-          color: AppConstants.getPrimary(isDark).withOpacity(0.08),
+          color: AppConstants.getPrimary(isDark).withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
           border: Border.all(
-            color: AppConstants.getPrimary(isDark).withOpacity(0.3),
+            color: AppConstants.getPrimary(isDark).withValues(alpha: 0.3),
           ),
         ),
         child: Column(

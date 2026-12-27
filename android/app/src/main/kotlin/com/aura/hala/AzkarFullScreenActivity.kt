@@ -46,8 +46,7 @@ class AzkarFullScreenActivity : AppCompatActivity() {
                 putExtra(EXTRA_PRAYER_NAME_AR, prayerNameAr)
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or
                         Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                        Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS or
-                        Intent.FLAG_ACTIVITY_NO_HISTORY
+                        Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
             }
         }
     }
@@ -84,6 +83,32 @@ class AzkarFullScreenActivity : AppCompatActivity() {
 
         setupFullScreen()
         setContentView(R.layout.activity_azkar_fullscreen)
+
+        // Edge-to-edge (Android 15+): keep the X button below the status bar / camera cutout
+        // so taps on it are not swallowed by the system.
+        findViewById<View>(R.id.btnAzkarDismiss).let { btn ->
+            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(btn) { v, insets ->
+                val top = insets.getInsets(
+                    androidx.core.view.WindowInsetsCompat.Type.statusBars() or
+                    androidx.core.view.WindowInsetsCompat.Type.displayCutout()
+                ).top
+                (v.layoutParams as android.view.ViewGroup.MarginLayoutParams).let { lp ->
+                    lp.topMargin = top + dp(8)
+                    v.layoutParams = lp
+                }
+                insets
+            }
+        }
+
+        // Keep the last azkar above the system navigation bar (edge-to-edge on Android 15+).
+        findViewById<androidx.core.widget.NestedScrollView>(R.id.azkarScrollView).let { sv ->
+            sv.clipToPadding = false
+            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(sv) { v, insets ->
+                val nav = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars())
+                v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, nav.bottom + dp(24))
+                insets
+            }
+        }
 
         // Apply RTL to window for Arabic — flips dismiss button, header, progress text
         if (isArabic) {
@@ -354,6 +379,8 @@ class AzkarFullScreenActivity : AppCompatActivity() {
             if (v.tag == "complete_banner") { v.visibility = View.VISIBLE; break }
         }
         Log.d(TAG, "✅ [AZKAR] All azkar completed for $prayerName")
+        // All done: the notification is no longer needed.
+        AzkarCard.dismiss(this, AzkarAlarmReceiver.getAzkarNotificationId(prayerName))
     }
 
     private fun vibrate() {
@@ -397,8 +424,29 @@ class AzkarFullScreenActivity : AppCompatActivity() {
         isActivityVisible = false
     }
 
+    private val autoCloseHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val autoCloseRunnable = Runnable {
+        Log.d(TAG, "📱 [AZKAR] Auto-closing after 10 minutes")
+        finish()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        autoCloseHandler.removeCallbacks(autoCloseRunnable)
+        autoCloseHandler.postDelayed(autoCloseRunnable, 10 * 60 * 1000L)
+        // The notification can still be posting when this screen opens, so try a few times.
+        autoCloseHandler.removeCallbacks(hideHeadsUpRunnable)
+        autoCloseHandler.postDelayed(hideHeadsUpRunnable, 800L)
+        autoCloseHandler.postDelayed(hideHeadsUpRunnable, 2500L)
+        autoCloseHandler.postDelayed(hideHeadsUpRunnable, 5000L)
+    }
+
+    private val hideHeadsUpRunnable = Runnable { AzkarCard.hideHeadsUp(this) }
+
     override fun onDestroy() {
         super.onDestroy()
+        autoCloseHandler.removeCallbacks(autoCloseRunnable)
+        autoCloseHandler.removeCallbacks(hideHeadsUpRunnable)
         isActivityVisible = false
         Log.d(TAG, "📱 [AZKAR] Activity destroyed")
     }

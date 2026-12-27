@@ -30,6 +30,9 @@ object ThemedNotification {
         return isDark(FlutterPrefs.getString(context, "theme_mode", "system"), night)
     }
 
+    /** Card colour behind the custom layer: same as bg_notification[_dark], so every Aura card looks like Next Prayer. */
+    fun cardColor(context: Context): Int = if (isDark(context)) 0xFF1A1B1E.toInt() else 0xFFFFF8EB.toInt()
+
     fun isArabic(context: Context): Boolean =
         (context.getSharedPreferences("aura_prayer_times", Context.MODE_PRIVATE).getString("language", "en") ?: "en") == "ar"
 

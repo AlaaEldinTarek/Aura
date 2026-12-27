@@ -5,10 +5,10 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/prayer_record.dart';
 import '../models/prayer_time.dart';
-import '../models/achievement.dart';
 import 'achievement_service.dart';
 import 'notification_service.dart';
 import 'prayer_alarm_service.dart';
+import '../utils/firestore_read_log.dart';
 
 /// Service for tracking prayer completion
 /// Optimized with local caching and batched writes
@@ -24,7 +24,6 @@ class PrayerTrackingService {
   final Map<String, List<PrayerRecord>> _dailyCache = {};
 
   // Prayer names
-  static const List<String> _prayerNames = kPrayerNames;
 
   bool _isInitialized = false;
 
@@ -201,6 +200,7 @@ class PrayerTrackingService {
           .where('date', isGreaterThanOrEqualTo: startOfDay.toIso8601String())
           .where('date', isLessThan: endOfDay.toIso8601String())
           .get(GetOptions(source: source));
+      FirestoreReadLog.note('prayer_tracking.getPrayersForDate', snapshot.docs.length);
 
       final records = snapshot.docs.map((doc) => PrayerRecord.fromFirestore(doc)).toList();
 
@@ -269,6 +269,7 @@ class PrayerTrackingService {
           .where('date', isGreaterThanOrEqualTo: startOfDay.toIso8601String())
           .where('date', isLessThan: endOfDay.toIso8601String())
           .get(const GetOptions(source: Source.serverAndCache));
+      FirestoreReadLog.note('prayer_tracking.getPrayersForDateRange', snapshot.docs.length);
 
       return snapshot.docs.map((doc) => PrayerRecord.fromFirestore(doc)).toList();
     } catch (e) {
@@ -316,6 +317,7 @@ class PrayerTrackingService {
           .where('date', isLessThan: endOfDay.toIso8601String())
           .orderBy('date', descending: false)
           .get();
+      FirestoreReadLog.note('prayer_tracking.getStatistics', snapshot.docs.length);
 
       final records = snapshot.docs.map((doc) => PrayerRecord.fromFirestore(doc)).toList();
 
@@ -414,6 +416,7 @@ class PrayerTrackingService {
           .where('date', isGreaterThanOrEqualTo: startOfMonth.toIso8601String())
           .where('date', isLessThan: endOfMonth.toIso8601String())
           .get(const GetOptions(source: Source.serverAndCache));
+      FirestoreReadLog.note('prayer_tracking.getMonthData', snapshot.docs.length);
 
       // Group by date
       final Map<String, List<PrayerRecord>> recordsByDate = {};
@@ -466,6 +469,7 @@ class PrayerTrackingService {
           .collection('prayer_records')
           .where('date', isGreaterThanOrEqualTo: startOfDay.toIso8601String())
           .get(const GetOptions(source: Source.serverAndCache));
+      FirestoreReadLog.note('prayer_tracking.calculateCurrentStreak', snapshot.docs.length);
 
       final records = snapshot.docs.map(PrayerRecord.fromFirestore).toList();
       return _streakFromRecords(records);
@@ -519,6 +523,7 @@ class PrayerTrackingService {
           .orderBy('date', descending: false)
           .limit(5000)
           .get();
+      FirestoreReadLog.note('prayer_tracking._calculateBestStreak', snapshot.docs.length);
 
       if (snapshot.docs.isEmpty) return 0;
 
@@ -652,6 +657,7 @@ class PrayerTrackingService {
           .collection('prayer_records')
           .where('prayerName', isEqualTo: prayerName)
           .get();
+      FirestoreReadLog.note('prayer_tracking.deletePrayerRecord', snapshot.docs.length);
 
       debugPrint('🗑️ [DELETE] Found ${snapshot.docs.length} records for $prayerName');
 
@@ -689,6 +695,7 @@ class PrayerTrackingService {
             .doc(userId)
             .collection('prayer_records')
             .get();
+        FirestoreReadLog.note('prayer_tracking.deletePrayerRecord(all)', allSnapshot.docs.length);
 
         bool deletedAny = false;
         for (final doc in allSnapshot.docs) {

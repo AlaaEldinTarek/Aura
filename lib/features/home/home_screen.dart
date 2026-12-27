@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_typography.dart';
@@ -72,7 +73,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     WidgetsBinding.instance.addObserver(this);
     // Load prayer statuses via shared provider (cached, won't hit Firestore if fresh)
     Future.microtask(() {
-      final prayerTimes = ref.read(prayerTimesProvider)?.prayerTimes ?? [];
+      final prayerTimes = ref.read(prayerTimesProvider).prayerTimes;
       final fajrTime =
           prayerTimes.where((p) => p.name == 'Fajr').firstOrNull?.time;
       ref.read(dailyPrayerStatusProvider.notifier).load(fajrTime: fajrTime);
@@ -84,7 +85,38 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     });
   }
 
-  void _onPermissionsDone() {
+  /// Android 13+ only posts notifications once the user grants
+  /// POST_NOTIFICATIONS. The onboarding request can be dropped when it
+  /// collides with the location prompt, so ask again here, after the home
+  /// screen is up. Tried at most twice (Android stops showing the prompt
+  /// after two denials anyway).
+  Future<void> _ensureNotificationPermission() async {
+    if (kIsWeb || !Platform.isAndroid) return;
+    try {
+      if (!await Permission.notification.isDenied) return;
+      final prefs = await SharedPreferences.getInstance();
+      const asksKey = 'notification_permission_home_asks';
+      final asks = prefs.getInt(asksKey) ?? 0;
+      if (asks >= 2) return;
+      // Two permission requests at once make permission_handler drop one of
+      // them, so wait for the location prompt (prayer times) to finish.
+      for (var i = 0; i < 8 && await Permission.location.isDenied; i++) {
+        await Future.delayed(const Duration(seconds: 1));
+      }
+      if (!mounted) return;
+      await prefs.setInt(asksKey, asks + 1);
+      await Permission.notification.request().timeout(
+            const Duration(seconds: 30),
+            onTimeout: () => PermissionStatus.denied,
+          );
+    } catch (e) {
+      debugPrint('HomeScreen: notification permission request failed - $e');
+    }
+  }
+
+  Future<void> _onPermissionsDone() async {
+    if (!mounted) return;
+    await _ensureNotificationPermission();
     if (!mounted) return;
     if (!SharedPreferencesService.instance.isTutorialCompleted()) {
       _pendingTutorialLaunch = true;
@@ -236,8 +268,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     } else {
       text = isArabic ? '$s ث' : '${s}s';
     }
-    if (isArabic)
+    if (isArabic) {
       text = NumberFormatter.withArabicNumeralsByLanguage(text, 'ar');
+    }
     return text;
   }
 
@@ -267,10 +300,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     // select() ensures rebuild only when the specific field changes, not the entire provider state
     final nextPrayer =
         ref.watch(prayerTimesProvider.select((s) => s.nextPrayer));
-    final _firebaseUser = ref.watch(currentUserProvider);
-    final userName = _firebaseUser?.displayName?.isNotEmpty == true
-        ? _firebaseUser!.displayName!
-        : (_firebaseUser?.email?.split('@').first ?? '');
+    final firebaseUser = ref.watch(currentUserProvider);
+    final userName = firebaseUser?.displayName?.isNotEmpty == true
+        ? firebaseUser!.displayName!
+        : (firebaseUser?.email?.split('@').first ?? '');
     final isGuest =
         ref.watch(guestModeProvider.select((async) => async.value ?? false));
     final appMode = ref.watch(appModeProvider.select((m) => m));
@@ -295,7 +328,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         (e) => !effectiveIsToday || isPrayerTimeReached(e.key, todayPrayerTimes),
       ),
     );
-    final trackablePrayers = kPrayerNames;
+    const trackablePrayers = kPrayerNames;
     final completedCount = trackablePrayers.where((p) {
       final status = prayerStatuses[p];
       return status == PrayerStatus.onTime || status == PrayerStatus.late;
@@ -404,8 +437,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           if (showPrayer)
             Builder(builder: (ctx) {
               final events = ref.watch(islamicEventsProvider);
-              if (events.isEmpty || events.first.daysUntil > 30)
+              if (events.isEmpty || events.first.daysUntil > 30) {
                 return const SizedBox.shrink();
+              }
               return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -475,8 +509,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           if (showPrayer)
             Builder(builder: (ctx) {
               final events = ref.watch(islamicEventsProvider);
-              if (events.isEmpty || events.first.daysUntil > 30)
+              if (events.isEmpty || events.first.daysUntil > 30) {
                 return const SizedBox.shrink();
+              }
               final innerTs = MediaQuery.textScalerOf(ctx);
               return Column(children: [
                 SizedBox(height: innerTs.scale(12.0).clamp(0.0, 18.0)),
@@ -658,12 +693,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         ),
         borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
         border: Border.all(
-          color: const Color(0xFFD4A017).withOpacity(isDark ? 0.6 : 0.4),
+          color: const Color(0xFFD4A017).withValues(alpha: isDark ? 0.6 : 0.4),
           width: 1.5,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFD4A017).withOpacity(0.15),
+            color: const Color(0xFFD4A017).withValues(alpha: 0.15),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -677,7 +712,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               width: sz,
               height: sz,
               decoration: BoxDecoration(
-                color: const Color(0xFFD4A017).withOpacity(0.2),
+                color: const Color(0xFFD4A017).withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
               ),
               child: const Center(
@@ -721,8 +756,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                               : AppTypography.caption)
                           .copyWith(
                         color: isDark
-                            ? const Color(0xFFFFD966).withOpacity(0.75)
-                            : const Color(0xFF7A5700).withOpacity(0.8),
+                            ? const Color(0xFFFFD966).withValues(alpha: 0.75)
+                            : const Color(0xFF7A5700).withValues(alpha: 0.8),
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -775,15 +810,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         padding: EdgeInsets.all(tsPad),
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [accent.withOpacity(0.15), accent.withOpacity(0.04)],
+            colors: [accent.withValues(alpha: 0.15), accent.withValues(alpha: 0.04)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
           borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
-          border: Border.all(color: accent.withOpacity(0.35), width: 1.5),
+          border: Border.all(color: accent.withValues(alpha: 0.35), width: 1.5),
           boxShadow: [
             BoxShadow(
-                color: accent.withOpacity(0.1),
+                color: accent.withValues(alpha: 0.1),
                 blurRadius: 10,
                 offset: const Offset(0, 3)),
           ],
@@ -797,7 +832,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 width: eContSz,
                 height: eContSz,
                 decoration: BoxDecoration(
-                  color: accent.withOpacity(0.18),
+                  color: accent.withValues(alpha: 0.18),
                   borderRadius:
                       BorderRadius.circular(AppConstants.radiusMedium),
                 ),
@@ -846,9 +881,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                           horizontal: bts.scale(10.0),
                           vertical: bts.scale(4.0)),
                       decoration: BoxDecoration(
-                        color: accent.withOpacity(0.15),
+                        color: accent.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: accent.withOpacity(0.4)),
+                        border: Border.all(color: accent.withValues(alpha: 0.4)),
                       ),
                       child: Text(
                         countdown,
@@ -858,7 +893,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     ),
                     SizedBox(height: bts.scale(4.0)),
                     Icon(Icons.chevron_right,
-                        size: bts.scale(16.0), color: accent.withOpacity(0.6)),
+                        size: bts.scale(16.0), color: accent.withValues(alpha: 0.6)),
                   ],
                 );
               }),
@@ -892,11 +927,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           padding: EdgeInsets.all(pad),
           decoration: BoxDecoration(
             color: isDark
-                ? AppConstants.getPrimary(isDark).withOpacity(0.12)
-                : AppConstants.getPrimary(isDark).withOpacity(0.06),
+                ? AppConstants.getPrimary(isDark).withValues(alpha: 0.12)
+                : AppConstants.getPrimary(isDark).withValues(alpha: 0.06),
             borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
             border: Border.all(
-              color: AppConstants.getPrimary(isDark).withOpacity(0.25),
+              color: AppConstants.getPrimary(isDark).withValues(alpha: 0.25),
               width: 1.5,
             ),
           ),
@@ -909,7 +944,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     width: iconContSz,
                     height: iconContSz,
                     decoration: BoxDecoration(
-                      color: AppConstants.getPrimary(isDark).withOpacity(0.12),
+                      color: AppConstants.getPrimary(isDark).withValues(alpha: 0.12),
                       borderRadius:
                           BorderRadius.circular(AppConstants.radiusMedium),
                     ),
@@ -995,7 +1030,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   padding: EdgeInsets.symmetric(
                       horizontal: ts.scale(12.0), vertical: ts.scale(6.0)),
                   decoration: BoxDecoration(
-                    color: AppConstants.getPrimary(isDark).withOpacity(0.08),
+                    color: AppConstants.getPrimary(isDark).withValues(alpha: 0.08),
                     borderRadius:
                         BorderRadius.circular(AppConstants.radiusSmall),
                   ),
@@ -1006,7 +1041,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         children: [
                           Icon(Icons.access_time,
                               color: AppConstants.getPrimary(isDark)
-                                  .withOpacity(0.7),
+                                  .withValues(alpha: 0.7),
                               size: ts.scale(14.0)),
                           SizedBox(width: ts.scale(4.0)),
                           Text(
@@ -1027,7 +1062,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         children: [
                           Icon(Icons.check_circle_outline,
                               color: AppConstants.getPrimary(isDark)
-                                  .withOpacity(0.7),
+                                  .withValues(alpha: 0.7),
                               size: ts.scale(14.0)),
                           SizedBox(width: ts.scale(AppSpacing.xs)),
                           Text(
@@ -1069,7 +1104,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       'assets/images/ic_prayer_maghrib.png',
       'assets/images/ic_prayer_isha.png',
     ];
-    final trackablePrayers = kPrayerNames;
+    const trackablePrayers = kPrayerNames;
 
     return Container(
       padding: EdgeInsets.all(
@@ -1419,7 +1454,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             ),
             Text(label,
                 style: TextStyle(
-                    fontSize: labelSz, color: color.withOpacity(0.7))),
+                    fontSize: labelSz, color: color.withValues(alpha: 0.7))),
           ],
         ),
       );
@@ -1430,7 +1465,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       BuildContext context, bool isDark, bool isArabic) {
     final ts = MediaQuery.textScalerOf(context);
     final allTasksAsync = ref.watch(allTasksProvider);
-    final statsAsync = ref.watch(taskStatisticsProvider);
+    ref.watch(taskStatisticsProvider);
 
     return Container(
       padding: EdgeInsets.all(
@@ -1617,7 +1652,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       prayerName: prayerName,
       prayerTimes: prayerTimes,
       isArabic: isArabic,
-    )) return;
+    )) {
+      return;
+    }
 
     final chosenStatus = await showPrayerStatusDialog(
       context: context,

@@ -103,6 +103,16 @@ void main() {
     expect(allDone, 0);
   });
 
+  testWidgets('Later stays above a navigation bar (A34-2)', (tester) async {
+    tester.view.padding = const FakeViewPadding(bottom: 48);
+    tester.view.viewPadding = const FakeViewPadding(bottom: 48);
+    await _open(tester,
+        recorded: [], onAllDone: () {}, size: const Size(360, 560));
+    final later = find.widgetWithText(
+        TextButton, _strings('en')['prayer_status_later_label'] as String);
+    expect(tester.getBottomLeft(later).dy, lessThanOrEqualTo(560 - 48));
+    expect(tester.takeException(), isNull);
+  });
   testWidgets('Later stays in reach on a short screen', (tester) async {
     await _open(tester,
         recorded: [], onAllDone: () {}, size: const Size(360, 560));

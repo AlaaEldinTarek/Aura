@@ -28,7 +28,8 @@ Verified against code 2026-11-07 (reference/2026-11-07_DRIFT_REPORT.md); FX-0 ch
 
 ## Calculation flow
 1. `PrayerTimesNotifier._getCachedLocation()` — wraps `LocationService.getBestLocation()` (GPS or manual), **cached
-   15 min** in the notifier (`_locationCacheTTL`).
+   15 min** in the notifier (`_locationCacheTTL`). On Android the position comes from `GpsLocator` (`gps_locator.dart`):
+   after one refusal of Google's Location Accuracy prompt, the rest of the app run uses the built-in service (F77).
 2. `PrayerTimesService.getPrayerTimes()` — 6 times (incl. Sunrise) + iqama minutes (`loadIqamaMinutes`), calculated
    for the requested date itself (`adhan.PrayerTimes(coordinates, DateComponents.from(date), params)`; no whole-day
    shift of today's times, F53a fixed by FX-0).

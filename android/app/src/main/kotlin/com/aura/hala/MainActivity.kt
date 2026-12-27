@@ -575,6 +575,17 @@ class MainActivity : FlutterFragmentActivity() {
                         result.error("FAILED", e.message, null)
                     }
                 }
+                "testDailySummaryNow" -> {
+                    // Hidden dev tile (7 taps on Version): posts the real daily-summary row now with 3 untracked prayers.
+                    try {
+                        DailySummaryCard.show(this, 3, null)
+                        Log.d("PrayerChannel", "🧪 Test daily summary posted")
+                        result.success(true)
+                    } catch (e: Exception) {
+                        Log.e("PrayerChannel", "❌ testDailySummaryNow failed: ${e.message}")
+                        result.error("FAILED", e.message, null)
+                    }
+                }
                 "testDigestNow" -> {
                     // Hidden dev tile (7 taps on Version): posts the real task digest card now, with the counts Dart
                     // computed from the real tasks, through the same card as the 8:00 alarm (T4).

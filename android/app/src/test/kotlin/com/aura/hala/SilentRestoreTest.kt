@@ -83,6 +83,86 @@ class SilentRestoreTest {
         assertEquals(2, Regex("""^\s+restoreRingerMode\(context\)""", RegexOption.MULTILINE).findAll(src).count())
     }
 
+    // --- F56: not while a Focus session is still running ---
+
+    @Test
+    fun `vibrate is not restored while focus runs`() {
+        assertFalse(SilentModeState.shouldRestoreRingerMode(1, focusActive = true))
+        assertTrue(SilentModeState.shouldRestoreRingerMode(1, focusActive = false))
+    }
+
+    @Test
+    fun `other modes are skipped whether or not focus runs`() {
+        for (m in listOf(0, 2)) for (f in listOf(true, false)) assertFalse("mode $m focus $f", SilentModeState.shouldRestoreRingerMode(m, f))
+    }
+
+    @Test
+    fun `focus session active only inside its window`() {
+        val start = 1_000_000L
+        assertTrue(SilentModeState.isFocusSessionActive(start, 25, start + 60_000L))
+        assertFalse(SilentModeState.isFocusSessionActive(start, 25, start + 25 * 60_000L))
+        assertFalse("stale state after a crash", SilentModeState.isFocusSessionActive(start, 25, start + 10 * 3_600_000L))
+    }
+
+    @Test
+    fun `empty focus state is not active`() {
+        assertFalse(SilentModeState.isFocusSessionActive(0L, 0, 5_000_000L))
+        assertFalse(SilentModeState.isFocusSessionActive(0L, 25, 5_000_000L))
+        assertFalse(SilentModeState.isFocusSessionActive(1_000L, 0, 5_000L))
+    }
+
+    @Test
+    fun `restore reads the focus state before checking`() {
+        val body = restoreBody()
+        val prefs = body.indexOf("getSharedPreferences(\"aura_focus_state\"")
+        val check = body.indexOf("SilentModeState.shouldRestoreRingerMode(")
+        assertTrue("focus prefs not read", prefs >= 0)
+        assertTrue(body.contains("SilentModeState.isFocusSessionActive("))
+        assertTrue("focus state must be read before the check", prefs < check)
+    }
+
+    // --- F76: no ringer write while Do Not Disturb is on. Spec: docs/designs/fix-dnd-dropped-at-adhan.md ---
+
+    @Test
+    fun `dnd is on for priority, none and alarms only`() {
+        // Android values: 0 unknown, 1 all, 2 priority, 3 none, 4 alarms
+        for (v in listOf(2, 3, 4)) assertTrue("filter $v", SilentModeState.isDndOn(v))
+        for (v in listOf(-1, 0, 1, 5, 99)) assertFalse("filter $v", SilentModeState.isDndOn(v))
+    }
+
+    @Test
+    fun `the dnd literals match the Android constants`() {
+        assertEquals(0, android.app.NotificationManager.INTERRUPTION_FILTER_UNKNOWN)
+        assertEquals(1, android.app.NotificationManager.INTERRUPTION_FILTER_ALL)
+        assertEquals(2, android.app.NotificationManager.INTERRUPTION_FILTER_PRIORITY)
+        assertEquals(3, android.app.NotificationManager.INTERRUPTION_FILTER_NONE)
+        assertEquals(4, android.app.NotificationManager.INTERRUPTION_FILTER_ALARMS)
+    }
+
+    @Test
+    fun `the prayer window returns on dnd before saving or writing anything`() {
+        val src = source("PrayerAlarmReceiver.kt")
+        val body = src.substring(src.indexOf("private fun enableSilentModeForPrayer("))
+        val guard = body.indexOf("if (SilentModeState.isDndOn(notificationManager.currentInterruptionFilter)) {")
+        val save = body.indexOf("putInt(\"saved_ringer_mode\"")
+        val write = body.indexOf("audioManager.ringerMode = AudioManager.RINGER_MODE_VIBRATE")
+        assertTrue("guard missing", guard >= 0)
+        assertTrue("guard must come before the save", guard < save)
+        assertTrue("guard must come before the write", guard < write)
+        assertTrue("guard must return", body.substring(guard, save).contains("return"))
+    }
+
+    @Test
+    fun `keep vibrate writes the ringer mode only without dnd`() {
+        val src = source("ToggleSilentModeReceiver.kt")
+        val body = src.substring(src.indexOf("private fun extendSilentMode("))
+        val guard = body.indexOf("if (SilentModeState.isDndOn(notificationManager.currentInterruptionFilter)) {")
+        assertTrue("guard missing", guard >= 0)
+        val orElse = body.indexOf("} else {", guard)
+        val write = body.indexOf("audioManager.ringerMode = AudioManager.RINGER_MODE_VIBRATE")
+        assertTrue("the write must be in the else branch", orElse > guard && write > orElse)
+    }
+
     // --- T3: the save in PrayerAlarmReceiver is unchanged (this fix must not move it) ---
 
     @Test

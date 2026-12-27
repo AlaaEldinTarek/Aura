@@ -97,6 +97,83 @@ class NativeNotificationReceiver : BroadcastReceiver() {
                 return
             }
             Log.d(TAG, "⏰ Scheduled id=$notificationId ch=$channelId at ${DateFormat.format("MM-dd HH:mm", Date(triggerAtMs))} repeatDaily=$repeatDaily")
+            // F59: remember it so the boot receiver can re-arm it (alarms are dropped on reboot)
+            saveRecord(
+                context, notificationId, title, body, channelId, channelName, triggerAtMs, tapTab, repeatDaily,
+                isArabic, prayerName, prayerTimeMs, kind, countA, countB
+            )
+        }
+
+        // --- F59: saved records, replayed after a reboot -------------------------------------------------------
+
+        private const val RECORDS_PREFS = "aura_native_notif_records"
+
+        private fun saveRecord(
+            context: Context, notificationId: Int, title: String, body: String, channelId: String,
+            channelName: String, triggerAtMs: Long, tapTab: Int, repeatDaily: Boolean, isArabic: Boolean,
+            prayerName: String?, prayerTimeMs: Long, kind: String?, countA: Int, countB: Int
+        ) {
+            try {
+                val json = org.json.JSONObject()
+                    .put("title", title).put("body", body).put("channelId", channelId)
+                    .put("channelName", channelName).put("triggerAtMs", triggerAtMs).put("tapTab", tapTab)
+                    .put("repeatDaily", repeatDaily).put("isArabic", isArabic)
+                    .put("prayerName", prayerName ?: org.json.JSONObject.NULL)
+                    .put("prayerTimeMs", prayerTimeMs)
+                    .put("kind", kind ?: org.json.JSONObject.NULL)
+                    .put("countA", countA).put("countB", countB)
+                context.getSharedPreferences(RECORDS_PREFS, Context.MODE_PRIVATE)
+                    .edit().putString(notificationId.toString(), json.toString()).apply()
+            } catch (e: Exception) {
+                Log.e(TAG, "❌ [F59] could not save record id=$notificationId: ${e.message}")
+            }
+        }
+
+        private fun removeRecord(context: Context, notificationId: Int) {
+            context.getSharedPreferences(RECORDS_PREFS, Context.MODE_PRIVATE)
+                .edit().remove(notificationId.toString()).apply()
+        }
+
+        /** Forget every saved record (logout cleanup, so a signed-out user's reminders cannot come back). */
+        fun clearRecords(context: Context) {
+            context.getSharedPreferences(RECORDS_PREFS, Context.MODE_PRIVATE).edit().clear().apply()
+        }
+
+        /**
+         * Re-arm every saved alarm after a reboot. Repeating records past their time roll forward to the next future
+         * time; one-shot records past their time are dropped. Returns the number re-armed.
+         */
+        fun replayAll(context: Context): Int {
+            val prefs = context.getSharedPreferences(RECORDS_PREFS, Context.MODE_PRIVATE)
+            val now = System.currentTimeMillis()
+            var rearmed = 0
+            for ((key, value) in prefs.all) {
+                val id = key.toIntOrNull()
+                try {
+                    val j = org.json.JSONObject(value as String)
+                    val triggerAt = j.getLong("triggerAtMs")
+                    val repeat = j.getBoolean("repeatDaily")
+                    val next = NativeNotifReplay.nextTrigger(triggerAt, repeat, now)
+                    if (id == null || next == null) {
+                        prefs.edit().remove(key).apply()
+                        continue
+                    }
+                    val prayerTime = j.getLong("prayerTimeMs")
+                    schedule(
+                        context, id, j.getString("title"), j.getString("body"), j.getString("channelId"),
+                        j.getString("channelName"), next, j.getInt("tapTab"), repeat, j.getBoolean("isArabic"),
+                        if (j.isNull("prayerName")) null else j.getString("prayerName"),
+                        if (prayerTime > 0L) prayerTime + (next - triggerAt) else 0L,
+                        if (j.isNull("kind")) null else j.getString("kind"), j.getInt("countA"), j.getInt("countB")
+                    )
+                    rearmed++
+                } catch (e: Exception) {
+                    Log.e(TAG, "❌ [F59] could not replay record $key: ${e.message}")
+                    prefs.edit().remove(key).apply()
+                }
+            }
+            Log.d(TAG, "🔁 [F59] replayed $rearmed saved alarms after boot")
+            return rearmed
         }
 
         /**
@@ -119,6 +196,7 @@ class NativeNotificationReceiver : BroadcastReceiver() {
             )
             alarmManager.cancel(pendingIntent)
             NotificationManagerCompat.from(context).cancel(notificationId)
+            removeRecord(context, notificationId) // F59
         }
     }
 

@@ -9,6 +9,7 @@ import '../models/prayer_record.dart' show getCurrentUserId;
 import 'notification_service.dart';
 import 'desktop_notification_service.dart';
 import 'achievement_service.dart';
+import '../utils/firestore_read_log.dart';
 import 'guest_task_store.dart';
 
 class TaskService {
@@ -171,6 +172,10 @@ class TaskService {
   /// All incomplete tasks, filtered server-side — unlike getTasksOnce, whose
   /// createdAt-descending page of 100 can silently drop OLD incomplete tasks
   /// for users with many tasks.
+  /// One-shot read of every incomplete task (no stream, no provider). Used where the list is needed once and a
+  /// cold `allTasksProvider` stream may not have emitted yet (widget/notification Done, F60).
+  Future<List<Task>> getIncompleteTasks(String userId) => _getIncompleteTasks(userId);
+
   Future<List<Task>> _getIncompleteTasks(String userId) async {
     if (_isGuest(userId)) {
       await _initLocalTasks();
@@ -275,6 +280,7 @@ class TaskService {
           .orderBy('createdAt', descending: true)
           .limit(limit)
           .get();
+      FirestoreReadLog.note('task.getTasksOnce', snapshot.docs.length);
 
       final tasks = snapshot.docs.map((doc) => Task.fromFirestore(doc)).toList();
       for (final task in tasks) {

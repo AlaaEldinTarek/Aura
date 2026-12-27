@@ -25,7 +25,7 @@ class InfoTipIcon extends StatelessWidget {
         child: Icon(
           Icons.info_outline,
           size: ts.scale(18.0),
-          color: AppConstants.getPrimary(isDark).withOpacity(0.7),
+          color: AppConstants.getPrimary(isDark).withValues(alpha: 0.7),
         ),
       ),
     );

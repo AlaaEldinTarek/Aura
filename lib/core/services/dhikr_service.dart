@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import '../models/dhikr.dart';
+import '../utils/firestore_read_log.dart';
 
 /// Service for tracking dhikr (tasbeeh) sessions
 class DhikrService {
@@ -62,6 +63,7 @@ class DhikrService {
           .where('createdAt', isLessThanOrEqualTo: endDate.toIso8601String())
           .orderBy('createdAt', descending: true)
           .get();
+      FirestoreReadLog.note('dhikr.getSessionsForDateRange', snapshot.docs.length);
 
       return snapshot.docs.map((doc) => DhikrSession.fromFirestore(doc)).toList();
     } catch (e) {
@@ -83,6 +85,7 @@ class DhikrService {
           .collection('dhikr_sessions')
           .where('createdAt', isGreaterThanOrEqualTo: thirtyDaysAgo.toIso8601String())
           .get();
+      FirestoreReadLog.note('dhikr.getStatistics', snapshot.docs.length);
 
       final sessions = snapshot.docs.map((doc) => DhikrSession.fromFirestore(doc)).toList();
 
@@ -111,6 +114,7 @@ class DhikrService {
           .orderBy('createdAt', descending: true)
           .limit(365)
           .get();
+      FirestoreReadLog.note('dhikr.getStatistics(all)', allSnapshot.docs.length);
 
       final allSessions = allSnapshot.docs.map((doc) => DhikrSession.fromFirestore(doc)).toList();
 
@@ -155,6 +159,7 @@ class DhikrService {
           .orderBy('createdAt', descending: true)
           .limit(limit)
           .get();
+      FirestoreReadLog.note('dhikr.getRecentSessions', snapshot.docs.length);
 
       return snapshot.docs.map((doc) => DhikrSession.fromFirestore(doc)).toList();
     } catch (e) {

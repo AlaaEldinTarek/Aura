@@ -291,7 +291,7 @@ class _PermissionsPageState extends State<PermissionsPage> with WidgetsBindingOb
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(AppConstants.paddingLarge),
-            color: AppConstants.getPrimary(isDark).withOpacity(0.08),
+            color: AppConstants.getPrimary(isDark).withValues(alpha: 0.08),
             child: Column(
               children: [
                 Icon(
@@ -361,24 +361,27 @@ class _PermissionsPageState extends State<PermissionsPage> with WidgetsBindingOb
           ),
 
           // Bottom buttons
-          Padding(
-            padding: const EdgeInsets.all(AppConstants.paddingMedium),
-            child: widget.showAll
-                ? SizedBox(width: double.infinity, child: primaryButton)
-                : Row(
-                    children: [
-                      Expanded(
-                        child: AuraButton.secondary(
-                          label: isArabic ? 'لاحقاً' : 'Later',
-                          onPressed: () => Navigator.pop(context),
-                          expanded: true,
-                          verticalPadding: 14,
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.all(AppConstants.paddingMedium),
+              child: widget.showAll
+                  ? SizedBox(width: double.infinity, child: primaryButton)
+                  : Row(
+                      children: [
+                        Expanded(
+                          child: AuraButton.secondary(
+                            label: isArabic ? 'لاحقاً' : 'Later',
+                            onPressed: () => Navigator.pop(context),
+                            expanded: true,
+                            verticalPadding: 14,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(flex: 2, child: primaryButton),
-                    ],
-                  ),
+                        const SizedBox(width: 12),
+                        Expanded(flex: 2, child: primaryButton),
+                      ],
+                    ),
+            ),
           ),
         ],
       ),

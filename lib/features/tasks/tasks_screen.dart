@@ -535,7 +535,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> with WidgetsBindingOb
                 borderRadius: BorderRadius.circular(AppConstants.radiusLarge),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(isDark ? 0.3 : 0.05),
+                    color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.05),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
@@ -586,7 +586,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> with WidgetsBindingOb
                 ),
                 calendarStyle: CalendarStyle(
                   todayDecoration: BoxDecoration(
-                    color: AppConstants.getPrimary(isDark).withOpacity(0.2),
+                    color: AppConstants.getPrimary(isDark).withValues(alpha: 0.2),
                     shape: BoxShape.circle,
                   ),
                   todayTextStyle: AppTypography.bodyM.copyWith(
@@ -657,7 +657,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> with WidgetsBindingOb
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
-                      color: AppConstants.getPrimary(isDark).withOpacity(0.15),
+                      color: AppConstants.getPrimary(isDark).withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
@@ -783,7 +783,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> with WidgetsBindingOb
           borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 6,
               offset: const Offset(0, 2),
             ),
@@ -878,7 +878,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> with WidgetsBindingOb
               padding: EdgeInsets.symmetric(horizontal: hPad, vertical: vPad),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? AppConstants.getPrimary(isDark).withOpacity(0.12)
+                    ? AppConstants.getPrimary(isDark).withValues(alpha: 0.12)
                     : (AppConstants.card(isDark)),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
@@ -959,7 +959,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> with WidgetsBindingOb
                       EdgeInsets.symmetric(horizontal: ts.scale(10.0), vertical: ts.scale(6.0)),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? AppConstants.getPrimary(isDark).withOpacity(0.15)
+                        ? AppConstants.getPrimary(isDark).withValues(alpha: 0.15)
                         : (AppConstants.card(isDark)),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
@@ -1431,7 +1431,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> with WidgetsBindingOb
         Container(
           padding: EdgeInsets.symmetric(horizontal: ts.scale(8.0), vertical: ts.scale(2.0)),
           decoration: BoxDecoration(
-            color: color.withOpacity(0.15),
+            color: color.withValues(alpha: 0.15),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
@@ -1558,7 +1558,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> with WidgetsBindingOb
                   Positioned.fill(
                     child: Container(
                       decoration: BoxDecoration(
-                        color: AppConstants.getPrimary(isDark).withOpacity(0.08),
+                        color: AppConstants.getPrimary(isDark).withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
                       ),
                     ),
@@ -1844,7 +1844,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> with WidgetsBindingOb
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: colors[priority]!.withOpacity(0.15),
+        color: colors[priority]!.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(4),
       ),
       child: Text(labels[priority]!,
@@ -1892,7 +1892,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> with WidgetsBindingOb
         color: AppConstants.surface(isDark),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha: 0.1),
             blurRadius: 10,
             offset: const Offset(0, -2),
           ),
@@ -2562,7 +2562,8 @@ class _TaskSettingsSheet extends ConsumerWidget {
     final options = [5, 10, 15, 30, 45, 60];
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+      padding: EdgeInsets.fromLTRB(
+          20, 16, 20, 32 + MediaQuery.of(context).viewPadding.bottom),
       decoration: BoxDecoration(
         color: AppConstants.surface(isDark),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
@@ -2604,7 +2605,7 @@ class _TaskSettingsSheet extends ConsumerWidget {
               ),
             ),
             value: isEnabled,
-            activeColor: AppConstants.getPrimary(isDark),
+            activeThumbColor: AppConstants.getPrimary(isDark),
             onChanged: (val) =>
                 ref.read(taskNotificationsEnabledProvider.notifier).setEnabled(val),
           ),
@@ -2632,7 +2633,7 @@ class _TaskSettingsSheet extends ConsumerWidget {
                         horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
                       color: selected
-                          ? AppConstants.getPrimary(isDark).withOpacity(0.12)
+                          ? AppConstants.getPrimary(isDark).withValues(alpha: 0.12)
                           : (isDark ? AppConstants.darkCard : Colors.grey.shade100),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
@@ -2714,7 +2715,14 @@ class _QuickAddSheetState extends State<_QuickAddSheet> {
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+        padding: EdgeInsets.fromLTRB(
+            20,
+            16,
+            20,
+            24 +
+                (MediaQuery.of(context).viewInsets.bottom > 0
+                    ? 0
+                    : MediaQuery.of(context).viewPadding.bottom)),
         decoration: BoxDecoration(
           color: AppConstants.surface(isDark),
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),

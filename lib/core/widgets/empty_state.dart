@@ -36,7 +36,7 @@ class EmptyState extends StatelessWidget {
               width: 100,
               height: 100,
               decoration: BoxDecoration(
-                color: AppConstants.getPrimary(isDark).withOpacity(0.1),
+                color: AppConstants.getPrimary(isDark).withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Center(
@@ -44,7 +44,7 @@ class EmptyState extends StatelessWidget {
                     ? Icon(
                         icon,
                         size: 48,
-                        color: AppConstants.getPrimary(isDark).withOpacity(0.5),
+                        color: AppConstants.getPrimary(isDark).withValues(alpha: 0.5),
                       )
                     : Text(
                         iconEmoji!,

@@ -9,6 +9,7 @@ import 'dhikr_service.dart';
 import 'task_service.dart';
 import 'wird_marker_service.dart';
 import 'wird_service.dart';
+import '../utils/firestore_read_log.dart';
 
 /// The Wird achievements the marker values qualify for. [khatmaCount] and
 /// [pages] come from `WirdMarkerService.khatmaCountLocal` and `progressTotalLocal`.
@@ -20,6 +21,20 @@ List<String> wirdAchievementIds({required int khatmaCount, required int pages}) 
     if (pages >= 300) 'wird_pages_300',
   ];
 }
+
+/// Completed prayers needed in the 30-day window for `consistency_80`: 80% of
+/// 30 days x 5 prayers. Without a minimum, one logged prayer is 1 of 1 = 100%
+/// and a brand-new account earned "Regular Prayer" with "First Step".
+const int kConsistency80MinCompleted = 120;
+
+/// `consistency_80` (80% or more over 30 days): the rate must hold AND there
+/// must be about 30 days of real tracking behind it. Pure, so it is tested
+/// without Firebase.
+bool consistency80Qualifies({
+  required double completionRate,
+  required int completedPrayers,
+}) =>
+    completionRate >= 0.8 && completedPrayers >= kConsistency80MinCompleted;
 
 /// The juz achievements a total qualifies for (docs/designs/mode-separation.md,
 /// decisions H and J). The total is worked out each time as
@@ -118,6 +133,7 @@ class AchievementService {
           .doc(userId)
           .collection('achievements')
           .get();
+      FirestoreReadLog.note('achievement.getEarnedAchievements', snapshot.docs.length);
 
       return snapshot.docs.map((doc) {
         final data = doc.data();
@@ -153,6 +169,7 @@ class AchievementService {
             .doc(userId)
             .collection('achievements')
             .get();
+        FirestoreReadLog.note('achievement.checkJuzAchievements', snapshot.docs.length);
         return snapshot.docs.map((doc) {
           final data = doc.data();
           return data['id'] as String? ?? doc.id;
@@ -167,6 +184,7 @@ class AchievementService {
   /// Returns the list of newly earned achievements this call.
   Future<List<Achievement>> checkAndAward({required String userId}) async {
     if (userId == 'guest_user') return [];
+    FirestoreReadLog.start('checkAndAward');
     final newlyEarned = <Achievement>[];
 
     try {
@@ -175,6 +193,7 @@ class AchievementService {
           .doc(userId)
           .collection('achievements')
           .get();
+      FirestoreReadLog.note('achievement.checkAndAward', earnedSnapshot.docs.length);
 
       final earnedIds = earnedSnapshot.docs.map((doc) {
         final data = doc.data();
@@ -232,7 +251,10 @@ class AchievementService {
           startDate: now.subtract(const Duration(days: 30)),
           endDate: now,
         );
-        if (stats30.completionRate >= 0.8) {
+        if (consistency80Qualifies(
+          completionRate: stats30.completionRate,
+          completedPrayers: stats30.completedOnTime + stats30.completedLate,
+        )) {
           await _award(userId, 'consistency_80', now, newlyEarned);
         }
       }
