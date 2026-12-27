@@ -5,6 +5,7 @@
 library;
 
 import 'package:easy_localization/easy_localization.dart';
+import '../../core/widgets/aura_alert.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -115,31 +116,32 @@ String undoOutcomeMessageKey(UndoOutcome outcome) => switch (outcome) {
       UndoFailed() => 'wird_undo_stale',
     };
 
-/// "Wird marker moved" snackbar with an Undo action. A snackbar with an action
-/// stays until dismissed unless `persist` is false, so it is set here. Any
-/// earlier snackbar is cleared first, so moves never queue up stale Undo bars.
-void showMarkerMovedSnackBar(
-  ScaffoldMessengerState messenger, {
+/// "Wird marker moved" alert with an Undo action. A newer move replaces the
+/// older alert, so a stale Undo is never offered.
+void showMarkerMovedAlert(
+  BuildContext context, {
   required String message,
   required String undoLabel,
   required VoidCallback onUndo,
+  bool Function()? isValid,
 }) {
-  messenger
-    ..clearSnackBars()
-    ..showSnackBar(SnackBar(
-      content: Text(message),
-      persist: false,
-      duration: const Duration(seconds: 5),
-      action: SnackBarAction(label: undoLabel, onPressed: onUndo),
-    ));
+  AuraAlert.show(
+    context,
+    kind: AuraAlertKind.success,
+    message: message,
+    actionLabel: undoLabel,
+    onAction: onUndo,
+    isValid: isValid,
+    tag: 'wird-marker-moved',
+  );
 }
 
-/// Shows the message for [outcome]. Used by the reader snackbar action and by
+/// Shows the message for [outcome]. Used by the reader alert action and by
 /// both Wird-tab buttons.
 void showUndoOutcome(BuildContext context, UndoOutcome outcome) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text(undoOutcomeMessageKey(outcome).tr())),
-  );
+  AuraAlert.show(context,
+      message: undoOutcomeMessageKey(outcome).tr(),
+      autoClose: outcome is UndoDone);
 }
 
 // ── Big-move confirmation ───────────────────────────────────────────────────

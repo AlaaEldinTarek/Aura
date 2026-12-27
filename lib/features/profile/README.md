@@ -37,7 +37,7 @@ it reads and writes through auth, preference, task, achievement and prayer-track
 - **Version**: Windows shows `AppConstants.desktopVersion` (findings F28); other platforms `PackageInfo`
   `version+buildNumber`.
 - **Guest sync card**: shown while `guestMigrationProvider.isPending` (unassigned or pending tasks); "Sync tasks" →
-  `accept(offer)`, success snackbar only after server confirmation (`guest_sync_card.dart`).
+  `accept(offer)`, success alert only after server confirmation (failure offers Retry) (`guest_sync_card.dart`).
 - **Logout** (F47f): confirm dialog → `authServiceProvider.signOut()` in `try` (Firebase + Google; throws if either
   fails, logged `❌ [AUTH] signOut failed`). Afterwards, if `currentUser == null` → root
   `pushNamedAndRemoveUntil('/login')` (shell cleared); still signed in → stay. Prefs and local data are kept (F59).

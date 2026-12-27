@@ -1,0 +1,9 @@
+# P-centered-alerts — Centered in-app alerts
+
+Approved UX scope. Production implementation requires phase approval.
+
+- Present user-facing transient feedback, explanations, confirmations and recoverable failures in a centered, themed alert. Use the active Flutter ColorScheme and accessible foreground/background pairs in light, dark, AMOLED and Material You. Localize copy and actions in Arabic and English, honor RTL and text scaling.
+- Give each button a distinct meaning. Information/success: OK. Success and action confirmations without a button to choose close by themselves after 2 seconds (owner, 2026-12-26); errors, warnings, explanations and alerts with an action stay. Explanation: Got it. Offer 'Do not show again' only for optional repeated tips. Recoverable failure: Retry / Close. Decisions: explicit action / alternative (e.g. Sync now / Later). Undoable deletion: Undo / Close. Closing must not grant consent or trigger a destructive action.
+- Sequence competing alerts; do not stack a prayer reminder and a guest-sync decision over one another. Drop stale account-scoped alerts on account changes. Preserve existing action semantics, including the eligible task batch, retry ownership, and undo behavior.
+- Exceptions: persistent status such as offline remains non-modal and legible; an actual operation failure may still produce a centered alert. OS-managed notifications outside the app and native adhan launch behavior remain unchanged. Ordinary navigation, editors, and pickers are not feedback alerts.
+- Verify queueing and dismissal, retry/undo, sign-in changes, both locales, theme variants, large text and narrow screens. Use the current notification inventory as a starting point, and classify custom overlays separately. No changes to native contracts, Firestore schema or unrelated UI.

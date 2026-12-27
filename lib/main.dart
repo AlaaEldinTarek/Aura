@@ -42,6 +42,7 @@ import 'core/utils/window_size.dart';
 import 'features/tasks/task_form_screen.dart';
 import 'features/tasks/task_stats_screen.dart';
 import 'core/models/task.dart';
+import 'core/widgets/aura_alert.dart';
 import 'features/profile/profile_screen.dart';
 import 'features/settings/iqama_settings_screen.dart';
 import 'features/settings/adhan_downloads_screen.dart';
@@ -55,6 +56,8 @@ import 'features/islamic_events/islamic_events_screen.dart';
 
 void main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Before runApp, so Android back closes a visible alert first.
+  AuraAlert.attachBackHandler();
 
   final isStartup = !kIsWeb && Platform.isWindows && args.contains('--startup');
 

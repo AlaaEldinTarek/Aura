@@ -31,6 +31,7 @@ the exceptions that read providers or call services are listed under Side Effect
 | `aura_card.dart` / `app_card.dart` | `AuraCard(child, color, borderColor, radius, shadow, onTap)`; `AppCard(child, onTap)` (+ `small` / `medium` / `large`); overlapping roles |
 | `empty_state.dart` | `EmptyState(icon \| iconEmoji, title, subtitle, actionLabel, onAction)`, `LoadingState(message)` |
 | `info_tip_icon.dart` | `InfoTipIcon(titleKey, bodyKey)` (localization keys) |
+| `aura_alert.dart` | `AuraAlert.show` / `showOn` (centered message, one at a time; `actionLabel`, `isValid`, `tag`, `autoClose`: 2 s, default for success without an action), `dialog<T>` (queued app-raised dialog), `clear`, `attachBackHandler`, `actionStyle`. All in-app feedback goes through it instead of SnackBars |
 
 ### Invariants
 - **Bottom-nav indices are fixed**: 0 Home, 1 Prayer, 2 Quran, 3 Tasks, 4 Profile, and stay the same when tabs are hidden by

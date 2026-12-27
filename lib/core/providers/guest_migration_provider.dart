@@ -61,6 +61,9 @@ class GuestMigrationNotifier extends StateNotifier<GuestMigrationState> {
 
   bool _isLive(String uid) => mounted && _account()?.uid == uid;
 
+  /// True while [uid] is still the signed-in account.
+  bool isLive(String uid) => _isLive(uid);
+
   void _clear() {
     if (mounted) state = const GuestMigrationState();
   }

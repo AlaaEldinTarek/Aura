@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
+import '../../core/widgets/aura_alert.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -793,10 +794,7 @@ class ProfileScreen extends ConsumerWidget {
                     final msg = e.toString().startsWith('Exception: ')
                         ? e.toString().substring('Exception: '.length)
                         : e.toString();
-                    final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(msg), backgroundColor: AppConstants.error, behavior: SnackBarBehavior.floating, margin: const EdgeInsets.only(bottom: 82, left: 16, right: 16)),
-                    );
-                    Future.delayed(const Duration(seconds: 3), snackCtrl.close);
+                    AuraAlert.show(context, kind: AuraAlertKind.error, message: msg);
                   }
                 }
               }
@@ -835,26 +833,20 @@ class ProfileScreen extends ConsumerWidget {
                 try {
                   await FirebaseAuth.instance.currentUser?.updatePassword(newPass);
                   if (context.mounted) {
+                    final host = AuraAlert.hostOf(context);
                     Navigator.pop(context);
-                    final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('profile_password_updated'.tr()),
-                        backgroundColor: Colors.green,
-                        behavior: SnackBarBehavior.floating,
-                        margin: const EdgeInsets.only(bottom: 82, left: 16, right: 16),
-                      ),
+                    AuraAlert.showOn(
+                      host,
+                      kind: AuraAlertKind.success,
+                      message: 'profile_password_updated'.tr(),
                     );
-                    Future.delayed(const Duration(seconds: 3), snackCtrl.close);
                   }
                 } catch (e) {
                   if (context.mounted) {
                     final msg = e.toString().startsWith('Exception: ')
                         ? e.toString().substring('Exception: '.length)
                         : e.toString();
-                    final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(msg), backgroundColor: AppConstants.error, behavior: SnackBarBehavior.floating, margin: const EdgeInsets.only(bottom: 82, left: 16, right: 16)),
-                    );
-                    Future.delayed(const Duration(seconds: 3), snackCtrl.close);
+                    AuraAlert.show(context, kind: AuraAlertKind.error, message: msg);
                   }
                 }
               }
@@ -902,6 +894,8 @@ class ProfileScreen extends ConsumerWidget {
       if (authService.currentUser == null) {
         await logoutCleanup();
         if (!context.mounted) return;
+        // Alerts about the old account must not follow to Login.
+        AuraAlert.clear();
         Navigator.of(context, rootNavigator: true)
             .pushNamedAndRemoveUntil('/login', (_) => false);
       }

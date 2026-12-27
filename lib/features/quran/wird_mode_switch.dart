@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import '../../core/widgets/aura_alert.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -83,15 +84,14 @@ Future<void> changeWirdUnit(
   if (!context.mounted) return;
   switch (outcome) {
     case Placed():
-      ScaffoldMessenger.of(context)
-        ..clearSnackBars()
-        ..showSnackBar(SnackBar(
-          content: Text('wird_marker_placed'.tr().replaceAll(
-              '%d',
-              NumberFormatter.withArabicNumeralsByLanguage(
-                  page.toString(), lang))),
-          duration: const Duration(seconds: 3),
-        ));
+      AuraAlert.show(
+        context,
+        kind: AuraAlertKind.success,
+        message: 'wird_marker_placed'.tr().replaceAll(
+            '%d',
+            NumberFormatter.withArabicNumeralsByLanguage(
+                page.toString(), lang)),
+      );
     case PlaceFailed(failure: final f):
       debugPrint('⚠️ [WIRD] Marker not placed: $f');
   }

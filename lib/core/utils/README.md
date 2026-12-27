@@ -3,7 +3,7 @@
 ## System Overview
 Small stateless helpers (7 files, flat): number/date/time formatting, Hijri dates, prayer timing rules, haptics and
 image sharing. Mostly pure static functions; the exceptions are haptics (prefs + platform), `canMarkPrayer` (shows a
-SnackBar) and `captureAndShare` (files + share sheet). CLAUDE.md rules that live here: Arabic numerals go through
+alert) and `captureAndShare` (files + share sheet). CLAUDE.md rules that live here: Arabic numerals go through
 `NumberFormatter`, and prayer display names go through `getPrayerDisplayName`.
 
 ## Local Interface & Invariants
@@ -33,7 +33,7 @@ SnackBar) and `captureAndShare` (files + share sheet). CLAUDE.md rules that live
 - **Hijri**: `toHijri` is an arithmetic approximation (not Umm al-Qura); it returns `{'year': String, 'month': int, 'day': String}`.
 - **Prayer day** (`getPrayerDate`): before today's Fajr → yesterday's date; otherwise today (midnight-normalized).
 - **20-minute rule**: `isPrayerTimeReached` / `canMarkPrayer` allow marking only from adhan + 20 min. An unknown prayer
-  name or empty list returns `true`. `canMarkPrayer` shows an orange SnackBar when it blocks.
+  name or empty list returns `true`. `canMarkPrayer` shows a centered warning alert (`AuraAlert`) when it blocks.
 - **Display names**: `getPrayerDisplayName` maps `Zuhr` and `Dhuhr`; on a Friday (by today's date, `DateTime.now()`)
   either becomes Jumu'ah / الجمعة. Otherwise English returns the name unchanged.
 - **Haptics gating** (prefs `vibration_enabled` default **false**, `vibration_simplified` default **true**):
@@ -48,7 +48,7 @@ SnackBar) and `captureAndShare` (files + share sheet). CLAUDE.md rules that live
 ### Side Effects
 - SharedPreferences reads: `vibration_enabled`, `vibration_simplified`.
 - MethodChannel `flutter/vibration` (`vibrate`, from `notify()`): no Android handler found — findings F23.
-- Flutter `HapticFeedback` impacts; `ScaffoldMessenger` SnackBar (`canMarkPrayer`).
+- Flutter `HapticFeedback` impacts; `AuraAlert` (`canMarkPrayer`).
 - `captureAndShare`: temp/Documents file writes, `share_plus` share sheet, `Process.run('explorer' | 'open')`.
 
 ## Subdirectories & System Boundaries

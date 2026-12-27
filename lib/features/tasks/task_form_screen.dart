@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../core/widgets/aura_alert.dart';
+import 'package:easy_localization/easy_localization.dart' show StringTranslateExtension;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/models/task.dart';
@@ -146,16 +148,11 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
               language: language,
             );
           }
-          final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(isArabic ? 'تمت إضافة المهمة' : 'Task added'),
-              backgroundColor: Colors.green,
-              duration: const Duration(seconds: 2),
-              behavior: SnackBarBehavior.floating,
-              margin: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
-            ),
+          AuraAlert.show(
+            context,
+            kind: AuraAlertKind.success,
+            message: isArabic ? 'تمت إضافة المهمة' : 'Task added',
           );
-          Future.delayed(const Duration(seconds: 2), snackCtrl.close);
           Navigator.pop(context, true); // true = task was created
         }
       } else {
@@ -198,31 +195,24 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
           } else {
             await NotificationService.instance.cancelFocusMode(widget.task!.id);
           }
-          final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(isArabic ? 'تمت تحديث المهمة' : 'Task updated'),
-              backgroundColor: Colors.green,
-              duration: const Duration(seconds: 2),
-              behavior: SnackBarBehavior.floating,
-              margin: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
-            ),
+          AuraAlert.show(
+            context,
+            kind: AuraAlertKind.success,
+            message: isArabic ? 'تمت تحديث المهمة' : 'Task updated',
           );
-          Future.delayed(const Duration(seconds: 2), snackCtrl.close);
           Navigator.pop(context, true);
         }
       }
     } catch (e) {
       if (mounted) {
-        final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(isArabic ? 'حدث خطأ' : 'Error: $e'),
-            backgroundColor: Colors.red,
-            duration: const Duration(seconds: 3),
-            behavior: SnackBarBehavior.floating,
-            margin: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
-          ),
+        AuraAlert.show(
+          context,
+          kind: AuraAlertKind.error,
+          message: isArabic ? 'حدث خطأ' : 'Error: $e',
+          actionLabel: 'retry'.tr(),
+          isValid: () => mounted,
+          onAction: _saveTask,
         );
-        Future.delayed(const Duration(seconds: 3), snackCtrl.close);
       }
     }
   }
@@ -1764,30 +1754,23 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
       if (!deleted) throw Exception('delete failed');
 
       if (mounted) {
-        final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(isArabic ? 'تم حذف المهمة' : 'Task deleted'),
-            backgroundColor: Colors.green,
-            duration: const Duration(seconds: 2),
-            behavior: SnackBarBehavior.floating,
-            margin: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
-          ),
+        AuraAlert.show(
+          context,
+          kind: AuraAlertKind.success,
+          message: isArabic ? 'تم حذف المهمة' : 'Task deleted',
         );
-        Future.delayed(const Duration(seconds: 2), snackCtrl.close);
         Navigator.pop(context, true);
       }
     } catch (e) {
       if (mounted) {
-        final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(isArabic ? 'حدث خطأ' : 'Error: $e'),
-            backgroundColor: Colors.red,
-            duration: const Duration(seconds: 3),
-            behavior: SnackBarBehavior.floating,
-            margin: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
-          ),
+        AuraAlert.show(
+          context,
+          kind: AuraAlertKind.error,
+          message: isArabic ? 'حدث خطأ' : 'Error: $e',
+          actionLabel: 'retry'.tr(),
+          isValid: () => mounted,
+          onAction: _deleteTask,
         );
-        Future.delayed(const Duration(seconds: 3), snackCtrl.close);
       }
     }
   }

@@ -49,7 +49,8 @@ void main() {
     await tester.tap(find.text(_kDigestTitle));
     await tester.pumpAndSettle();
     expect(calls, 1);
-    expect(find.byType(AlertDialog), findsNothing);
+    // Only the result alert: no confirm step with a Cancel.
+    expect(find.text('cancel'), findsNothing);
   });
 
   testWidgets('without a digest function the item is not shown',

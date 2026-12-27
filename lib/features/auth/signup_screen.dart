@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/widgets/aura_alert.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -94,19 +95,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     final clean = message.startsWith('Exception: ')
         ? message.substring('Exception: '.length)
         : message;
-    final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(clean),
-        backgroundColor: AppConstants.error,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
-        ),
-        duration: const Duration(seconds: 3),
-        margin: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
-      ),
-    );
-    Future.delayed(const Duration(seconds: 3), snackCtrl.close);
+    AuraAlert.show(context, kind: AuraAlertKind.error, message: clean);
   }
 
   @override

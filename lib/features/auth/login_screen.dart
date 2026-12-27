@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/widgets/aura_alert.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -156,15 +157,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     .read(authStateNotifierProvider.notifier)
                     .sendPasswordResetEmail(email);
                 if (mounted) {
-                  final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                    content: Text('auth_reset_sent'.tr(args: [email])),
-                    backgroundColor: Colors.green,
-                    behavior: SnackBarBehavior.floating,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    duration: const Duration(seconds: 3),
-                    margin: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
-                  ));
-                  Future.delayed(const Duration(seconds: 3), snackCtrl.close);
+                  AuraAlert.show(
+                    context,
+                    kind: AuraAlertKind.success,
+                    message: 'auth_reset_sent'.tr(args: [email]),
+                  );
                 }
               } catch (e) {
                 if (mounted) _showErrorSnackBar(e.toString());
@@ -181,19 +178,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final clean = message.startsWith('Exception: ')
         ? message.substring('Exception: '.length)
         : message;
-    final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(clean),
-        backgroundColor: AppConstants.error,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppConstants.radiusMedium),
-        ),
-        duration: const Duration(seconds: 3),
-        margin: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
-      ),
-    );
-    Future.delayed(const Duration(seconds: 3), snackCtrl.close);
+    AuraAlert.show(context, kind: AuraAlertKind.error, message: clean);
   }
 
   @override

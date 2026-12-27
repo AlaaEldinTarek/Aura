@@ -47,18 +47,18 @@ void main() {
   );
 
   test(
-    'T3: _showUntrackedPrayersSheet sets the flag before showModalBottomSheet '
+    'T3: _showUntrackedPrayersSheet sets the flag before AuraAlert.dialog '
     'and clears it in whenComplete',
     () {
       final b = body(src(),
           'void _showUntrackedPrayersSheet(List<PrayerTime> untrackedPrayers)');
       final set = b.indexOf('_untrackedSheetOpen = true;');
-      final show = b.indexOf('showModalBottomSheet(');
+      final show = b.indexOf('AuraAlert.dialog<void>(');
       expect(set, isNot(-1), reason: 'flag must be set');
       expect(set, lessThan(show), reason: 'flag must be set before showing');
       expect(b, contains('.whenComplete(() {'));
       expect(b, contains('_untrackedSheetOpen = false;'),
-          reason: 'flag must be cleared when the sheet closes');
+          reason: 'flag must be cleared when the dialog closes');
     },
   );
 }

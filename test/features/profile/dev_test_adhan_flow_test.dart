@@ -30,7 +30,7 @@ void main() {
     expect(fired, isEmpty);
   });
 
-  testWidgets('Fire calls fireTestAdhan once with Zuhr and shows the snackbar',
+  testWidgets('Fire calls fireTestAdhan once with Zuhr and shows the result alert',
       (tester) async {
     final fired = <String>[];
     await pumpTile(tester, fire: (n) async => fired.add(n));
@@ -38,7 +38,7 @@ void main() {
     await tester.tap(find.text('dev_test_adhan_fire'));
     await tester.pumpAndSettle();
     expect(fired, ['Zuhr']);
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('dev_test_adhan_dialog_title'), findsNothing);
     expect(find.text('dev_test_adhan_scheduled'), findsOneWidget);
   });
 }

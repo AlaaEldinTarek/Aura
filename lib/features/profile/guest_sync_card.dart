@@ -6,6 +6,7 @@ import '../../core/providers/guest_migration_provider.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/number_formatter.dart';
 import '../../core/widgets/aura_button.dart';
+import '../../core/widgets/aura_alert.dart';
 import '../main/guest_sync_prompt.dart';
 
 /// Profile → "Sync tasks": shown while the signed-in account can still sync
@@ -73,17 +74,17 @@ class GuestSyncCard extends ConsumerWidget {
             const SizedBox(height: 12),
             AuraButton(
               label: 'guest_sync_profile_btn'.tr(),
-              onPressed: () async {
+              onPressed: () {
                 final offer = migration.offer;
                 if (offer == null) return;
+                final notifier = ref.read(guestMigrationProvider.notifier);
                 // The card may be gone by the time the upload finishes.
-                final messenger = ScaffoldMessenger.of(context);
-                final done = await ref
-                    .read(guestMigrationProvider.notifier)
-                    .accept(offer);
-                if (done != null && messenger.mounted) {
-                  showGuestSyncResult(messenger, done);
-                }
+                syncGuestTasks(
+                  AuraAlert.hostOf(context),
+                  offer: offer,
+                  accept: notifier.accept,
+                  isCurrent: () => notifier.isLive(offer.account.uid),
+                );
               },
               expanded: true,
               verticalPadding: 10,

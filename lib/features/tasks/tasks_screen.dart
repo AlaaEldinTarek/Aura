@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../core/widgets/aura_alert.dart';
 import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
@@ -1659,17 +1660,13 @@ class _TasksScreenState extends ConsumerState<TasksScreen> with WidgetsBindingOb
     final isArabic = language == 'ar';
     final granted = await NotificationService.instance.canDrawOverlays();
     if (!granted && mounted) {
-      final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(isArabic ? 'يرجى منح إذن العرض فوق التطبيقات' : 'Please grant overlay permission'),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 4),
-        margin: const EdgeInsets.only(bottom: 82, left: 16, right: 16),
-        action: SnackBarAction(
-          label: isArabic ? 'منح' : 'Grant',
-          onPressed: () => NotificationService.instance.requestOverlayPermission(),
-        ),
-      ));
-      Future.delayed(const Duration(seconds: 4), snackCtrl.close);
+      AuraAlert.show(
+        context,
+        kind: AuraAlertKind.warning,
+        message: isArabic ? 'يرجى منح إذن العرض فوق التطبيقات' : 'Please grant overlay permission',
+        actionLabel: isArabic ? 'منح' : 'Grant',
+        onAction: () => NotificationService.instance.requestOverlayPermission(),
+      );
       return;
     }
     await NotificationService.instance.startFocusService(
@@ -1873,16 +1870,11 @@ class _TasksScreenState extends ConsumerState<TasksScreen> with WidgetsBindingOb
       ref.invalidate(allTasksProvider);
       ref.invalidate(taskStatisticsProvider);
       if (mounted) {
-        final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(isArabic ? 'تم نسخ المهمة' : 'Task duplicated'),
-            backgroundColor: Colors.green,
-            duration: const Duration(seconds: 2),
-            behavior: SnackBarBehavior.floating,
-            margin: const EdgeInsets.only(bottom: 82, left: 16, right: 16),
-          ),
+        AuraAlert.show(
+          context,
+          kind: AuraAlertKind.success,
+          message: isArabic ? 'تم نسخ المهمة' : 'Task duplicated',
         );
-        Future.delayed(const Duration(seconds: 2), snackCtrl.close);
       }
     } catch (e) {
       debugPrint('Error duplicating task: $e');
@@ -1965,18 +1957,11 @@ class _TasksScreenState extends ConsumerState<TasksScreen> with WidgetsBindingOb
     ref.invalidate(taskStatisticsProvider);
 
     if (mounted) {
-      ScaffoldMessenger.of(context).clearSnackBars();
-      final snackCtrl1 = ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(
-          isArabic ? 'تم إتمام ${NumberFormatter.withArabicNumerals('$completed')} مهام' : '$completed tasks completed',
-          style: AppTypography.bodyM.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
-        ),
-        backgroundColor: Colors.green,
-        duration: const Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.only(bottom: 82, left: 16, right: 16),
-      ));
-      Future.delayed(const Duration(seconds: 2), snackCtrl1.close);
+      AuraAlert.show(
+        context,
+        kind: AuraAlertKind.success,
+        message: isArabic ? 'تم إتمام ${NumberFormatter.withArabicNumerals('$completed')} مهام' : '$completed tasks completed',
+      );
     }
   }
 
@@ -2005,18 +1990,11 @@ class _TasksScreenState extends ConsumerState<TasksScreen> with WidgetsBindingOb
     ref.invalidate(taskStatisticsProvider);
 
     if (mounted) {
-      ScaffoldMessenger.of(context).clearSnackBars();
-      final snackCtrl2 = ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(
-          isArabic ? 'تم حذف ${NumberFormatter.withArabicNumerals('$deleted')} مهام' : '$deleted tasks deleted',
-          style: AppTypography.bodyM.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
-        ),
-        backgroundColor: Colors.green,
-        duration: const Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.only(bottom: 82, left: 16, right: 16),
-      ));
-      Future.delayed(const Duration(seconds: 2), snackCtrl2.close);
+      AuraAlert.show(
+        context,
+        kind: AuraAlertKind.success,
+        message: isArabic ? 'تم حذف ${NumberFormatter.withArabicNumerals('$deleted')} مهام' : '$deleted tasks deleted',
+      );
     }
   }
 
@@ -2062,18 +2040,11 @@ class _TasksScreenState extends ConsumerState<TasksScreen> with WidgetsBindingOb
     ref.invalidate(taskStatisticsProvider);
 
     if (mounted) {
-      ScaffoldMessenger.of(context).clearSnackBars();
-      final snackCtrl3 = ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(
-          isArabic ? 'تم حذف ${NumberFormatter.withArabicNumerals('$deleted')} مهام' : '$deleted tasks cleared',
-          style: AppTypography.bodyM.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
-        ),
-        backgroundColor: Colors.green,
-        duration: const Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.only(bottom: 82, left: 16, right: 16),
-      ));
-      Future.delayed(const Duration(seconds: 2), snackCtrl3.close);
+      AuraAlert.show(
+        context,
+        kind: AuraAlertKind.success,
+        message: isArabic ? 'تم حذف ${NumberFormatter.withArabicNumerals('$deleted')} مهام' : '$deleted tasks cleared',
+      );
     }
   }
 
@@ -2296,40 +2267,30 @@ class _TasksScreenState extends ConsumerState<TasksScreen> with WidgetsBindingOb
       );
 
       if (mounted) {
-        final messenger = ScaffoldMessenger.of(context);
-        messenger.clearSnackBars();
-        final controller = messenger.showSnackBar(SnackBar(
-          content: Text(
-            isArabic ? 'تم حذف المهمة' : 'Task deleted',
-            style: AppTypography.bodyM.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
-          ),
-          backgroundColor: Colors.black87,
-          duration: const Duration(seconds: 3),
-          behavior: SnackBarBehavior.floating,
-          margin: const EdgeInsets.only(bottom: 82, left: 16, right: 16),
-          action: SnackBarAction(
-            label: isArabic ? 'تراجع' : 'Undo',
-            textColor: Colors.white,
-            onPressed: () async {
-              try {
-                await TaskService.instance.addTask(
-                  userId: userId,
-                  title: task.title,
-                  description: task.description,
-                  priority: task.priority,
-                  category: task.category,
-                  dueDate: task.dueDate,
-                  tags: task.tags,
-                );
-                ref.invalidate(allTasksProvider);
-                ref.invalidate(taskStatisticsProvider);
-              } catch (e) {
-                debugPrint('Error restoring task: $e');
-              }
-            },
-          ),
-        ));
-        Future.delayed(const Duration(seconds: 3), controller.close);
+        AuraAlert.show(
+          context,
+          message: isArabic ? 'تم حذف المهمة' : 'Task deleted',
+          actionLabel: isArabic ? 'تراجع' : 'Undo',
+          // Undo restores into the account the task was deleted from.
+          isValid: () => mounted && ref.read(currentUserIdProvider) == userId,
+          onAction: () async {
+            try {
+              await TaskService.instance.addTask(
+                userId: userId,
+                title: task.title,
+                description: task.description,
+                priority: task.priority,
+                category: task.category,
+                dueDate: task.dueDate,
+                tags: task.tags,
+              );
+              ref.invalidate(allTasksProvider);
+              ref.invalidate(taskStatisticsProvider);
+            } catch (e) {
+              debugPrint('Error restoring task: $e');
+            }
+          },
+        );
       }
 
       ref.invalidate(allTasksProvider);
@@ -2392,16 +2353,11 @@ class _TasksScreenState extends ConsumerState<TasksScreen> with WidgetsBindingOb
     ref.invalidate(taskStatisticsProvider);
 
     if (mounted) {
-      final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(isArabic ? 'تمت إضافة المهمة' : 'Task added'),
-          backgroundColor: Colors.green,
-          duration: const Duration(seconds: 2),
-          behavior: SnackBarBehavior.floating,
-          margin: const EdgeInsets.only(bottom: 82, left: 16, right: 16),
-        ),
+      AuraAlert.show(
+        context,
+        kind: AuraAlertKind.success,
+        message: isArabic ? 'تمت إضافة المهمة' : 'Task added',
       );
-      Future.delayed(const Duration(seconds: 2), snackCtrl.close);
     }
   }
 }

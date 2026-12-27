@@ -16,7 +16,8 @@ Behavior-preserving rule: no UI or logic change without an approved spec.
 ### Interface
 | File | Public symbols / entry points |
 | --- | --- |
-| `main_wrapper_screen.dart` | `MainWrapperScreen({int initialIndex = 0})`; `desktopSidebarVisibleProvider` (`StateProvider<bool>`, set by `quran_reader_screen.dart`). Private: `_DesktopShell` (+ `_generateDesktopRoute`), `_DesktopSidebar`, `_AchievementToast` (scale from `desktopTextScale`, `core/utils/window_size.dart`) |
+| `main_wrapper_screen.dart` | `MainWrapperScreen({int initialIndex = 0})`; `desktopSidebarVisibleProvider` (`StateProvider<bool>`, set by `quran_reader_screen.dart`). Private: `_DesktopShell` (+ `_generateDesktopRoute`), `_DesktopSidebar` (scale from `desktopTextScale`, `core/utils/window_size.dart`) |
+| `untracked_prayers_dialog.dart` | `UntrackedPrayersDialog(prayers, onRecord, onAllDone)`: centered card per unrecorded prayer with On time / Late / Missed, progress bar, pinned Later |
 | `desktop_shell_layout.dart` | `kCompactSidebarBelow` (800), `useCompactSidebar(windowWidth)`, `DesktopShellLayout` (sidebar/content layout of `_DesktopShell`; owns only the in-memory overlay-open flag) |
 
 - **MethodChannel `com.aura.hala/navigation`** — Dart → native: `setCurrentRoute {route: '/home' | '/tab/<i>'}` on
@@ -71,7 +72,7 @@ Behavior-preserving rule: no UI or logic change without an approved spec.
 - **Desktop popups**: removed (F18). The desktop popup queue, the window-resizing toast and the `notificationStream`
   that fed them never ran; desktop reminders, adhan and tasks are Windows toasts from `DesktopNotificationService`.
 - **Localization**: the guest-sync dialog, `press_again_to_exit` and the sidebar labels use `.tr()`. The
-  pickers and untracked sheet use inline `isArabic ? '…' : '…'`, with a local `_toArabicNumerals`.
+  pickers and untracked dialog use inline `isArabic ? '…' : '…'`, with a local `_toArabicNumerals`.
 
 ### Side Effects
 - Services: `TaskService` (`toggleTaskCompletion`, `rescheduleAllTaskReminders`); `PrayerAlarmService`

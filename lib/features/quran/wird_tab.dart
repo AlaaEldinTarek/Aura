@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/widgets/aura_alert.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:aura_app/core/constants/app_constants.dart';
@@ -327,15 +328,14 @@ class _WirdContentViewState extends ConsumerState<_WirdContentView> {
     if (!mounted) return;
     switch (outcome) {
       case Placed():
-        ScaffoldMessenger.of(context)
-          ..clearSnackBars()
-          ..showSnackBar(SnackBar(
-            content: Text('wird_marker_placed'.tr().replaceAll(
-                '%d',
-                NumberFormatter.withArabicNumeralsByLanguage(
-                    page.toString(), widget.lang))),
-            duration: const Duration(seconds: 3),
-          ));
+        AuraAlert.show(
+          context,
+          kind: AuraAlertKind.success,
+          message: 'wird_marker_placed'.tr().replaceAll(
+              '%d',
+              NumberFormatter.withArabicNumeralsByLanguage(
+                  page.toString(), widget.lang)),
+        );
       case PlaceFailed(failure: final f):
         debugPrint('⚠️ [WIRD] Marker not placed: $f');
     }

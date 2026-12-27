@@ -27,7 +27,8 @@ void main() {
     await tester.tap(find.text(_kPostCheckTitle));
     await tester.pumpAndSettle();
     expect(calls, 1);
-    expect(find.byType(AlertDialog), findsNothing);
+    // Only the result alert: no confirm step with a Cancel.
+    expect(find.text('cancel'), findsNothing);
   });
 
   testWidgets('without a post-check function the item is not shown',

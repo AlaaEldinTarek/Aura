@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../widgets/aura_alert.dart';
+import 'package:easy_localization/easy_localization.dart' show StringTranslateExtension;
 import '../models/prayer_time.dart';
 import 'number_formatter.dart';
 
@@ -27,7 +29,7 @@ bool isPrayerTimeReached(String prayerName, List<PrayerTime> prayerTimes) {
 }
 
 /// Checks the 20-minute rule: user can only mark a prayer 20 minutes after adhan.
-/// Returns true if allowed, false if denied (and shows a snackbar).
+/// Returns true if allowed, false if denied (and shows an alert).
 bool canMarkPrayer({
   required BuildContext context,
   required String prayerName,
@@ -43,20 +45,14 @@ bool canMarkPrayer({
       final remaining = earliestMark.difference(now);
       final minutesLeft = remaining.inMinutes + 1;
       final minutesStr = NumberFormatter.withArabicNumeralsByLanguage('$minutesLeft', isArabic ? 'ar' : 'en');
-      final snackCtrl = ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            isArabic
-                ? 'يمكنك تسجيل $prayerName بعد $minutesStr دقيقة من وقت الأذان'
-                : 'You can mark $prayerName in $minutesLeft minutes (20 min after adhan)',
-          ),
-          duration: const Duration(seconds: 3),
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: Colors.orange,
-          margin: const EdgeInsets.only(bottom: 82, left: 16, right: 16),
-        ),
+      AuraAlert.show(
+        context,
+        kind: AuraAlertKind.warning,
+        message: isArabic
+            ? 'يمكنك تسجيل $prayerName بعد $minutesStr دقيقة من وقت الأذان'
+            : 'You can mark $prayerName in $minutesLeft minutes (20 min after adhan)',
+        dismissLabel: 'got_it'.tr(),
       );
-      Future.delayed(const Duration(seconds: 3), snackCtrl.close);
       return false;
     }
   }
