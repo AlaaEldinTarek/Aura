@@ -1,7 +1,7 @@
 # Feature: delete account and privacy policy
 
 - **Status:** The owner delegated the decisions and the work on 2026-12-30 ("do what you see as right"): p1 and p2 with
-  the recommended options. Implemented on `feature/account-deletion`; device checks D1-D5 NOT run
+  the recommended options. Implemented on `feature/account-deletion`; device results are below
 - **Date:** 2026-12-30
 - **Level:** C for the code; this document is level A
 - **Target:** 1.2.2+63, on closed testing before the production application
@@ -127,6 +127,17 @@ Only with a **new test account**, never the owner's.
 | D3 | Airplane mode: error, account and data still there |
 | D4 | After deletion: Login screen, empty widgets, no Aura alarms; signing up again with the same email starts empty |
 | D5 | The policy opens, signed in and as a guest |
+
+### Results 2026-12-30 (run by Claude over adb, release APK, nova 5T, temporary phone user, test account)
+
+| Check | Result |
+| --- | --- |
+| D1, email account | PASS: 456 documents in all five subcollections and `users/{uid}` before, 0 after (read through the Firestore API); signing in again is refused and the user no longer exists |
+| Wrong password | PASS: message shown, all documents still there |
+| D2, Google account | NOT run: needs a Google test account |
+| D3, airplane mode | NOT run on a device; T3 covers it with a fake |
+| D4 | Login screen shown: PASS. Widgets, alarms and signing up again: NOT checked. The success message was not seen in the screenshots |
+| D5 | Guest: the tile opens the browser. The page itself was not seen on the phone (Chrome's first-run screen); it is live on the web |
 
 ## Known limits
 
