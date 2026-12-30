@@ -72,6 +72,32 @@ void main() {
   });
 
   for (final language in ['en', 'ar']) {
+    test('the privacy policy and deletion texts exist in $language.json', () {
+      final texts = jsonDecode(
+        File('assets/translations/$language.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      for (final key in [
+        'privacy_policy_title',
+        for (final part in [
+          'title',
+          'subtitle',
+          'body',
+          'password',
+          'confirm',
+          'google',
+          'progress',
+          'done',
+          'failed',
+          'confirm_failed',
+          'wrong_password',
+          'wrong_user',
+        ])
+          'delete_account_$part',
+      ]) {
+        expect(texts[key], isA<String>(), reason: key);
+      }
+    });
+
     test('T4: every text exists in $language.json', () {
       final texts = jsonDecode(
         File('assets/translations/$language.json').readAsStringSync(),

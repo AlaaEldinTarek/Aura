@@ -21,6 +21,7 @@ import '../../core/models/prayer_record.dart';
 import '../../core/providers/task_provider.dart';
 import 'guest_sync_card.dart';
 import 'support_aura_section.dart';
+import 'delete_account_dialog.dart';
 
 import 'dart:io' show Platform;
 import 'package:package_info_plus/package_info_plus.dart';
@@ -153,9 +154,11 @@ class ProfileScreen extends ConsumerWidget {
             if (SupportAuraSection.isAvailable) ...[
               SizedBox(height: ts.scale(AppConstants.paddingLarge)),
               const SupportAuraSection(),
-              // Bottom padding for nav bar
-              SizedBox(height: ts.scale(100.0)),
             ],
+            SizedBox(height: ts.scale(AppConstants.paddingLarge)),
+            const SettingsCard(children: [PrivacyPolicyTile()]),
+            // Bottom padding for nav bar
+            SizedBox(height: ts.scale(100.0)),
           ],
         ),
         ),
@@ -234,6 +237,13 @@ class ProfileScreen extends ConsumerWidget {
                   subtitle: 'profile_change_password_subtitle'.tr(),
                   trailing: Icon(Icons.chevron_right, size: 20, color: isDark ? Colors.white60 : Colors.black54),
                   onTap: () => _showChangePasswordDialog(context, ref, isArabic),
+                ),
+                SettingTile(
+                  icon: Icons.delete_forever_outlined,
+                  iconColor: AppConstants.error,
+                  title: 'delete_account_title'.tr(),
+                  subtitle: 'delete_account_subtitle'.tr(),
+                  onTap: () => showDeleteAccount(context),
                 ),
               ],
             ),
@@ -378,6 +388,7 @@ class ProfileScreen extends ConsumerWidget {
                   title: 'profile_developer_title'.tr(),
                   subtitle: 'Aura Team',
                 ),
+                const PrivacyPolicyTile(),
               ],
             ),
             SizedBox(height: gapL),

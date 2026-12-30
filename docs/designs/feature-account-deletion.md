@@ -1,6 +1,7 @@
 # Feature: delete account and privacy policy
 
-- **Status:** Draft, waiting for the owner's decisions and "approve phase account-delete-p1"
+- **Status:** The owner delegated the decisions and the work on 2026-12-30 ("do what you see as right"): p1 and p2 with
+  the recommended options. Implemented on `feature/account-deletion`; device checks D1-D5 NOT run
 - **Date:** 2026-12-30
 - **Level:** C for the code; this document is level A
 - **Target:** 1.2.2+63, on closed testing before the production application
@@ -17,7 +18,13 @@ Google Play is understood to require an in-app way to delete an account, a web l
 policy in the store listing and inside the app. This is from general knowledge: the policy pages could not be read in full
 on 2026-12-30, so the wording must be checked in Play Console before the production application.
 
-UNKNOWN: whether Play Console already holds a privacy policy URL and a deletion URL (Policy → App content).
+Found after the draft: a policy has been public since May 2026 at
+`https://alaaeldintarek.github.io/aura-adhans/privacy_policy.html` (repo `aura-adhans`). It promised "Profile → Delete
+Account", which did not exist, and differed from the code: coordinates sent to OpenStreetMap were not mentioned, Quran
+bookmarks were said to be in the cloud, advertising identifiers were said not to be collected (the merged manifest has
+`AD_ID` from Firebase Analytics), and the silent mode was said to be off by default (it is on).
+
+UNKNOWN: which URLs Play Console holds (Policy → App content).
 
 ## What Aura stores (VERIFIED in code; also the source for the policy text)
 
@@ -59,44 +66,28 @@ browser.
 
 ### Web pages
 
-Two static pages in Arabic and English: the privacy policy, and how to delete an account (in the app, or by email for
-people who no longer have it).
+The existing page is rewritten in Arabic and English to match the code, at the same address. Its section
+`#delete-account` tells how to delete an account in the app, or by email without it; that address is the web link for
+Play Console.
 
-## Decisions for the owner
+## Decisions (2026-12-30, delegated by the owner)
 
-1. **Policy page:** does Play Console already have a privacy policy URL? If yes, keep it and check it against the table
-   above. If no, publish the two pages with Firebase Hosting in the existing project `com-aura-hala` (recommended; the
-   Firebase CLI is installed and no page is published there today).
-2. **Contact email** shown to the public on both pages. Which address?
-3. **Data on the phone after deletion:** remove personal data and keep device settings such as language, theme and
-   calculation method (recommended), or reset the app completely?
-4. **Unassigned guest tasks** on the same phone, made before signing in: keep them (recommended: they were never part of
-   the account), or delete them too?
+1. **Policy page:** keep the existing address and correct the text. No Firebase Hosting.
+2. **Contact email:** the one already public on that page.
+3. **Data on the phone after deletion:** personal data goes; device settings (language, theme, calculation method,
+   location) stay.
+4. **Guest data** made without an account (unassigned guest tasks, guest prayer records) stays.
 
-## Texts (draft)
+## Texts
 
-| Key | English | Arabic |
-| --- | --- | --- |
-| `delete_account_title` | Delete account | حذف الحساب |
-| `delete_account_subtitle` | Permanently delete your account and data | احذف حسابك وبياناتك نهائيًا |
-| `delete_account_body` | This deletes your account, tasks, prayer records, Wird, dhikr and achievements from our servers and this device. It cannot be undone. | سيُحذف حسابك ومهامك وسجل صلواتك ووردك وأذكارك وإنجازاتك من خوادمنا ومن هذا الجهاز. لا يمكن التراجع عن ذلك. |
-| `delete_account_password` | Enter your password to confirm | أدخل كلمة المرور للتأكيد |
-| `delete_account_google` | Confirm with Google | أكّد باستخدام Google |
-| `delete_account_confirm` | Delete permanently | حذف نهائي |
-| `delete_account_progress` | Deleting your data… | جارٍ حذف بياناتك… |
-| `delete_account_done` | Your account was deleted. | تم حذف حسابك. |
-| `delete_account_failed` | Deletion did not finish. Check your connection and try again. | لم يكتمل الحذف. تحقق من الاتصال وحاول مرة أخرى. |
-| `delete_account_wrong_user` | Choose the same Google account you signed in with. | اختر حساب Google نفسه الذي سجّلت به الدخول. |
-| `privacy_policy_title` | Privacy policy | سياسة الخصوصية |
+`delete_account_*` and `privacy_policy_title` in `en.json` and `ar.json`.
 
 ## Phases
 
-| Phase | Work | Approval |
-| --- | --- | --- |
-| P1 | Deletion, the policy tile, tests | "approve phase account-delete-p1" and decisions 1 to 4 |
-| P2 | The two web pages, reviewed by the owner before they are published | "approve phase account-delete-p2" |
-
-P1 needs the final policy URL, so it ships after P2 or after decision 1 gives an existing URL.
+| Phase | Work |
+| --- | --- |
+| P1 | Deletion, the policy tile, tests |
+| P2 | The corrected web page |
 
 ## Files (P1)
 
@@ -152,4 +143,6 @@ Revert the PR. Accounts already deleted cannot be restored.
 
 - What happens to local data on a normal logout (F59 decision stays as it is).
 - The Data safety form is filled in by the owner in Play Console. It should match the table above, including location
-  shared with OpenStreetMap.
+  shared with OpenStreetMap and the advertising ID.
+- `READ_MEDIA_AUDIO` is in the manifest, but no code that uses it was found. Removing it needs its own check.
+- Removing `AD_ID` from the app, if the owner does not want it collected.
