@@ -1,7 +1,7 @@
 # Core Services Blueprint
 
 ## System Overview
-Business logic and platform I/O (36 files, flat). Almost every service is a singleton (`XService.instance`, private
+Business logic and platform I/O (flat). Almost every service is a singleton (`XService.instance`, private
 ctor); `PrayerTimesService` is constructed, and `QuranService`, `QuranSvgService`, `QuranBookmarkService`,
 `PlatformChannelService`, `WindowsStartupService`, `IslamicEventsService` are static-only. Riverpod wrappers live in
 [`../providers/README.md`](../providers/README.md). Cross-folder feature flows: `.project-docs/modules/*.md`.
@@ -52,6 +52,7 @@ Native names used here are contracts: [method-channels](/.project-docs/contracts
 | `islamic_events_service.dart` | `IslamicEventsService.getUpcomingEvents` |
 | `analytics_service.dart` | `AnalyticsService`: Firebase Analytics events |
 | `rating_service.dart` | `RatingService.maybeRequest` (in-app review) |
+| `app_support_service.dart` | `AppSupportService`: `shareApp` (share sheet with the Play link), `openStorePage`; both return false on failure |
 | `firebase_options.dart` | `DefaultFirebaseOptions.currentPlatform` (generated config; do not edit) |
 | `google_oauth_config.dart` / `.template.dart` | desktop OAuth client constants (real file is git-ignored; copy the template) |
 

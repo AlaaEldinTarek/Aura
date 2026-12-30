@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/providers/preferences_provider.dart';
 import '../../core/providers/prayer_times_provider.dart';
+import '../../core/services/app_support_service.dart';
 import '../../core/services/shared_preferences_service.dart';
 import '../../core/services/notification_service.dart';
 import '../../core/services/prayer_alarm_service.dart';
@@ -14,6 +15,7 @@ import '../../core/services/platform_channel_service.dart';
 import '../../core/services/windows_startup_service.dart';
 import '../../core/utils/number_formatter.dart';
 import '../../core/widgets/auto_launch_dialog.dart';
+import '../../core/widgets/aura_alert.dart';
 import '../../core/widgets/permission_dialog.dart';
 import '../../core/widgets/setting_tile.dart';
 import '../../core/utils/app_language.dart';
@@ -339,9 +341,46 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                     ]),
                   ],
+
+                  // ── Support Aura ────────────────────────────────────────
+                  if (!kIsWeb && Platform.isAndroid) ...[
+                    SettingsSectionHeader(
+                      icon: Icons.favorite_outline,
+                      title: 'settings_section_support'.tr(),
+                    ),
+                    SettingsCard(children: [
+                      SettingTile(
+                        icon: Icons.share_outlined,
+                        iconColor: Colors.blue,
+                        title: 'settings_share_title'.tr(),
+                        subtitle: 'settings_share_subtitle'.tr(),
+                        onTap: () => _openSupport(AppSupportService.instance
+                            .shareApp('settings_share_message'.tr())),
+                      ),
+                      SettingTile(
+                        icon: Icons.star_outline,
+                        iconColor: const Color(0xFFD4A017),
+                        title: 'settings_rate_title'.tr(),
+                        subtitle: 'settings_rate_subtitle'.tr(),
+                        onTap: () => _openSupport(
+                            AppSupportService.instance.openStorePage()),
+                      ),
+                    ]),
+                  ],
                 ],
               ),
             ),
+    );
+  }
+
+  /// Tells the user when the share sheet or the store page did not open.
+  Future<void> _openSupport(Future<bool> opening) async {
+    final opened = await opening;
+    if (opened || !mounted) return;
+    await AuraAlert.show(
+      context,
+      message: 'settings_support_error'.tr(),
+      kind: AuraAlertKind.error,
     );
   }
 
