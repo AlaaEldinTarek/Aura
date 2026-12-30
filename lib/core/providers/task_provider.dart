@@ -59,11 +59,20 @@ final taskWidgetSyncProvider = Provider.autoDispose<void>((ref) {
   });
 });
 
-/// Task statistics provider
-final taskStatisticsProvider = FutureProvider.autoDispose<TaskStatistics>((ref) async {
+/// Task statistics, counted from the list [allTasksProvider] already loaded
+/// instead of reading it again (F47g). The last numbers stay on screen while
+/// the list reloads.
+final taskStatisticsProvider = Provider.autoDispose<AsyncValue<TaskStatistics>>((ref) {
   final service = ref.watch(taskServiceProvider);
   final userId = ref.watch(currentUserIdProvider);
-  return service.getStatistics(userId: userId);
+  final tasks = ref.watch(allTasksProvider);
+  if (tasks.hasError && !tasks.hasValue) {
+    return AsyncValue.data(TaskStatistics.empty());
+  }
+  return tasks.whenData((list) => userId == 'guest_user'
+      ? service.guestStatistics
+      : TaskStatistics.fromTasks(
+          list.take(TaskService.statisticsLimit).toList()));
 });
 
 /// Filtered tasks provider - for specific views

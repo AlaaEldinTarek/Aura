@@ -11,6 +11,7 @@ import 'dart:io' show Platform;
 import '../../core/widgets/bottom_nav_bar.dart';
 import '../../core/utils/haptic_feedback.dart' as app_haptic;
 import '../../core/utils/window_size.dart';
+import '../../core/utils/desktop_refresh.dart';
 import 'desktop_shell_layout.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/providers/preferences_provider.dart';
@@ -128,11 +129,12 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
 
     // Cross-device prayer-status sync.
     if (_isDesktop) {
-      // Desktop: snapshots() is unreliable on Windows, so poll every 30s.
+      // Desktop: snapshots() is unreliable on Windows, so poll while the window
+      // is visible (F47g). Gaining focus reloads too (resumed, above).
       // forceRefresh bypasses the tracking-service cache so a prayer marked on
       // another device (phone ↔ desktop) is actually re-fetched from Firestore.
-      _prayerSyncTimer = Timer.periodic(const Duration(seconds: 30), (_) {
-        if (mounted) {
+      _prayerSyncTimer = Timer.periodic(kDesktopRefreshInterval, (_) {
+        if (mounted && isAppVisible()) {
           final timerPrayerTimes =
               ref.read(prayerTimesProvider).prayerTimes;
           final timerFajrTime =

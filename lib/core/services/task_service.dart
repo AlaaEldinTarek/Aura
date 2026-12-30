@@ -9,6 +9,7 @@ import '../models/prayer_record.dart' show getCurrentUserId;
 import 'notification_service.dart';
 import 'desktop_notification_service.dart';
 import 'achievement_service.dart';
+import '../utils/desktop_refresh.dart';
 import '../utils/firestore_read_log.dart';
 import 'guest_task_store.dart';
 
@@ -225,8 +226,9 @@ class TaskService {
     if (completedFilter != null) query = query.where('isCompleted', isEqualTo: completedFilter);
 
     // Firestore snapshots() crashes on Windows (plugin sends callbacks on non-platform thread).
-    // Self-refreshing poll on desktop: fetch immediately, then re-fetch every 15s so
-    // edits made on another device (phone ↔ desktop) appear without a manual refresh.
+    // Self-refreshing poll on desktop: fetch immediately, then re-fetch every few
+    // minutes while the window is visible (F47g), so edits made on another device
+    // (phone ↔ desktop) appear without a manual refresh. Gaining focus also re-fetches.
     // The stream stays alive and just emits new data — no provider reload / UI flicker.
     Stream<List<Task>> withPending(Stream<List<Task>> remote) =>
         overlayPendingTasks(
@@ -252,19 +254,53 @@ class TaskService {
 
       return withPending(Stream.fromFuture(query.get()).asyncExpand((first) async* {
         yield mapSnapshot(first);
-        yield* Stream.periodic(const Duration(seconds: 15))
+        yield* desktopRefreshTicks()
             .asyncMap((_) => query.get())
             .map(mapSnapshot);
       }));
     }
 
-    return withPending(query.snapshots().map((snapshot) {
-      final tasks = snapshot.docs.map((doc) => Task.fromFirestore(doc)).toList();
-      for (final task in tasks) {
-        _taskCache[task.id] = task;
-      }
-      return tasks;
-    }));
+    final isFullList = priorityFilter == null &&
+        categoryFilter == null &&
+        completedFilter == null &&
+        limit >= statisticsLimit;
+    return withPending(_whileListening(
+      query.snapshots().map((snapshot) {
+        final tasks = snapshot.docs.map((doc) => Task.fromFirestore(doc)).toList();
+        for (final task in tasks) {
+          _taskCache[task.id] = task;
+        }
+        if (isFullList && (tasks.isNotEmpty || !snapshot.metadata.isFromCache)) {
+          _liveListUid = userId;
+        }
+        return tasks;
+      }),
+      onCancel: () {
+        if (isFullList) _liveListUid = null;
+      },
+    ));
+  }
+
+  /// Statistics use the newest tasks only.
+  static const int statisticsLimit = 100;
+
+  /// Set while a listener keeps this account's newest tasks current on the
+  /// device. Statistics then read the device copy, which costs nothing (F47g).
+  String? _liveListUid;
+
+  static Stream<T> _whileListening<T>(Stream<T> source,
+      {required void Function() onCancel}) {
+    late final StreamController<T> controller;
+    StreamSubscription<T>? sub;
+    controller = StreamController<T>(
+      onListen: () => sub = source.listen(controller.add,
+          onError: controller.addError, onDone: controller.close),
+      onCancel: () {
+        onCancel();
+        return sub?.cancel();
+      },
+    );
+    return controller.stream;
   }
 
   Future<List<Task>> getTasksOnce({required String userId, int limit = _pageSize}) async {
@@ -272,6 +308,7 @@ class TaskService {
       await _initLocalTasks();
       return List.from(_localTasks.take(limit));
     }
+    final onDevice = _liveListUid == userId && limit <= statisticsLimit;
     try {
       final snapshot = await _firestore
           .collection('users')
@@ -279,8 +316,9 @@ class TaskService {
           .collection('tasks')
           .orderBy('createdAt', descending: true)
           .limit(limit)
-          .get();
-      FirestoreReadLog.note('task.getTasksOnce', snapshot.docs.length);
+          .get(GetOptions(
+              source: onDevice ? Source.cache : Source.serverAndCache));
+      FirestoreReadLog.note('task.getTasksOnce', onDevice ? 0 : snapshot.docs.length);
 
       final tasks = snapshot.docs.map((doc) => Task.fromFirestore(doc)).toList();
       for (final task in tasks) {
@@ -291,6 +329,10 @@ class TaskService {
       return mergePendingTasks(tasks, await _pending(userId), limit: limit);
     } catch (e) {
       debugPrint('TaskService: Error loading tasks - $e');
+      if (onDevice) {
+        _liveListUid = null;
+        return getTasksOnce(userId: userId, limit: limit);
+      }
       return mergePendingTasks([], await _pending(userId), limit: limit);
     }
   }
@@ -570,7 +612,8 @@ class TaskService {
 
       final result = await updateTask(userId: userId, taskId: taskId, isCompleted: newStatus);
       if (result && newStatus) {
-        AchievementService.instance.checkAndAward(userId: userId);
+        AchievementService.instance
+            .checkAndAward(userId: userId, event: AchievementEvent.task);
       }
       return result;
     } catch (e) {
@@ -723,36 +766,18 @@ class TaskService {
 
   // ── Statistics ─────────────────────────────────────────────────────────────
 
+  /// Counts every guest task, as loaded so far.
+  TaskStatistics get guestStatistics => TaskStatistics.fromTasks(_localTasks);
+
   Future<TaskStatistics> getStatistics({required String userId}) async {
     if (_isGuest(userId)) {
       await _initLocalTasks();
-      final tasks = _localTasks;
-      final total = tasks.length;
-      final completed = tasks.where((t) => t.isCompleted).length;
-      final overdue = tasks.where((t) => t.isOverdue).length;
-      final dueToday = tasks.where((t) => t.isDueToday && !t.isCompleted).length;
-      return TaskStatistics(
-        total: total,
-        completed: completed,
-        pending: total - completed,
-        overdue: overdue,
-        dueToday: dueToday,
-        completionRate: total > 0 ? (completed / total * 100).round() : 0,
-      );
+      return guestStatistics;
     }
 
     try {
-      final tasks = await getTasksOnce(userId: userId, limit: 100);
-      final total = tasks.length;
-      final completed = tasks.where((t) => t.isCompleted).length;
-      return TaskStatistics(
-        total: total,
-        completed: completed,
-        pending: total - completed,
-        overdue: tasks.where((t) => t.isOverdue).length,
-        dueToday: tasks.where((t) => t.isDueToday && !t.isCompleted).length,
-        completionRate: total > 0 ? (completed / total * 100).round() : 0,
-      );
+      final tasks = await getTasksOnce(userId: userId, limit: statisticsLimit);
+      return TaskStatistics.fromTasks(tasks);
     } catch (e) {
       debugPrint('TaskService: Error getting statistics - $e');
       return TaskStatistics.empty();
@@ -860,6 +885,19 @@ class TaskStatistics {
     required this.dueToday,
     required this.completionRate,
   });
+
+  factory TaskStatistics.fromTasks(List<Task> tasks) {
+    final total = tasks.length;
+    final completed = tasks.where((t) => t.isCompleted).length;
+    return TaskStatistics(
+      total: total,
+      completed: completed,
+      pending: total - completed,
+      overdue: tasks.where((t) => t.isOverdue).length,
+      dueToday: tasks.where((t) => t.isDueToday && !t.isCompleted).length,
+      completionRate: total > 0 ? (completed / total * 100).round() : 0,
+    );
+  }
 
   factory TaskStatistics.empty() => const TaskStatistics(
         total: 0,
