@@ -1,7 +1,7 @@
 # Feature: "Share Aura" and "Rate Aura" in Settings
 
 - **Status:** Approved by the owner 2026-12-30 ("approve phase share-rate-p1"); implemented on `feature/share-rate`.
-  1172 Dart tests pass, analyze 0 issues; device checks D1-D3 NOT run
+  1172 Dart tests pass, analyze 0 issues; device results are below
 - **Date:** 2026-12-30
 - **Level:** C for the code; this document is level A
 - **Source:** Testers Community feedback report on the closed test (items 2 and 3)
@@ -87,6 +87,17 @@ Then `flutter analyze` with 0 issues and all Dart tests.
 | D2 | Rate: the Play Store opens on Aura's page (with the tester account) |
 | D3 | The section looks right in Arabic (RTL) and English, in light and dark |
 
+### Results 2026-12-30 (run by Claude over adb, release APK from 5f5adbd, nova 5T, signed in)
+
+| Step | Result |
+| --- | --- |
+| D1 | PASS up to the share sheet: right text and Play link in Arabic and English. The sheet cuts the end of the link; the exact link is covered by T1. Nothing was sent, so a received message was NOT checked |
+| D2 | PASS: Google Play opened on Aura's page with the tester account |
+| D3 | PASS: Arabic dark, Arabic light, English dark. English light NOT checked |
+
+Seen during the run: while a prayer is untracked, the existing "Untracked Prayers" window opens on returning from the
+share sheet or Google Play and takes the first tap. That is the normal resume check, not part of this change.
+
 ## Rollback
 
 Revert the PR. No stored data changes.
@@ -96,3 +107,5 @@ Revert the PR. No stored data changes.
 - An in-app feedback form and sharing achievements, also suggested in the report.
 - The comment in `rating_service.dart` says the automatic prompt also needs 3 prayer records; the code checks only the 7
   days.
+- Profile, English UI: the achievements button shows "Show all (+٢٩+)", with Arabic digits and a second plus
+  (`profile_screen.dart:1125` and `profile_achievements_show_all` in `en.json`).
