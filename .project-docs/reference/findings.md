@@ -517,7 +517,8 @@ Check only when a phase touches the area:
   (`:632–633`), so every rebuild runs 3 reads (`getStatistics`, `calculateCurrentStreak`, `getEarnedCount`,
   `:845–851`); `_AchievementsBadgeGrid.initState` runs `checkAndAward` (reads + possible writes) on every mount
   (`:1179–1182`). To measure before P3: count Firestore reads/writes per Profile visit and per rebuild (debug log
-  counters or Firebase console usage), on a signed-in account.
+  counters or Firebase console usage), on a signed-in account. **2026-12-30: larger than measured (hidden best-streak
+  reads, Windows polling); fix on `fix/f47g`, not merged, read counts not measured yet: docs/designs/fix-f47g.md.**
 - Backlog (UNVERIFIED): `migrate()` errors are unhandled (no snackbar, button throws); change-password tile shown for
   Google accounts and has no recent-login handling; deprecated `withOpacity`.
 
@@ -1151,3 +1152,7 @@ The T3 daily summary card follows prayers tracked in the app through the native 
 | D7 | Widget tab handoff writes `widget_navigate_to_tab` to `${packageName}_preferences` | Prefs table lists it in `FlutterSharedPreferences` and says `${packageName}_preferences` is Focus Mode only | VERIFIED — resolved: `MainActivity.kt:57` uses `FlutterPrefs.putInt` |
 | D8 | Native table row "NativePrayerCalculator.kt → MainActivity.kt" for widget tab handling | Handling described is in MainActivity only | Mislabeled row; dropped |
 | D9 | "Day transition" also in notification section | Same claim as D5 | VERIFIED — resolved with D5 |
+
+## F79 — `perfect_week` and `all_on_time_day` can never be earned (2026-12-30) — VERIFIED in code
+- `AchievementService` looked for a prayer named `Dhuhr`, but records are stored as `Zuhr`. Owner decision 2026-12-30: fix
+  with F47g. Fixed on `fix/f47g` (both names count), not merged; not seen on a device.

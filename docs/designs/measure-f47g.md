@@ -1,5 +1,8 @@
 # Measure F47g — Firestore reads on the Profile screen and on every achievement check
 
+> **2026-12-30:** the counts below are too low. `getStatistics` also read the whole history for a best streak nobody used.
+> Corrected numbers and the fix: `docs/designs/fix-f47g.md`.
+
 - **Status:** Phase f47g-count approved by the owner 2026-12-06 and implemented on `fix/f47g-count` (debug-only read counter, no behavior change; the real numbers still need a debug build run). Static measurement done 2026-12-06 (worst-case document counts from reading the code). **Real counts NOT measured**: they need a signed-in account and either debug counters or the Firebase console. Owner chose the debug counter 2026-12-06 (phase f47g-count, awaiting "approve phase f47g-count"). No code changed. Nothing here is an approval of a fix.
 - **Date:** 2026-12-06
 - **Level:** A (read-only analysis). Counting code, if wanted, is level C and needs "approve phase f47g-count".

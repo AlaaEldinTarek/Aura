@@ -1,6 +1,8 @@
 # Fix F47g: too many Firestore reads
 
-- **Status:** Draft, waiting for the owner's decisions and "approve phase f47g-p1"
+- **Status:** The owner approved all decisions and both phases on 2026-12-30 ("I agree to everything"). Implemented on
+  `fix/f47g`: 1252 Dart tests pass, analyze 0 issues. Device checks D1-D5 NOT run, so the read counts below are still
+  calculated, not measured
 - **Date:** 2026-12-30
 - **Level:** C for the code; this document is level A
 - **Source:** findings F47(g); static count in `docs/designs/measure-f47g.md`
@@ -72,7 +74,9 @@ Achievement rules, numbers shown on screen, stored data and texts stay the same,
 
 ### P2: tasks and Windows
 
-1. Task statistics come from the task list that is already loaded, using the same 100 newest tasks as today.
+1. Task statistics come from the task list that is already loaded, using the same 100 newest tasks as today. On Android
+   the daily summary and the task achievements read the copy the listener keeps on the phone, at no cost. On Windows they
+   still read up to 100 tasks after a change, because there is no listener.
 2. On Windows, the lists refresh when the window gets focus, after a local change, and every 5 minutes while it is
    visible. There is no polling while it is hidden. Adhan and reminders use local timers and are not affected.
 
@@ -88,7 +92,7 @@ At about 500 reads per active signed-in user, the free plan would carry very rou
 (task list, month calendar) come on top. **This fix delays the limit; it does not remove it.** Before a wide launch the
 owner should plan for the paid plan with a budget alert.
 
-## Decisions for the owner
+## Decisions (owner, 2026-12-30: all four as recommended)
 
 1. **Two achievements that can never be earned (new finding F79, VERIFIED in code):** `perfect_week` and
    `all_on_time_day` look for a prayer named `Dhuhr`, but the app stores `Zuhr`. Fix it in P1? (recommended: yes. Some
@@ -103,14 +107,16 @@ owner should plan for the paid plan with a budget alert.
 
 P1:
 - `lib/core/services/prayer_tracking_service.dart`, `lib/core/models/prayer_record.dart`
+- `lib/core/services/prayer_record_store.dart` (new): the list in memory
 - `lib/core/utils/prayer_achievement_rules.dart` (new): the pure rules
 - `lib/core/services/achievement_service.dart`: checks per event, earned ids in memory
 - `lib/core/services/dhikr_service.dart`, `task_service.dart`, `wird_marker_service.dart`: pass the event
-- `lib/core/services/account_deletion.dart`: also clear the new in-memory lists
-- `lib/features/profile/profile_screen.dart`
+- `lib/core/services/logout_cleanup.dart` and `lib/features/profile/delete_account_dialog.dart`: clear the lists
+- `lib/features/profile/profile_stats.dart` (new) and `profile_screen.dart`
 
 P2:
-- `lib/core/providers/task_provider.dart`, `lib/core/services/task_service.dart`
+- `lib/core/utils/desktop_refresh.dart` (new), `lib/core/providers/task_provider.dart`,
+  `lib/core/services/task_service.dart`
 - `lib/features/main/main_wrapper_screen.dart` (the Windows timer)
 
 The debug counter (`FirestoreReadLog`) stays until the real numbers are measured, then it is removed. `measure-f47g.md`,
@@ -123,7 +129,7 @@ change, no new Firestore index and no rules change.
 
 | Test | Expected |
 | --- | --- |
-| T1 | Each prayer achievement: earned exactly at its limit, not one below, compared with the current rules on the same records |
+| T1 | Each prayer achievement: earned exactly at its limit, not one below, and the same results as the old rules on 300 random histories |
 | T2 | Streak across the 31-day edge: 30, 31, 32, 100 and 366 days give the same result as today |
 | T3 | Two or more checks in one run load the records once |
 | T4 | Recording and unmarking change the list without a new read |
