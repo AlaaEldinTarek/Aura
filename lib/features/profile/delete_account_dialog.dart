@@ -8,7 +8,7 @@ import '../../core/providers/quran_provider.dart';
 import '../../core/providers/wird_provider.dart';
 import '../../core/services/account_deletion.dart';
 import '../../core/services/auth_service.dart';
-import '../../core/services/prayer_tracking_service.dart';
+import '../../core/services/logout_cleanup.dart';
 import '../../core/widgets/aura_alert.dart';
 
 /// Profile → "Delete account". After a completed deletion it goes to Login.
@@ -37,7 +37,7 @@ Future<void> showDeleteAccount(BuildContext context) async {
   if (deleted != true) return;
 
   // These keep the deleted data in memory and could save it again.
-  PrayerTrackingService.instance.clearCache();
+  forgetAccountInMemory();
   container
     ..invalidate(wirdStateProvider)
     ..invalidate(azkarProvider)

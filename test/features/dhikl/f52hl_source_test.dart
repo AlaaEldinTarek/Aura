@@ -12,7 +12,7 @@ void main() {
     });
 
     test('imports achievement_service.dart', () {
-      expect(src, contains("import 'achievement_service.dart' show AchievementService"));
+      expect(src, contains("import 'achievement_service.dart' show AchievementService, AchievementEvent"));
     });
 
     test('calls checkAndAward in moveMarker', () {
@@ -34,7 +34,7 @@ void main() {
       // _awardAchievements is injectable for tests; production uses this default.
       expect(
         src,
-        contains('AchievementService.instance.checkAndAward(userId: userId)'),
+        contains('.checkAndAward(userId: userId, event: AchievementEvent.wird)'),
       );
     });
   });

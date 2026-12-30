@@ -160,8 +160,6 @@ class PrayerStatistics {
   final int completedOnTime;
   final int completedLate;
   final int missed;
-  final int currentStreak;
-  final int bestStreak;
   final double completionRate;
 
   const PrayerStatistics({
@@ -169,8 +167,6 @@ class PrayerStatistics {
     required this.completedOnTime,
     required this.completedLate,
     required this.missed,
-    required this.currentStreak,
-    required this.bestStreak,
     required this.completionRate,
   });
 
@@ -180,8 +176,6 @@ class PrayerStatistics {
       completedOnTime: 0,
       completedLate: 0,
       missed: 0,
-      currentStreak: 0,
-      bestStreak: 0,
       completionRate: 0,
     );
   }

@@ -14,13 +14,13 @@ import '../../core/services/task_service.dart';
 import '../../core/utils/number_formatter.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/aura_button.dart';
-import '../../core/services/prayer_tracking_service.dart';
 import '../../core/services/achievement_service.dart';
 import '../../core/models/achievement.dart';
 import '../../core/models/prayer_record.dart';
 import '../../core/providers/task_provider.dart';
 import 'guest_sync_card.dart';
 import 'support_aura_section.dart';
+import 'profile_stats.dart';
 import 'delete_account_dialog.dart';
 
 import 'dart:io' show Platform;
@@ -33,7 +33,6 @@ import '../../core/services/logout_cleanup.dart';
 import '../../core/services/app_support_service.dart';
 import '../../core/services/shared_preferences_service.dart';
 import '../../core/utils/share_util.dart';
-import '../../core/utils/firestore_read_log.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -197,7 +196,7 @@ class ProfileScreen extends ConsumerWidget {
 
             // Prayer Stats Summary — hidden in tasks-only mode
             if (appMode != AppMode.tasksOnly) ...[
-              _buildPrayerStatsSummary(context, isDark, isArabic),
+              _buildPrayerStatsSummary(context, ref, isDark, isArabic),
               SizedBox(height: gapM),
             ],
 
@@ -550,18 +549,10 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildPrayerStatsSummary(BuildContext context, bool isDark, bool isArabic) {
-    return FutureBuilder<Map<String, dynamic>>(
-      future: _loadProfileStats(),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) {
-          return const SizedBox.shrink();
-        }
-
-        final streak = snapshot.data?['streak'] ?? 0;
-        final completionRate = snapshot.data?['completionRate'] ?? 0.0;
-        final totalPrayers = snapshot.data?['totalPrayers'] ?? 0;
-        final achievementCount = snapshot.data?['achievementCount'] ?? 0;
+  Widget _buildPrayerStatsSummary(BuildContext context, WidgetRef ref, bool isDark, bool isArabic) {
+        final stats = ref.watch(profileStatsProvider).valueOrNull;
+        if (stats == null) return const SizedBox.shrink();
+        final (:streak, :completionRate, :totalPrayers, :achievementCount) = stats;
 
         // Show -- until user has at least 1 recorded prayer
         final completionValue = totalPrayers > 0
@@ -649,8 +640,6 @@ class ProfileScreen extends ConsumerWidget {
           ),
           ],
         );
-      },
-    );
   }
 
   void _showShareDialog(BuildContext context, bool isArabic, ShareCardType type, int count) {
@@ -757,41 +746,6 @@ class ProfileScreen extends ConsumerWidget {
         );
       },
     );
-  }
-
-  Future<Map<String, dynamic>> _loadProfileStats() async {
-    FirestoreReadLog.start('_loadProfileStats');
-    try {
-      final userId = getCurrentUserId();
-      final now = DateTime.now();
-      final thirtyDaysAgo = now.subtract(const Duration(days: 30));
-
-      final stats = await PrayerTrackingService.instance.getStatistics(
-        userId: userId,
-        startDate: thirtyDaysAgo,
-        endDate: now,
-      );
-      final streak = await PrayerTrackingService.instance.calculateCurrentStreak(userId: userId);
-      final achievementCount = await AchievementService.instance.getEarnedCount(userId: userId);
-
-      final totalPrayers = stats.completedOnTime + stats.completedLate;
-
-      // True completion rate = recorded completed / expected total (30 days × 5 prayers).
-      // Unrecorded prayers count as not completed so the % is honest.
-      const expectedPerDay = 5;
-      const days = 30;
-      const expectedTotal = days * expectedPerDay;
-      final trueRate = totalPrayers / expectedTotal;
-
-      return {
-        'streak': streak,
-        'completionRate': trueRate.clamp(0.0, 1.0),
-        'totalPrayers': totalPrayers,
-        'achievementCount': achievementCount,
-      };
-    } catch (_) {
-      return {'streak': 0, 'completionRate': 0.0, 'totalPrayers': 0, 'achievementCount': 0};
-    }
   }
 
   void _showEditNameDialog(BuildContext context, WidgetRef ref, User user, bool isArabic) {
@@ -924,6 +878,7 @@ class ProfileScreen extends ConsumerWidget {
       // Signed out → cancel all alarms/notifications, then go to Login (F70 P3, F47f).
       if (authService.currentUser == null) {
         await logoutCleanup();
+        forgetAccountInMemory();
         if (!context.mounted) return;
         // Alerts about the old account must not follow to Login.
         AuraAlert.clear();
