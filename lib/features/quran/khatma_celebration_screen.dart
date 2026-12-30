@@ -6,6 +6,7 @@ import 'package:aura_app/core/theme/app_typography.dart';
 import 'package:aura_app/core/widgets/aura_button.dart';
 import 'package:aura_app/core/utils/number_formatter.dart';
 import 'khatma_dua_screen.dart';
+import 'package:aura_app/core/services/app_support_service.dart';
 import 'package:aura_app/core/services/rating_service.dart';
 import 'package:aura_app/core/widgets/share_card.dart';
 import 'package:aura_app/core/utils/share_util.dart';
@@ -238,7 +239,11 @@ class _KhatmaCelebrationScreenState extends State<KhatmaCelebrationScreen> {
                               ),
                               const SizedBox(width: 8),
                               FilledButton(
-                                onPressed: () => captureAndShare(_shareKey, 'aura_khatm.png'),
+                                onPressed: () => captureAndShare(
+                                  _shareKey,
+                                  'aura_khatm.png',
+                                  text: AppSupportService.textWithLink('support_share_message'.tr()),
+                                ),
                                 style: FilledButton.styleFrom(
                                   backgroundColor: primary.withValues(alpha: 0.15),
                                   foregroundColor: primary,

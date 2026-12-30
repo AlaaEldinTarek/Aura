@@ -6,6 +6,9 @@ class AppConstants {
   // App version — keep desktopVersion in sync with msix_version in pubspec.yaml
   static const String desktopVersion = '1.0.3.114';
 
+  static const String playStoreUrl =
+      'https://play.google.com/store/apps/details?id=com.aura.hala';
+
   // Brand Colors
   static const Color primaryColor = Color(0xFFF5B301);
   static const Color primaryDark = Color(0xFFD4890A);

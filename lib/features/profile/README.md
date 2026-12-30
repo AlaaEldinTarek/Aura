@@ -12,6 +12,7 @@ it reads and writes through auth, preference, task, achievement and prayer-track
 | File | Public symbols / entry points |
 | --- | --- |
 | `profile_screen.dart` | `ProfileScreen()` (no params, `ConsumerWidget`). Private: `_ProfileStatCard`, `_AppModeTiles`, `_AchievementsBadgeGrid` (+ state) |
+| `support_aura_section.dart` | `SupportAuraSection()`: share the Play link, open the store page (`AppSupportService`); Android only (`isAvailable`), shown to signed-in users and on the login prompt; a failure shows an `AuraAlert` |
 
 - Watches: `authStateProvider` (`authStateChanges`), `themeModeProvider`, `appModeProvider`, `taskStatisticsProvider`,
   `guestMigrationProvider`.
@@ -49,7 +50,8 @@ it reads and writes through auth, preference, task, achievement and prayer-track
 - Firestore: reads via `PrayerTrackingService` / `AchievementService` / task providers; **writes** achievements via
   `checkAndAward` each time the badge grid mounts; guest task upload via `accept()`.
 - SharedPreferences: tutorial flags (App Tour), `app_mode`, `guest_tasks` (through the provider).
-- Share sheet: `captureAndShare` of a `ShareCard` image (prayer streak).
+- Share sheet: `captureAndShare` of a `ShareCard` image (prayer streak) with the app text and Play link; the app link alone
+  from `SupportAuraSection`, which also opens Google Play.
 
 ## Verification
 - Run: `flutter test` (no tests for this folder). Device: S20 (guest → account migration), S21 (Arabic).
