@@ -1,8 +1,8 @@
 # Fix F47g: too many Firestore reads
 
 - **Status:** The owner approved all decisions and both phases on 2026-12-30 ("I agree to everything"). Implemented on
-  `fix/f47g`: 1261 Dart tests pass, analyze 0 issues. Device checks D1-D5 NOT run, so the read counts below are still
-  calculated, not measured
+  `fix/f47g`: 1261 Dart tests pass, analyze 0 issues. Read counts measured on the nova 5T, see
+  "Results"; the tables in "Problem" and "Expected result" are the earlier calculation
 - **Date:** 2026-12-30
 - **Level:** C for the code; this document is level A
 - **Source:** findings F47(g); static count in `docs/designs/measure-f47g.md`
@@ -155,7 +155,28 @@ Then `flutter analyze` with 0 issues and all Dart tests.
 | D4 | P2 on Windows: a task changed on the phone appears after focusing the window |
 | D5 | Firebase console, a week after the release: reads per active user |
 
-D1 replaces the calculated numbers in this document.
+### Results 2026-12-30 (run by Claude over adb, nova 5T, temporary phone user)
+
+Release builds of main (8f354d8) and of this branch (f91c433) with the read log switched on, one test account each, both
+seeded with the same 150 prayer records (30 days). Documents read, from the app's own counter:
+
+| Action | Before | After |
+| --- | --- | --- |
+| First Profile visit | 2,179 | 157 |
+| Record Fajr | 1,592 | 0 |
+| Record Zuhr | 1,606 | 0 |
+| Change Fajr to missed | not measured | 0 |
+| Second Profile visit | not measured | 4 |
+
+The counter does not include the live listeners (task list, today's prayers).
+
+| Step | Result |
+| --- | --- |
+| D1 | PASS for 30 days of prayers. 365 days and completing a task: NOT run |
+| D2 | PASS for recording and changing: Home and Profile agree (118 then 119 prayers, streak 1, as seeded). Unmarking and the calendar: NOT run |
+| D3 | Three achievements awarded once, the same number as the old build, and still there on the next read. The toast and a restart: NOT run |
+| D4 | NOT run (Windows) |
+| D5 | Open: Firebase console a week after the release |
 
 ## Risks
 
