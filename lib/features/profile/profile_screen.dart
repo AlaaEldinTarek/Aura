@@ -20,6 +20,7 @@ import '../../core/models/achievement.dart';
 import '../../core/models/prayer_record.dart';
 import '../../core/providers/task_provider.dart';
 import 'guest_sync_card.dart';
+import 'support_aura_section.dart';
 
 import 'dart:io' show Platform;
 import 'package:package_info_plus/package_info_plus.dart';
@@ -28,6 +29,7 @@ import 'profile_version_tile.dart';
 import '../../core/widgets/shimmer_loading.dart';
 import '../../core/widgets/share_card.dart';
 import '../../core/services/logout_cleanup.dart';
+import '../../core/services/app_support_service.dart';
 import '../../core/services/shared_preferences_service.dart';
 import '../../core/utils/share_util.dart';
 import '../../core/utils/firestore_read_log.dart';
@@ -118,6 +120,7 @@ class ProfileScreen extends ConsumerWidget {
       body: Builder(builder: (ctx) {
         final ts = MediaQuery.textScalerOf(ctx);
         return Center(
+        child: SingleChildScrollView(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -147,7 +150,14 @@ class ProfileScreen extends ConsumerWidget {
               onPressed: () => Navigator.of(ctx, rootNavigator: true).pushReplacementNamed('/login'),
               icon: const Icon(Icons.login),
             ),
+            if (SupportAuraSection.isAvailable) ...[
+              SizedBox(height: ts.scale(AppConstants.paddingLarge)),
+              const SupportAuraSection(),
+              // Bottom padding for nav bar
+              SizedBox(height: ts.scale(100.0)),
+            ],
           ],
+        ),
         ),
       );
       }),
@@ -284,6 +294,11 @@ class ProfileScreen extends ConsumerWidget {
               ],
             ),
             SizedBox(height: gapL),
+
+            if (SupportAuraSection.isAvailable) ...[
+              const SupportAuraSection(),
+              SizedBox(height: gapL),
+            ],
 
             // About Section
             SettingsSectionHeader(
@@ -650,7 +665,8 @@ class ProfileScreen extends ConsumerWidget {
                 FilledButton.icon(
                   onPressed: () async {
                     Navigator.pop(ctx);
-                    await captureAndShare(cardKey, 'aura_share.png');
+                    await captureAndShare(cardKey, 'aura_share.png',
+                        text: AppSupportService.textWithLink('support_share_message'.tr()));
                   },
                   icon: const Icon(Icons.share_outlined, size: 16),
                   label: Text('profile_share'.tr()),
@@ -1122,7 +1138,7 @@ class _AchievementsBadgeGridState extends State<_AchievementsBadgeGrid> {
                                 Text(
                                   _isExpanded
                                       ? 'profile_achievements_show_less'.tr()
-                                      : 'profile_achievements_show_all'.tr().replaceAll('%d', NumberFormatter.withArabicNumerals('${all.length - maxCollapsed}')),
+                                      : 'profile_achievements_show_all'.tr().replaceAll('%d', NumberFormatter.withArabicNumeralsByLanguage('${all.length - maxCollapsed}', isArabic ? 'ar' : 'en')),
                                   style: AppTypography.caption.copyWith(color: primary, fontWeight: FontWeight.w600),
                                 ),
                               ],

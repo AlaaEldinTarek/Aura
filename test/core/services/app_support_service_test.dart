@@ -78,13 +78,13 @@ void main() {
       ) as Map<String, dynamic>;
 
       for (final key in [
-        'settings_section_support',
-        'settings_share_title',
-        'settings_share_subtitle',
-        'settings_rate_title',
-        'settings_rate_subtitle',
-        'settings_share_message',
-        'settings_support_error',
+        'support_section_title',
+        'support_share_title',
+        'support_share_subtitle',
+        'support_rate_title',
+        'support_rate_subtitle',
+        'support_share_message',
+        'support_error',
       ]) {
         expect(texts[key], isA<String>(), reason: key);
         expect((texts[key] as String).trim(), isNotEmpty, reason: key);

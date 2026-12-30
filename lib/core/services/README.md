@@ -52,7 +52,7 @@ Native names used here are contracts: [method-channels](/.project-docs/contracts
 | `islamic_events_service.dart` | `IslamicEventsService.getUpcomingEvents` |
 | `analytics_service.dart` | `AnalyticsService`: Firebase Analytics events |
 | `rating_service.dart` | `RatingService.maybeRequest` (in-app review) |
-| `app_support_service.dart` | `AppSupportService`: `shareApp` (share sheet with the Play link), `openStorePage`; both return false on failure |
+| `app_support_service.dart` | `AppSupportService`: `shareApp` (share sheet with the Play link), `openStorePage`, both return false on failure; static `textWithLink` |
 | `firebase_options.dart` | `DefaultFirebaseOptions.currentPlatform` (generated config; do not edit) |
 | `google_oauth_config.dart` / `.template.dart` | desktop OAuth client constants (real file is git-ignored; copy the template) |
 

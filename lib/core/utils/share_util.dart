@@ -6,9 +6,10 @@ import 'package:flutter/rendering.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-/// Captures the widget identified by [key] as a PNG and shares it.
+/// Captures the widget identified by [key] as a PNG and shares it with [text].
 /// On Windows/desktop, saves to Documents and opens the file instead.
-Future<void> captureAndShare(GlobalKey key, String filename) async {
+Future<void> captureAndShare(GlobalKey key, String filename,
+    {required String text}) async {
   try {
     final boundary = key.currentContext?.findRenderObject() as RenderRepaintBoundary?;
     if (boundary == null) return;
@@ -35,7 +36,7 @@ Future<void> captureAndShare(GlobalKey key, String filename) async {
         await Process.run('open', [destFile.path]);
       }
     } else {
-      await Share.shareXFiles([XFile(file.path)], text: '');
+      await Share.shareXFiles([XFile(file.path)], text: text);
     }
   } catch (e) {
     debugPrint('captureAndShare error: $e');

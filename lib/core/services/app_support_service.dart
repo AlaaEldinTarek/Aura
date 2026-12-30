@@ -3,7 +3,7 @@ import 'package:in_app_review/in_app_review.dart';
 import 'package:share_plus/share_plus.dart';
 import '../constants/app_constants.dart';
 
-/// Opens the share sheet and the Play Store page for the Settings screen
+/// Opens the share sheet and the Play Store page for the Profile screen
 /// (docs/designs/feature-share-rate.md). Both calls return false on failure.
 class AppSupportService {
   AppSupportService({
@@ -17,9 +17,12 @@ class AppSupportService {
   final Future<void> Function(String text) _share;
   final InAppReview _review;
 
-  /// Shares [message] with the Play link on its own line.
+  /// [message] with the Play link on its own line.
+  static String textWithLink(String message) =>
+      '$message\n${AppConstants.playStoreUrl}';
+
   Future<bool> shareApp(String message) =>
-      _run('shareApp', () => _share('$message\n${AppConstants.playStoreUrl}'));
+      _run('shareApp', () => _share(textWithLink(message)));
 
   /// Opens the store page. Not `requestReview`: Google limits how often that
   /// prompt appears, so a button could do nothing.

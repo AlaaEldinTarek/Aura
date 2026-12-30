@@ -35,8 +35,7 @@ or logic change without an approved spec.
   summary time writes `daily_summary_time` and calls `PrayerAlarmService.scheduleDailySummary`.
 - **Jumu'ah** switch: `jumuahReminderEnabledProvider.setEnabled` then schedule / cancel through `NotificationService`.
 - **Platform sections**: Android only — Exact Alarms / Battery Optimization links (`PlatformChannelService`);
-  Windows only — Start with Windows (`WindowsStartupService`). Last section, Android only — Support Aura: share the
-  Play link and open the store page (`AppSupportService`); a failure shows an `AuraAlert`.
+  Windows only — Start with Windows (`WindowsStartupService`).
 - **Iqama**: minutes per prayer (keys `Fajr`, `Zuhr`, `Asr`, `Maghrib`, `Isha`; legacy `Dhuhr` accepted on load),
   0–60, saved as `"Fajr:15,Zuhr:15,…"` in `iqama_minutes`; read by `PrayerTimesService.loadIqamaMinutes`. Each save
   calls `prayerTimesProvider.loadPrayerTimes(DateTime.now())`, so countdowns and native iqama keys update (FX-0).

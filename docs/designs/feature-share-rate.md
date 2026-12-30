@@ -1,7 +1,7 @@
-# Feature: "Share Aura" and "Rate Aura" in Settings
+# Feature: "Share Aura" and "Rate Aura" in Profile
 
-- **Status:** Approved by the owner 2026-12-30 ("approve phase share-rate-p1"); implemented on `feature/share-rate`.
-  1172 Dart tests pass, analyze 0 issues; device results are below
+- **Status:** p1 and p2 approved by the owner 2026-12-30 ("approve phase share-rate-p1", "approve phase share-rate-p2");
+  implemented on `feature/share-rate`. 1176 Dart tests pass, analyze 0 issues; device results are below
 - **Date:** 2026-12-30
 - **Level:** C for the code; this document is level A
 - **Source:** Testers Community feedback report on the closed test (items 2 and 3)
@@ -18,7 +18,8 @@ The draft production-access answers say both buttons were added. That must be tr
 
 ## Design
 
-A new last section in Settings, "Support Aura", shown on Android only, with two tiles:
+p1 put the section at the end of Settings. p2 moved it to Profile, because it was hard to find there (see p2 below). A
+"Support Aura" section, shown on Android only, with two tiles:
 
 | Tile | On tap |
 | --- | --- |
@@ -34,17 +35,27 @@ A new last section in Settings, "Support Aura", shown on Android only, with two 
 **Known limit:** on 2026-12-30 the public Play page returns "not found", because the app is only in closed testing. Until
 production is granted, the link is expected to work only for testers.
 
-## Texts (draft, need the owner's approval)
+### p2 (owner, 2026-12-30)
+
+- The section is in the Profile tab, after the Settings section, and no longer in Settings.
+- Guests see it too, under the login prompt. They could not reach it in p1: the only way to `/settings` is the signed-in
+  Profile.
+- The khatma image and the prayer streak image are shared with the same text and Play link. On Windows the image is only
+  opened as a file, as before.
+- The achievements button in the English Profile shows "Show all (+29)" instead of "Show all (+٢٩+)".
+- No repeated reminder to rate or share: Google's automatic prompt stays the only one.
+
+## Texts (approved)
 
 | Key | English | Arabic |
 | --- | --- | --- |
-| `settings_section_support` | Support Aura | ادعم هالة |
-| `settings_share_title` | Share Aura | شارك هالة |
-| `settings_share_subtitle` | Send the app link to family and friends | أرسل رابط التطبيق لأهلك وأصدقائك |
-| `settings_rate_title` | Rate Aura | قيّم هالة |
-| `settings_rate_subtitle` | Tell us what you think on Google Play | اكتب لنا رأيك على Google Play |
-| `settings_share_message` | Aura: prayer times, Quran, azkar and tasks in one app. | هالة: مواقيت الصلاة والقرآن والأذكار والمهام في تطبيق واحد. |
-| `settings_support_error` | Could not open it. Please try again. | تعذّر الفتح. حاول مرة أخرى. |
+| `support_section_title` | Support Aura | ادعم هالة |
+| `support_share_title` | Share Aura | شارك هالة |
+| `support_share_subtitle` | Send the app link to family and friends | أرسل رابط التطبيق لأهلك وأصدقائك |
+| `support_rate_title` | Rate Aura | قيّم هالة |
+| `support_rate_subtitle` | Tell us what you think on Google Play | اكتب لنا رأيك على Google Play |
+| `support_share_message` | Aura: prayer times, Quran, azkar and tasks in one app. | هالة: مواقيت الصلاة والقرآن والأذكار والمهام في تطبيق واحد. |
+| `support_error` | Could not open it. Please try again. | تعذّر الفتح. حاول مرة أخرى. |
 
 The link goes on its own line after the message: `https://play.google.com/store/apps/details?id=com.aura.hala`
 
@@ -60,10 +71,12 @@ The link goes on its own line after the message: `https://play.google.com/store/
 - `lib/core/constants/app_constants.dart`: the Play link
 - `lib/core/services/app_support_service.dart` (new): `shareApp` and `openStorePage`, with the plugin calls passed in so
   that tests can replace them
-- `lib/features/settings/settings_screen.dart`: the new section
-- `assets/translations/en.json` and `ar.json`: the seven keys
-- `test/core/services/app_support_service_test.dart` (new)
-- The READMEs of `lib/core/services` and `lib/features/settings`
+- `lib/features/profile/support_aura_section.dart` (new) and `profile_screen.dart`: the section, the streak image text and
+  the "Show all" digits
+- `lib/core/utils/share_util.dart` and `lib/features/quran/khatma_celebration_screen.dart`: text with the shared image
+- `assets/translations/en.json` and `ar.json`: the seven keys, and "Show all" in English
+- `test/core/services/app_support_service_test.dart` and `test/features/profile/support_aura_section_test.dart` (new)
+- The READMEs of `lib/core/services`, `lib/core/utils` and `lib/features/profile`
 
 Contracts: no change to prefs keys, notification IDs, channels, MethodChannels, intent extras, Firestore paths or log
 tags. No Kotlin change.
@@ -76,6 +89,9 @@ tags. No Kotlin change.
 | T2 | Rate opens the store page and never calls `requestReview` |
 | T3 | A plugin error in either call returns a failure and does not throw |
 | T4 | All seven keys exist and are not empty in both `en.json` and `ar.json` |
+| T5 | Tapping the share tile shares the message with the link |
+| T6 | A failure shows the error message |
+| T7 | The section is available on Android and not on Windows |
 
 Then `flutter analyze` with 0 issues and all Dart tests.
 
@@ -107,5 +123,3 @@ Revert the PR. No stored data changes.
 - An in-app feedback form and sharing achievements, also suggested in the report.
 - The comment in `rating_service.dart` says the automatic prompt also needs 3 prayer records; the code checks only the 7
   days.
-- Profile, English UI: the achievements button shows "Show all (+٢٩+)", with Arabic digits and a second plus
-  (`profile_screen.dart:1125` and `profile_achievements_show_all` in `en.json`).

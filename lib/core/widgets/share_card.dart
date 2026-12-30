@@ -5,7 +5,7 @@ import '../utils/number_formatter.dart';
 enum ShareCardType { prayerStreak, taskStreak, wirdStreak, khatm }
 
 /// Renders a branded shareable card inside a RepaintBoundary.
-/// Use [captureAndShare(key, filename)] from share_util.dart to export it.
+/// Use [captureAndShare(key, filename, text:)] from share_util.dart to export it.
 class ShareCard extends StatelessWidget {
   final GlobalKey repaintKey;
   final ShareCardType type;
