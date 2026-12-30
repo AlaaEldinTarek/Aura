@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'achievement_service.dart';
-import 'dhikr_service.dart';
 import 'notification_service.dart';
 import 'prayer_alarm_service.dart';
 import 'prayer_tracking_service.dart';
@@ -43,7 +42,6 @@ Future<void> logoutCleanup({
 void forgetAccountInMemory() {
   PrayerTrackingService.instance.forgetAccount();
   AchievementService.instance.forgetAccount();
-  DhikrService.instance.forgetAccount();
 }
 
 Future<void> _step(String name, Future<void> Function() fn) async {

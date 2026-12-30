@@ -264,21 +264,63 @@ class TaskService {
         categoryFilter == null &&
         completedFilter == null &&
         limit >= statisticsLimit;
-    return withPending(_whileListening(
-      query.snapshots().map((snapshot) {
-        final tasks = snapshot.docs.map((doc) => Task.fromFirestore(doc)).toList();
-        for (final task in tasks) {
-          _taskCache[task.id] = task;
-        }
-        if (isFullList && (tasks.isNotEmpty || !snapshot.metadata.isFromCache)) {
-          _liveListUid = userId;
-        }
-        return tasks;
-      }),
+    if (!isFullList) {
+      return withPending(query.snapshots().map(_cacheTasks));
+    }
+    return withPending(_watchFullList(userId, query));
+  }
+
+  List<Task> _cacheTasks(QuerySnapshot snapshot) {
+    final tasks = snapshot.docs.map((doc) => Task.fromFirestore(doc)).toList();
+    for (final task in tasks) {
+      _taskCache[task.id] = task;
+    }
+    return tasks;
+  }
+
+  /// Watches the newest tasks and notes in [_liveList] while the copy on the
+  /// device is the server's.
+  Stream<List<Task>> _watchFullList(String userId, Query query) {
+    final live = (uid: userId, id: Object());
+    void revoke() {
+      if (_liveList == live) _liveList = null;
+    }
+
+    var first = true;
+    late final StreamController<List<Task>> controller;
+    StreamSubscription<QuerySnapshot>? sub;
+    controller = StreamController(
+      // With metadata, because a server answer without changes has no other event.
+      onListen: () => sub = query.snapshots(includeMetadataChanges: true).listen(
+        (snapshot) {
+          try {
+            if (first || snapshot.docChanges.isNotEmpty) {
+              controller.add(_cacheTasks(snapshot));
+              first = false;
+            }
+            if (snapshot.metadata.isFromCache) {
+              revoke();
+            } else {
+              _liveList = live;
+            }
+          } catch (e, s) {
+            // A task that cannot be read: report it like a failed query.
+            revoke();
+            controller.addError(e, s);
+          }
+        },
+        onError: (Object e, StackTrace s) {
+          revoke();
+          controller.addError(e, s);
+        },
+        onDone: controller.close,
+      ),
       onCancel: () {
-        if (isFullList) _liveListUid = null;
+        revoke();
+        return sub?.cancel();
       },
-    ));
+    );
+    return controller.stream;
   }
 
   /// Statistics use the newest tasks only.
@@ -286,29 +328,15 @@ class TaskService {
 
   /// Set while a listener keeps this account's newest tasks current on the
   /// device. Statistics then read the device copy, which costs nothing (F47g).
-  String? _liveListUid;
-
-  static Stream<T> _whileListening<T>(Stream<T> source,
-      {required void Function() onCancel}) {
-    late final StreamController<T> controller;
-    StreamSubscription<T>? sub;
-    controller = StreamController<T>(
-      onListen: () => sub = source.listen(controller.add,
-          onError: controller.addError, onDone: controller.close),
-      onCancel: () {
-        onCancel();
-        return sub?.cancel();
-      },
-    );
-    return controller.stream;
-  }
+  ({String uid, Object id})? _liveList;
 
   Future<List<Task>> getTasksOnce({required String userId, int limit = _pageSize}) async {
     if (_isGuest(userId)) {
       await _initLocalTasks();
       return List.from(_localTasks.take(limit));
     }
-    final onDevice = _liveListUid == userId && limit <= statisticsLimit;
+    final live = _liveList;
+    final onDevice = live?.uid == userId && limit <= statisticsLimit;
     try {
       final snapshot = await _firestore
           .collection('users')
@@ -330,7 +358,7 @@ class TaskService {
     } catch (e) {
       debugPrint('TaskService: Error loading tasks - $e');
       if (onDevice) {
-        _liveListUid = null;
+        if (_liveList == live) _liveList = null;
         return getTasksOnce(userId: userId, limit: limit);
       }
       return mergePendingTasks([], await _pending(userId), limit: limit);
@@ -655,6 +683,10 @@ class TaskService {
   Future<void> _completeRecurringTask({required String userId, required Task task}) async {
     final saved = await updateTask(userId: userId, taskId: task.id, isCompleted: true);
     if (!saved && _isGuest(userId)) return;
+    if (saved) {
+      AchievementService.instance
+          .checkAndAward(userId: userId, event: AchievementEvent.task);
+    }
     final nextDate = task.nextRecurrenceDate;
     if (nextDate == null) return;
     if (task.recurrenceEndDate != null && nextDate.isAfter(task.recurrenceEndDate!)) return;

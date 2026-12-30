@@ -89,6 +89,48 @@ void main() {
     expect((stats.total, stats.completed, stats.pending), (100, 60, 40));
   });
 
+  test('a failed refresh keeps the last task statistics', () async {
+    final tasks = StreamController<List<Task>>();
+    addTearDown(tasks.close);
+    final container = ProviderContainer(overrides: [
+      currentUserIdProvider.overrideWithValue('u1'),
+      allTasksProvider.overrideWith((ref) => tasks.stream),
+    ]);
+    addTearDown(container.dispose);
+    container.listen(taskStatisticsProvider, (_, __) {});
+    tasks.add([
+      Task.fromJson({
+        'id': '1',
+        'title': '1',
+        'createdAt': DateTime(2026).toIso8601String(),
+      }),
+    ]);
+    await Future<void>.delayed(Duration.zero);
+    tasks.addError(Exception('unavailable'));
+    await Future<void>.delayed(Duration.zero);
+
+    expect(container.read(allTasksProvider).hasError, isTrue);
+    expect(container.read(taskStatisticsProvider).requireValue.total, 1);
+  });
+
+  test('T12: today is read again after 5 minutes, or when the day changes', () {
+    final last = DateTime(2026, 12, 30, 12);
+    bool due(Duration since, {bool visible = true, bool dayChanged = false}) =>
+        isPrayerRefreshDue(
+          visible: visible,
+          dayChanged: dayChanged,
+          last: last,
+          now: last.add(since),
+        );
+    expect(due(const Duration(minutes: 4, seconds: 59)), isFalse);
+    expect(due(const Duration(minutes: 5)), isTrue);
+    expect(due(const Duration(seconds: 30), dayChanged: true), isFalse,
+        reason: 'the refresh on focus may still be running');
+    expect(due(const Duration(minutes: 1), dayChanged: true), isTrue);
+    expect(due(const Duration(hours: 9), visible: false, dayChanged: true),
+        isFalse);
+  });
+
   testWidgets('T12: no refresh while the window is hidden', (tester) async {
     var visible = true;
     var ticks = 0;

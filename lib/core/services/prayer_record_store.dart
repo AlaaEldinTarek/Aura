@@ -87,11 +87,9 @@ class PrayerRecordStore {
         if (_covers(record.date)) _records.add(record);
       });
 
-  /// Removes every record of [prayerName] on [day], old duplicates included.
-  void remove(String uid, String prayerName, DateTime day) => _change(
-      uid,
-      () => _records
-          .removeWhere((r) => r.prayerName == prayerName && r.date == day));
+  /// Removes the record [id] after it was deleted.
+  void remove(String uid, String id) =>
+      _change(uid, () => _records.removeWhere((r) => r.id == id));
 
   /// Takes over a fresh server result for the days from [from] until [to].
   void replaceRange(

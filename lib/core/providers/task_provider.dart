@@ -66,13 +66,15 @@ final taskStatisticsProvider = Provider.autoDispose<AsyncValue<TaskStatistics>>(
   final service = ref.watch(taskServiceProvider);
   final userId = ref.watch(currentUserIdProvider);
   final tasks = ref.watch(allTasksProvider);
-  if (tasks.hasError && !tasks.hasValue) {
-    return AsyncValue.data(TaskStatistics.empty());
-  }
-  return tasks.whenData((list) => userId == 'guest_user'
+  TaskStatistics count(List<Task> list) => userId == 'guest_user'
       ? service.guestStatistics
       : TaskStatistics.fromTasks(
-          list.take(TaskService.statisticsLimit).toList()));
+          list.take(TaskService.statisticsLimit).toList());
+  // A failed refresh keeps the numbers of the last list.
+  if (tasks is AsyncError) {
+    return AsyncValue.data(count(tasks.valueOrNull ?? const []));
+  }
+  return tasks.whenData(count);
 });
 
 /// Filtered tasks provider - for specific views

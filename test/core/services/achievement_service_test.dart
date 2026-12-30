@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:aura_app/core/models/achievement.dart';
 import 'package:aura_app/core/models/prayer_record.dart';
 import 'package:aura_app/core/services/achievement_service.dart';
@@ -8,26 +10,30 @@ class _FakeCloud implements AchievementCloud {
   final stored = <String, Map<String, DateTime>>{'u1': {}, 'u2': {}};
   var loads = 0;
   var fromCache = false;
+  var serverAnswers = true;
+  Completer<void>? loadGate;
+  Completer<void>? saveGate;
   final saved = <String>[];
 
   @override
   Future<({List<Achievement> earned, bool fromCache})> load(String uid) async {
     loads++;
-    return (
-      earned: [
-        for (final e in stored[uid]!.entries)
-          Achievement.earnedFromFirestore(e.key, e.value),
-      ],
-      fromCache: fromCache,
-    );
+    final earned = [
+      for (final e in stored[uid]!.entries)
+        Achievement.earnedFromFirestore(e.key, e.value),
+    ];
+    await loadGate?.future;
+    return (earned: earned, fromCache: fromCache);
   }
 
   @override
-  Future<DateTime?> earnedAt(String uid, String id) async => stored[uid]![id];
+  Future<DateTime?> earnedAt(String uid, String id) async =>
+      serverAnswers ? stored[uid]![id] : throw Exception('unavailable');
 
   @override
   Future<void> save(String uid, String id, DateTime earnedAt) async {
     await Future<void>.delayed(Duration.zero);
+    await saveGate?.future;
     stored[uid]![id] = earnedAt;
     saved.add('$uid/$id');
   }
@@ -150,17 +156,13 @@ void main() {
     expect((prayerReads.length, taskReads, dhikrReads), (0, 0, 0));
   });
 
-  test('the full check runs once per account; local data every time', () async {
+  test('opening Profile again checks everything again', () async {
     await check(AchievementEvent.all);
-    final reads = prayerReads.length;
     expect((taskReads, dhikrReads), (1, 1));
 
+    tasks = 1; // for example completed on another device
     local = {'wird_streak_7'};
-    expect(await check(AchievementEvent.all), {'wird_streak_7'});
-    expect((prayerReads.length, taskReads, dhikrReads), (reads, 1, 1));
-
-    await check(AchievementEvent.all, 'u2');
-    expect((taskReads, dhikrReads), (2, 2));
+    expect(await check(AchievementEvent.all), {'first_task', 'wird_streak_7'});
   });
 
   test('T9: a group that failed is tried again, the others still count',
@@ -176,6 +178,8 @@ void main() {
 
   test('T8: earned meanwhile on another phone: kept, not announced', () async {
     await check(AchievementEvent.prayer);
+    var changes = 0;
+    service.earnedListChanges.listen((_) => changes++);
     final earlier = DateTime(2026, 12, 29);
     cloud.stored['u1']!['first_prayer'] = earlier;
     prayers = [prayer(0, 'Fajr')];
@@ -185,6 +189,40 @@ void main() {
     expect(cloud.saved, isEmpty);
     expect(cloud.stored['u1']!['first_prayer'], earlier);
     expect(await service.getEarnedCount(userId: 'u1'), 1);
+    expect(changes, 1, reason: 'the Profile count reloads');
+  });
+
+  test('no award while the server does not answer; the next check does it',
+      () async {
+    final earlier = DateTime(2026, 12, 1);
+    await check(AchievementEvent.prayer);
+    prayers = [prayer(0, 'Fajr')];
+    cloud.stored['u1']!['first_prayer'] = earlier;
+    cloud.serverAnswers = false;
+    expect(await check(AchievementEvent.prayer), isEmpty);
+    expect(cloud.stored['u1']!['first_prayer'], earlier,
+        reason: 'the earned date is not overwritten');
+
+    cloud.stored['u1']!.clear();
+    cloud.serverAnswers = true;
+    expect(await check(AchievementEvent.prayer), {'first_prayer'});
+  });
+
+  test('a prayer dated tomorrow by another device does not count yet',
+      () async {
+    prayers = [prayer(-1, 'Fajr')];
+    expect(await check(AchievementEvent.prayer), isEmpty);
+  });
+
+  test('an award from another device shows up as a change', () async {
+    await check(AchievementEvent.prayer);
+    var changes = 0;
+    service.earnedListChanges.listen((_) => changes++);
+    await service.getEarnedAchievements(userId: 'u1');
+    cloud.stored['u1']!['first_task'] = now;
+    await service.getEarnedAchievements(userId: 'u1');
+    await Future<void>.delayed(Duration.zero);
+    expect(changes, 1);
   });
 
   test('two checks at the same time award once', () async {
@@ -208,6 +246,58 @@ void main() {
     service.forgetAccount();
     await check(AchievementEvent.prayer);
     expect(cloud.loads, loads + 1);
+  });
+
+  test('T7: a list that arrives after sign-out is dropped', () async {
+    cloud.stored['u1']!['first_prayer'] = now;
+    cloud.loadGate = Completer<void>();
+    final running = check(AchievementEvent.prayer);
+    await Future<void>.delayed(Duration.zero);
+    service.forgetAccount();
+    cloud.loadGate!.complete();
+    await running;
+    expect(prayerReads, isEmpty, reason: 'the check stops');
+
+    final loads = cloud.loads;
+    await service.getEarnedCount(userId: 'u1');
+    expect(cloud.loads, loads + 1, reason: 'nothing was kept');
+  });
+
+  test('T7: prayers that arrive after sign-out award nothing', () async {
+    final gate = Completer<void>();
+    final slow = AchievementService.forTesting(
+      cloud: cloud,
+      now: () => now,
+      sources: AchievementSources(
+        prayersSince: (uid, from) async {
+          await gate.future;
+          return [prayer(0, 'Fajr')];
+        },
+        completedTasks: (uid) async => 0,
+        dhikrSessions: (uid) async => 0,
+        localIds: () async => {},
+      ),
+    );
+    final running =
+        slow.checkAndAward(userId: 'u1', event: AchievementEvent.prayer);
+    await Future<void>.delayed(Duration.zero);
+    slow.forgetAccount();
+    gate.complete();
+    expect(await running, isEmpty);
+    expect(cloud.saved, isEmpty);
+  });
+
+  test('T7: an award confirmed after sign-out is not announced', () async {
+    prayers = [prayer(0, 'Fajr')];
+    cloud.saveGate = Completer<void>();
+    final running = check(AchievementEvent.prayer);
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    service.forgetAccount();
+    cloud.saveGate!.complete();
+    await running;
+    await Future<void>.delayed(Duration.zero);
+    expect(cloud.saved, ['u1/first_prayer']);
+    expect(announced, isEmpty);
   });
 
   test('an offline earned list is not kept', () async {

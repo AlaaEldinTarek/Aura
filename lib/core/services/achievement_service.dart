@@ -167,7 +167,7 @@ class AchievementSources {
       prayersSince;
   final Future<int> Function(String uid) completedTasks;
 
-  /// Sessions of the last 30 days, at most 200.
+  /// Sessions of the last 30 days.
   final Future<int> Function(String uid) dhikrSessions;
   final Future<Set<String>> Function() localIds;
 
@@ -255,21 +255,30 @@ class AchievementService {
   /// Awards being written, so checks that overlap do not announce one twice.
   final _awarding = <(String, String)>{};
 
-  /// The account whose complete check already ran in this app run.
-  String? _fullyChecked;
+  /// Fires when a reload shows achievements earned on another device.
+  final _reloaded = StreamController<void>.broadcast();
+  Stream<void> get earnedListChanges => _reloaded.stream;
+
+  /// Changes on sign-out, so work started before it neither fills the memory
+  /// again nor announces the old account's achievements.
+  int _generation = 0;
 
   /// Drops everything held for the account (sign-out, account deletion).
   void forgetAccount() {
+    _generation++;
     _earnedUid = null;
     _earned = {};
-    _fullyChecked = null;
   }
 
   Future<List<Achievement>> _loadEarned(String userId) async {
+    final generation = _generation;
     final result = await _cloud.load(userId);
-    if (!result.fromCache) {
+    if (!result.fromCache && generation == _generation) {
+      final earned = {for (final a in result.earned) a.id: a};
+      final changed = _earnedUid == userId && earned.length != _earned.length;
       _earnedUid = userId;
-      _earned = {for (final a in result.earned) a.id: a};
+      _earned = earned;
+      if (changed) _reloaded.add(null);
     }
     return result.earned;
   }
@@ -310,8 +319,7 @@ class AchievementService {
   /// Check and award any newly earned achievements that [event] can change.
   /// Returns the list of newly earned achievements this call.
   ///
-  /// [AchievementEvent.all] reads everything once per app run and account;
-  /// after that it checks only what is on this device.
+  /// [AchievementEvent.all] (opening Profile) checks every group.
   Future<List<Achievement>> checkAndAward({
     required String userId,
     AchievementEvent event = AchievementEvent.all,
@@ -319,8 +327,8 @@ class AchievementService {
     if (userId == 'guest_user') return [];
     FirestoreReadLog.start('checkAndAward');
     final newlyEarned = <Achievement>[];
-    final all = event == AchievementEvent.all && _fullyChecked != userId;
-    var complete = true;
+    final all = event == AchievementEvent.all;
+    final generation = _generation;
 
     try {
       final earnedIds = _earnedUid == userId
@@ -331,12 +339,13 @@ class AchievementService {
       /// Awards what [qualified] returns and is new. A group that cannot be
       /// read does not stop the others.
       Future<void> check(Future<Set<String>> Function() qualified) async {
+        if (generation != _generation) return;
         try {
           for (final id in (await qualified()).difference(earnedIds)) {
+            if (generation != _generation) return;
             await _award(userId, id, now, newlyEarned, askServer: true);
           }
         } catch (e) {
-          complete = false;
           debugPrint('❌ Error checking achievements: $e');
         }
       }
@@ -354,7 +363,6 @@ class AchievementService {
       }
       await check(_sources.localIds);
 
-      if (all && complete && _earnedUid == userId) _fullyChecked = userId;
       if (newlyEarned.isNotEmpty) {
         debugPrint('🏆 ${newlyEarned.length} new achievement(s) earned!');
       }
@@ -368,8 +376,12 @@ class AchievementService {
   /// Reads only what an achievement that is not earned yet still needs.
   Future<Set<String>> _prayerAchievements(
       String userId, Set<String> earnedIds, DateTime now) async {
-    Future<List<PrayerRecord>> since(DateTime from) =>
-        _sources.prayersSince(userId, from);
+    // Another device may already be on tomorrow's date.
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    Future<List<PrayerRecord>> since(DateTime from) async => [
+          for (final r in await _sources.prayersSince(userId, from))
+            if (r.date.isBefore(tomorrow)) r,
+        ];
     bool open(Set<String> ids) => !earnedIds.containsAll(ids);
 
     return {
@@ -397,7 +409,8 @@ class AchievementService {
   }
 
   /// [askServer]: the earned list may be hours old, so first look whether
-  /// another device already earned it.
+  /// another device already earned it. If the server does not answer, nothing is
+  /// awarded; the next check tries again.
   Future<void> _award(
     String userId,
     String achievementId,
@@ -408,20 +421,19 @@ class AchievementService {
     final key = (userId, achievementId);
     if (_earnedUid == userId && _earned.containsKey(achievementId)) return;
     if (!_awarding.add(key)) return;
+    final generation = _generation;
     try {
       if (askServer) {
-        DateTime? before;
-        try {
-          before = await _cloud.earnedAt(userId, achievementId);
-        } catch (_) {
-          // Offline: award it; the write is sent later.
-        }
+        final before = await _cloud.earnedAt(userId, achievementId);
+        if (generation != _generation) return;
         if (before != null) {
           _remember(userId, _earnedAchievement(achievementId, before));
+          _reloaded.add(null);
           return;
         }
       }
       await _cloud.save(userId, achievementId, earnedAt);
+      if (generation != _generation) return;
 
       final earned = _earnedAchievement(achievementId, earnedAt);
       _remember(userId, earned);

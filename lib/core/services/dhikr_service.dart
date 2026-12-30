@@ -11,41 +11,20 @@ class DhikrService {
   static final DhikrService _instance = DhikrService._();
   static DhikrService get instance => _instance;
 
-  // Lazy: forgetting an account must not require Firebase.
-  FirebaseFirestore get _firestore => FirebaseFirestore.instance;
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  /// When the account's sessions of the last 30 days were made, newest 200, for
-  /// the achievement check. Read once per app run, then kept up to date (F47g).
-  String? _recentUid;
-  List<DateTime> _recentSessions = [];
-
-  /// Sessions of the last 30 days, at most 200 (the highest achievement).
+  /// Sessions of the last 30 days, for the achievement check. Counting on the
+  /// server costs one read instead of one per session (F47g).
   Future<int> recentSessionCount(String userId) async {
     final from = DateTime.now().subtract(const Duration(days: 30));
-    if (_recentUid != userId) {
-      final snapshot = await _firestore
-          .collection('users')
-          .doc(userId)
-          .collection('dhikr_sessions')
-          .where('createdAt', isGreaterThanOrEqualTo: from.toIso8601String())
-          .orderBy('createdAt', descending: true)
-          .limit(200)
-          .get();
-      FirestoreReadLog.note('dhikr.recentSessionCount', snapshot.docs.length);
-      final sessions = [
-        for (final doc in snapshot.docs) DhikrSession.fromFirestore(doc).createdAt,
-      ];
-      if (snapshot.metadata.isFromCache) return sessions.length;
-      _recentUid = userId;
-      _recentSessions = sessions;
-    }
-    return _recentSessions.where((t) => !t.isBefore(from)).length;
-  }
-
-  /// Drops everything held for the account (sign-out, account deletion).
-  void forgetAccount() {
-    _recentUid = null;
-    _recentSessions = [];
+    final sessions = _firestore
+        .collection('users')
+        .doc(userId)
+        .collection('dhikr_sessions')
+        .where('createdAt', isGreaterThanOrEqualTo: from.toIso8601String());
+    final result = await sessions.count().get();
+    FirestoreReadLog.note('dhikr.recentSessionCount', 1);
+    return result.count ?? 0;
   }
 
   /// Record a completed dhikr session
@@ -76,7 +55,6 @@ class DhikrService {
 
       await docRef.set(session.toFirestore());
       debugPrint('📿 Dhikr session recorded: $dhikrText x$count');
-      if (_recentUid == userId) _recentSessions.add(now);
       // Check achievements in background (don't block)
       AchievementService.instance
           .checkAndAward(userId: userId, event: AchievementEvent.dhikr);

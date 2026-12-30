@@ -91,6 +91,9 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
   // achievement notification (in-app toast when open, system notification when backgrounded).
   AppLifecycleState _lifecycleState = AppLifecycleState.resumed;
 
+  /// Last time today's prayers were read from the server (desktop polling).
+  DateTime _lastPrayerRefresh = DateTime.now();
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _lifecycleState = state;
@@ -133,8 +136,19 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
       // is visible (F47g). Gaining focus reloads too (resumed, above).
       // forceRefresh bypasses the tracking-service cache so a prayer marked on
       // another device (phone ↔ desktop) is actually re-fetched from Firestore.
-      _prayerSyncTimer = Timer.periodic(kDesktopRefreshInterval, (_) {
-        if (mounted && isAppVisible()) {
+      // The tick itself is local; isPrayerRefreshDue decides when to read.
+      _prayerSyncTimer = Timer.periodic(const Duration(seconds: 30), (_) {
+        if (!mounted) return;
+        final now = DateTime.now();
+        final status = ref.read(dailyPrayerStatusProvider);
+        if (isPrayerRefreshDue(
+          visible: isAppVisible(),
+          dayChanged: status.effectiveToday !=
+              ref.read(dailyPrayerStatusProvider.notifier).computeEffectiveToday(),
+          last: _lastPrayerRefresh,
+          now: now,
+        )) {
+          _lastPrayerRefresh = now;
           final timerPrayerTimes =
               ref.read(prayerTimesProvider).prayerTimes;
           final timerFajrTime =
@@ -371,6 +385,7 @@ class _MainWrapperScreenState extends ConsumerState<MainWrapperScreen>
       debugPrint('Error syncing native prayer statuses: $e');
     } finally {
       if (mounted) {
+        _lastPrayerRefresh = DateTime.now();
         ref
             .read(dailyPrayerStatusProvider.notifier)
             .load(forceRefresh: true, fajrTime: fajrTime);

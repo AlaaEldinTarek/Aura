@@ -11,6 +11,20 @@ bool isAppVisible() => switch (WidgetsBinding.instance.lifecycleState) {
       _ => false,
     };
 
+/// Whether Windows should read today's prayers again: when the Islamic day
+/// changed (midnight, Fajr), otherwise [kDesktopRefreshInterval] after [last].
+/// A read that started within the last minute may still be running, so it is not
+/// repeated. Never while hidden.
+bool isPrayerRefreshDue({
+  required bool visible,
+  required bool dayChanged,
+  required DateTime last,
+  required DateTime now,
+}) =>
+    visible &&
+    now.difference(last).abs() >=
+        (dayChanged ? const Duration(minutes: 1) : kDesktopRefreshInterval);
+
 /// One event per [interval] while [visible].
 Stream<void> desktopRefreshTicks({
   Duration interval = kDesktopRefreshInterval,

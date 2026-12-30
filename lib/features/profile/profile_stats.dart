@@ -24,9 +24,14 @@ final profileStatsLoaderProvider =
 final profileStatsProvider =
     FutureProvider.autoDispose<ProfileStats>((ref) async {
   ref.watch(dailyPrayerStatusProvider.select((s) => s.byDate));
-  final sub = AchievementService.instance.newAchievements
-      .listen((_) => ref.invalidateSelf());
-  ref.onDispose(sub.cancel);
+  final achievements = AchievementService.instance;
+  for (final changes in [
+    achievements.newAchievements,
+    achievements.earnedListChanges,
+  ]) {
+    final sub = changes.listen((_) => ref.invalidateSelf());
+    ref.onDispose(sub.cancel);
+  }
   return ref
       .watch(profileStatsLoaderProvider)(ref.watch(currentUserIdProvider));
 });

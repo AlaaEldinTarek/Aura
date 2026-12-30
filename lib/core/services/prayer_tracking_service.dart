@@ -532,13 +532,14 @@ class PrayerTrackingService {
       for (final doc in snapshot.docs) {
         if (doc.data()['prayerName'] != prayerName) continue;
         await doc.reference.delete();
+        // One by one: the prayer may be marked again before the last delete.
+        _store.remove(userId, doc.id);
         deletedAny = true;
         debugPrint('🗑️ [DELETE] Deleted ${doc.id} ($prayerName for $dateStr)');
       }
 
       if (deletedAny) {
         _removeFromCache(userId, date, prayerName);
-        _store.remove(userId, prayerName, normalizedDate);
         return true;
       }
 

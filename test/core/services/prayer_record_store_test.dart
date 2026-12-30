@@ -85,10 +85,24 @@ void main() {
     expect(ids(records), ['Fajr_12-10', 'Asr_12-20']);
     expect(records.last.status, PrayerStatus.late);
 
-    store.remove('u1', 'Fajr', day10);
+    store.remove('u1', 'Fajr_12-10');
     records = await store.since('u1', day10);
     expect(ids(records), ['Asr_12-20']);
     expect(reads, hasLength(1));
+  });
+
+  test('marking again before the last old duplicate is deleted is kept',
+      () async {
+    server['u1']!.add(_record(day10, 'Fajr').copyWith(id: 'old-duplicate'));
+    await store.since('u1', day10);
+
+    store.remove('u1', 'Fajr_12-10');
+    store.put('u1', _record(day10, 'Fajr', status: PrayerStatus.late));
+    store.remove('u1', 'old-duplicate');
+
+    final records = await store.since('u1', day10);
+    expect(ids(records), ['Fajr_12-10']);
+    expect(records.single.status, PrayerStatus.late);
   });
 
   test('a prayer recorded while the list loads is not lost', () async {
@@ -96,7 +110,7 @@ void main() {
     final loading = store.since('u1', day10);
     await Future<void>.delayed(Duration.zero);
     store.put('u1', _record(day20, 'Asr'));
-    store.remove('u1', 'Fajr', day10);
+    store.remove('u1', 'Fajr_12-10');
     gate!.complete();
 
     expect(ids(await loading), ['Asr_12-20']);

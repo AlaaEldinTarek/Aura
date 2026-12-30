@@ -1,7 +1,7 @@
 # Fix F47g: too many Firestore reads
 
 - **Status:** The owner approved all decisions and both phases on 2026-12-30 ("I agree to everything"). Implemented on
-  `fix/f47g`: 1252 Dart tests pass, analyze 0 issues. Device checks D1-D5 NOT run, so the read counts below are still
+  `fix/f47g`: 1261 Dart tests pass, analyze 0 issues. Device checks D1-D5 NOT run, so the read counts below are still
   calculated, not measured
 - **Date:** 2026-12-30
 - **Level:** C for the code; this document is level A
@@ -62,11 +62,12 @@ Guests cost nothing here: they do not use Firestore.
      them is not earned. After they are earned it is never loaded for them.
    - Streak: older days are loaded only while the streak is still unbroken at the start of the list.
 5. **Check only what the event can change:** a prayer checks prayer achievements, a task checks task achievements, a Wird
-   move checks Wird achievements (local data). Opening Profile checks everything, once per app run.
+   move checks Wird achievements (local data). Opening Profile checks everything; prayers come from memory.
 6. **Dhikr:** today dhikr achievements are awarded only at the next prayer, task, Wird move or Profile visit. They are now
-   checked when a dhikr session is saved, with one query instead of two, until all five are earned.
+   checked when a dhikr session is saved, until all five are earned. The server counts the sessions, which costs one read.
 7. **Earned achievements** are kept in memory. Before a new one is awarded, its own document is read once, so an
-   achievement earned on another device is not announced twice.
+   achievement earned on another device is not announced twice. If the server does not answer, the award waits for the
+   next check.
 8. **Profile** creates its statistics once per visit and again after a prayer changes, not in `build`.
 9. **Unmark** reads only the records of that day (at most about 5, plus old duplicates).
 
@@ -78,7 +79,7 @@ Achievement rules, numbers shown on screen, stored data and texts stay the same,
    the daily summary and the task achievements read the copy the listener keeps on the phone, at no cost. On Windows they
    still read up to 100 tasks after a change, because there is no listener.
 2. On Windows, the lists refresh when the window gets focus, after a local change, and every 5 minutes while it is
-   visible. There is no polling while it is hidden. Adhan and reminders use local timers and are not affected.
+   visible. Today's prayers also refresh when the Islamic day changes (midnight, Fajr). There is no polling while it is hidden. Adhan and reminders use local timers and are not affected.
 
 ### Expected result (CALCULATED)
 
@@ -160,6 +161,17 @@ D1 replaces the calculated numbers in this document.
 
 - **Achievements awarded wrongly or missed.** T1 and T2 compare the new rules with the current ones.
 - **One user's data shown to another.** The store is keyed by user id and cleared on logout and deletion (T7).
+
+## Independent review (Codex CLI, read-only, two rounds, 2026-12-30)
+
+12 findings, then 8 on the fixes, checked against the code. Fixed: suppressed retries, results arriving after sign-out, incomplete task lists
+used too early, dhikr sessions of other devices, records dated tomorrow, unmark racing with a new mark, statistics hidden
+by a failed refresh, the Profile count, and the Windows task and Fajr refresh. In the second round:
+a sign-out during a check, a task that cannot be read, and a recurring task whose next copy fails.
+
+Accepted, all as before this change: two devices that reach the same achievement in the same moment may both announce it;
+the offline Juz switch can replace the earned date of a Juz achievement; marking a prayer again while its old duplicate is
+still being deleted can show it unmarked until the next refresh.
 
 ## Rollback
 
