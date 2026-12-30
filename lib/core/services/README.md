@@ -26,7 +26,7 @@ Native names used here are contracts: [method-channels](/.project-docs/contracts
 | `wird_marker_logic.dart` | Pure marker rules, no I/O: `applySetup`, `applyMove`, `applyKhatma`, `applyRestart`, `applyUndo`, `decideSync`, `progressTotal`, `composeWirdState`, `averagePerCompletedDay` |
 | `achievement_service.dart` | `AchievementService`: `checkAndAward`, `getEarnedAchievements`, `newAchievements` stream |
 | `dhikr_service.dart` | `DhikrService`: `recordSession`, range/recent reads, `getStatistics` |
-| `auth_service.dart` | `AuthService`: email auth, Google sign-in (plugin on mobile, PKCE loopback on desktop), sign-out, delete account |
+| `auth_service.dart` | `AuthService`: email auth, Google sign-in (plugin on mobile, PKCE loopback on desktop), sign-out, identity check (`confirmWithPassword`, `confirmWithGoogle`), `deleteAccount` (the login only) |
 | `firestore_service.dart` | `FirestoreService`: `users/{uid}` CRUD, `updateUserFields`, `userExists` |
 | `sync_service.dart` | `SyncService.syncPendingOperations` (wird push + offline-queue replay) |
 | `offline_queue_service.dart` | `OfflineQueueService` (enqueue/dequeue/getQueue), `QueuedOperation` |
@@ -52,7 +52,8 @@ Native names used here are contracts: [method-channels](/.project-docs/contracts
 | `islamic_events_service.dart` | `IslamicEventsService.getUpcomingEvents` |
 | `analytics_service.dart` | `AnalyticsService`: Firebase Analytics events |
 | `rating_service.dart` | `RatingService.maybeRequest` (in-app review) |
-| `app_support_service.dart` | `AppSupportService`: `shareApp` (share sheet with the Play link), `openStorePage`, both return false on failure; static `textWithLink` |
+| `app_support_service.dart` | `AppSupportService`: `shareApp` (share sheet with the Play link), `openStorePage`, `openPrivacyPolicy`, all return false on failure; static `textWithLink` |
+| `account_deletion.dart` | `AccountDeletion.run(uid)`: Firestore tree, then the login, then `clearAccountFromPhone`; `accountCollections` must list every subcollection of `users/{uid}` (tested against the contract) |
 | `firebase_options.dart` | `DefaultFirebaseOptions.currentPlatform` (generated config; do not edit) |
 | `google_oauth_config.dart` / `.template.dart` | desktop OAuth client constants (real file is git-ignored; copy the template) |
 

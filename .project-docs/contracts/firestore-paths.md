@@ -14,5 +14,8 @@ changes without an approved spec. Guest user id is `'guest_user'` (`task_service
 | `users/{uid}/{operation.collection}` | `sync_service.dart:87,106` (offline queue; values `prayer_records`, `dhikr_sessions`, `tasks` per `offline_queue_service.dart:9`) | collection | Partial — no `QueuedOperation(` producer found (UNKNOWN whether queue is populated) |
 | `_` (local id generation only, never written) | `task_service.dart:34` | — | Verified |
 
+Account deletion (`account_deletion.dart`, 2026-12-30) removes `users/{uid}` and every subcollection above. A new subcollection must
+also be added to `accountCollections`; `test/core/services/account_deletion_test.dart` (T9) compares the two lists.
+
 Daily content (Hadith/Ayah/Dua): no Firestore path found — UNKNOWN source (likely bundled assets; Step 2.4).
 `prayer_records` name casing: `{prayerName}` is whatever caller passes ('Zuhr' vs 'Dhuhr' UNKNOWN per call site).

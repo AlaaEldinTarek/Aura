@@ -12,7 +12,8 @@ it reads and writes through auth, preference, task, achievement and prayer-track
 | File | Public symbols / entry points |
 | --- | --- |
 | `profile_screen.dart` | `ProfileScreen()` (no params, `ConsumerWidget`). Private: `_ProfileStatCard`, `_AppModeTiles`, `_AchievementsBadgeGrid` (+ state) |
-| `support_aura_section.dart` | `SupportAuraSection()`: share the Play link, open the store page (`AppSupportService`); Android only (`isAvailable`), shown to signed-in users and on the login prompt; a failure shows an `AuraAlert` |
+| `support_aura_section.dart` | `SupportAuraSection()`: share the Play link, open the store page (`AppSupportService`); Android only (`isAvailable`), shown to signed-in users and on the login prompt; a failure shows an `AuraAlert`. `PrivacyPolicyTile()`: every platform, About section and login prompt |
+| `delete_account_dialog.dart` | `showDeleteAccount(context)`: explain, confirm identity, delete, then `/login`; `DeleteAccountDialog` |
 
 - Watches: `authStateProvider` (`authStateChanges`), `themeModeProvider`, `appModeProvider`, `taskStatisticsProvider`,
   `guestMigrationProvider`.
@@ -34,6 +35,9 @@ it reads and writes through auth, preference, task, achievement and prayer-track
   mount); collapsed view shows a fixed number, "Show all" expands, tap → `/achievements`.
 - **Account**: edit name → `user.updateDisplayName`; change password → `updatePassword` if length ≥ 6. Errors are
   shown raw (`'Error: $e'`). Both tiles show for every provider (Google too).
+- **Delete account**: nothing is deleted before the identity is confirmed, nor after Cancel. The dialog cannot be closed
+  while deleting. After success the Wird, azkar, Quran and prayer-status providers are invalidated, because they keep the
+  deleted data in memory (`docs/designs/feature-account-deletion.md`).
 - **App Tour** resets all eight tutorial flags (`setTutorialCompleted(false)`, `setTutorial*Seen(false)`).
 - **Version**: Windows shows `AppConstants.desktopVersion` (findings F28); other platforms `PackageInfo`
   `version+buildNumber`.

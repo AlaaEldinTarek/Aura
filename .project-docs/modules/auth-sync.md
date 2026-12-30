@@ -17,6 +17,9 @@ Verified against code 2026-11-07 (reference/2026-11-07_DRIFT_REPORT.md). Collect
 - Logout (Profile): `AuthService.signOut` (Firebase + Google; throws if either fails, logged `❌ [AUTH]`); if no user is
   signed in afterwards → `/login` with the stack cleared. Prefs, settings and local data are kept (F59).
 
+- Delete account (Profile): `showDeleteAccount` → identity check → `AccountDeletion.run` (Firestore tree, login, phone) → `/login`;
+  spec docs/designs/feature-account-deletion.md.
+
 ## Auth
 - Email/Password, guest mode. Google: `google_sign_in` on mobile; desktop uses a loopback PKCE flow
   (`_signInWithGoogleDesktop`; no timeout / no `state`, F20 backlog).

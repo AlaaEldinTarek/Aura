@@ -33,28 +33,46 @@ class SupportAuraSection extends StatelessWidget {
             title: 'support_share_title'.tr(),
             subtitle: 'support_share_subtitle'.tr(),
             onTap: () =>
-                _open(context, support.shareApp('support_share_message'.tr())),
+                _show(context, support.shareApp('support_share_message'.tr())),
           ),
           SettingTile(
             icon: Icons.star_outline,
             iconColor: const Color(0xFFD4A017),
             title: 'support_rate_title'.tr(),
             subtitle: 'support_rate_subtitle'.tr(),
-            onTap: () => _open(context, support.openStorePage()),
+            onTap: () => _show(context, support.openStorePage()),
           ),
         ]),
       ],
     );
   }
+}
 
-  /// Tells the user when the share sheet or the store page did not open.
-  Future<void> _open(BuildContext context, Future<bool> opening) async {
-    final opened = await opening;
-    if (opened || !context.mounted) return;
-    await AuraAlert.show(
-      context,
-      message: 'support_error'.tr(),
-      kind: AuraAlertKind.error,
+/// Opens the privacy policy web page. On every platform, for guests too.
+class PrivacyPolicyTile extends StatelessWidget {
+  const PrivacyPolicyTile({super.key, this.service});
+
+  /// Replaced in tests.
+  final AppSupportService? service;
+
+  @override
+  Widget build(BuildContext context) {
+    return SettingTile(
+      icon: Icons.privacy_tip_outlined,
+      title: 'privacy_policy_title'.tr(),
+      onTap: () => _show(
+          context, (service ?? AppSupportService.instance).openPrivacyPolicy()),
     );
   }
+}
+
+/// Tells the user when the share sheet or a page did not open.
+Future<void> _show(BuildContext context, Future<bool> opening) async {
+  final opened = await opening;
+  if (opened || !context.mounted) return;
+  await AuraAlert.show(
+    context,
+    message: 'support_error'.tr(),
+    kind: AuraAlertKind.error,
+  );
 }

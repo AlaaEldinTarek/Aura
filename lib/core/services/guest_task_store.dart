@@ -273,6 +273,14 @@ class GuestTaskStore {
       (e) => e.attempted
           ? e.copyWith(deleted: true, revision: e.revision + 1)
           : null);
+
+  /// Drops everything [uid] accepted, after the account was deleted.
+  /// Unassigned guest tasks stay.
+  Future<void> removeOwned(String uid) => _locked(() async {
+        final entries = await _read();
+        final kept = entries.where((e) => e.owner != uid).toList();
+        if (kept.length != entries.length) await _write(kept);
+      });
 }
 
 /// The account's view of its tasks: [remote] with the not yet uploaded

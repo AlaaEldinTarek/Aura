@@ -9,6 +9,11 @@ class AppConstants {
   static const String playStoreUrl =
       'https://play.google.com/store/apps/details?id=com.aura.hala';
 
+  /// Source: privacy_policy.html in the public repo AlaaEldinTarek/aura-adhans.
+  /// Also entered in Play Console, so the address must not change.
+  static const String privacyPolicyUrl =
+      'https://alaaeldintarek.github.io/aura-adhans/privacy_policy.html';
+
   // Brand Colors
   static const Color primaryColor = Color(0xFFF5B301);
   static const Color primaryDark = Color(0xFFD4890A);

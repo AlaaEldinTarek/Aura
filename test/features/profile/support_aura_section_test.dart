@@ -67,6 +67,32 @@ void main() {
     expect(SupportAuraSection.isAvailable, isTrue);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
+  testWidgets('the privacy tile opens the policy, and tells about a failure',
+      (tester) async {
+    final opened = <String>[];
+    var works = true;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: PrivacyPolicyTile(
+          service: AppSupportService(openUrl: (url) async {
+            opened.add('$url');
+            return works;
+          }),
+        ),
+      ),
+    ));
+
+    await tester.tap(find.text('privacy_policy_title'));
+    await tester.pumpAndSettle();
+    expect(opened, [AppConstants.privacyPolicyUrl]);
+    expect(find.text('support_error'), findsNothing);
+
+    works = false;
+    await tester.tap(find.text('privacy_policy_title'));
+    await tester.pumpAndSettle();
+    expect(find.text('support_error'), findsOneWidget);
+  });
+
   testWidgets('T7: not available on Windows', (tester) async {
     expect(SupportAuraSection.isAvailable, isFalse);
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));

@@ -11,6 +11,19 @@ import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+enum IdentityFailure { cancelled, wrongPassword, wrongAccount, other }
+
+/// Why [AuthService.confirmWithPassword] or [AuthService.confirmWithGoogle]
+/// did not confirm the signed-in user.
+class IdentityException implements Exception {
+  const IdentityException(this.reason);
+
+  final IdentityFailure reason;
+
+  @override
+  String toString() => 'IdentityException: ${reason.name}';
+}
+
 class AuthService {
   AuthService._();
 
@@ -134,6 +147,13 @@ class AuthService {
   static const _googleClientSecret = kGoogleDesktopClientSecret;
 
   Future<UserCredential> _signInWithGoogleDesktop() async {
+    final credential = await _googleDesktopCredential();
+    final userCredential = await _auth.signInWithCredential(credential);
+    developer.log('🔐 [GOOGLE_DESKTOP] Firebase sign-in successful: ${userCredential.user?.uid}', name: 'AuthService');
+    return userCredential;
+  }
+
+  Future<OAuthCredential> _googleDesktopCredential() async {
     developer.log('🔐 [GOOGLE_DESKTOP] Starting PKCE OAuth flow', name: 'AuthService');
 
     final verifier = _generateCodeVerifier();
@@ -209,16 +229,12 @@ class AuthService {
       throw Exception('Failed to get ID token from Google');
     }
 
-    developer.log('🔐 [GOOGLE_DESKTOP] Got tokens, signing into Firebase', name: 'AuthService');
+    developer.log('🔐 [GOOGLE_DESKTOP] Got tokens', name: 'AuthService');
 
-    final credential = GoogleAuthProvider.credential(
+    return GoogleAuthProvider.credential(
       idToken: idToken,
       accessToken: accessToken,
     );
-
-    final userCredential = await _auth.signInWithCredential(credential);
-    developer.log('🔐 [GOOGLE_DESKTOP] Firebase sign-in successful: ${userCredential.user?.uid}', name: 'AuthService');
-    return userCredential;
   }
 
   String _generateCodeVerifier() {
@@ -252,7 +268,61 @@ class AuthService {
     }
   }
 
-  // Delete Account
+  /// True if the signed-in user can confirm their identity with Google.
+  bool get usesGoogle =>
+      currentUser?.providerData.any((p) => p.providerId == 'google.com') ??
+      false;
+
+  /// Confirms the signed-in user with their password. Firebase requires a
+  /// recent confirmation before an account can be deleted.
+  Future<void> confirmWithPassword(String password) => _confirm(
+        () async => EmailAuthProvider.credential(
+            email: userEmail ?? '', password: password),
+        rejected: IdentityFailure.wrongPassword,
+      );
+
+  /// Confirms the signed-in user with Google. Always shows the account picker.
+  Future<void> confirmWithGoogle() => _confirm(() async {
+        if (!kIsWeb &&
+            (Platform.isWindows || Platform.isMacOS || Platform.isLinux)) {
+          return _googleDesktopCredential();
+        }
+        await _googleSignIn.signOut();
+        final account = await _googleSignIn.signIn();
+        if (account == null) {
+          throw const IdentityException(IdentityFailure.cancelled);
+        }
+        final tokens = await account.authentication;
+        return GoogleAuthProvider.credential(
+          accessToken: tokens.accessToken,
+          idToken: tokens.idToken,
+        );
+      });
+
+  Future<void> _confirm(
+    Future<AuthCredential> Function() credential, {
+    IdentityFailure rejected = IdentityFailure.other,
+  }) async {
+    try {
+      final user = currentUser;
+      if (user == null) throw const IdentityException(IdentityFailure.other);
+      await user.reauthenticateWithCredential(await credential());
+    } on IdentityException {
+      rethrow;
+    } on FirebaseAuthException catch (e) {
+      debugPrint('❌ [AUTH] Identity check failed: ${e.code}');
+      throw IdentityException(switch (e.code) {
+        'wrong-password' || 'invalid-credential' => rejected,
+        'user-mismatch' => IdentityFailure.wrongAccount,
+        _ => IdentityFailure.other,
+      });
+    } catch (e) {
+      debugPrint('❌ [AUTH] Identity check failed: $e');
+      throw const IdentityException(IdentityFailure.other);
+    }
+  }
+
+  // Delete Account: the login only. The whole flow is in account_deletion.dart.
   Future<void> deleteAccount() async {
     try {
       await _auth.currentUser?.delete();
@@ -263,6 +333,12 @@ class AuthService {
       throw Exception('Failed to delete account: ${e.message}');
     } catch (e) {
       throw Exception('Failed to delete account: $e');
+    }
+    try {
+      // Otherwise the next Google sign-in reuses this account without asking.
+      await _googleSignIn.signOut();
+    } catch (e) {
+      debugPrint('⚠️ [AUTH] Google sign-out after deletion failed: $e');
     }
   }
 
