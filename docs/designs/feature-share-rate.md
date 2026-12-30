@@ -1,7 +1,7 @@
 # Feature: "Share Aura" and "Rate Aura" in Profile
 
 - **Status:** p1 and p2 approved by the owner 2026-12-30 ("approve phase share-rate-p1", "approve phase share-rate-p2");
-  implemented on `feature/share-rate`. 1176 Dart tests pass, analyze 0 issues; device results are below
+  implemented on `feature/share-rate`. 1180 Dart tests pass, analyze 0 issues; device results are below
 - **Date:** 2026-12-30
 - **Level:** C for the code; this document is level A
 - **Source:** Testers Community feedback report on the closed test (items 2 and 3)
@@ -92,6 +92,7 @@ tags. No Kotlin change.
 | T5 | Tapping the share tile shares the message with the link |
 | T6 | A failure shows the error message |
 | T7 | The section is available on Android and not on Windows |
+| T8 | A guest on a 360 x 640 screen can reach both tiles, in English and Arabic, at font scale 1.0 and 1.6 |
 
 Then `flutter analyze` with 0 issues and all Dart tests.
 
@@ -113,6 +114,18 @@ Then `flutter analyze` with 0 issues and all Dart tests.
 
 Seen during the run: while a prayer is untracked, the existing "Untracked Prayers" window opens on returning from the
 share sheet or Google Play and takes the first tap. That is the normal resume check, not part of this change.
+
+### Results p2, 2026-12-30 (run by Claude over adb, release APK from 67c4007, nova 5T, signed in, English, dark)
+
+| Check | Result |
+| --- | --- |
+| Section in Profile, after Settings | PASS |
+| Share and Rate from Profile | PASS: share sheet with the text and link; Google Play opened on the first tap |
+| "Show all (+29)" | PASS |
+| No crash in the log | PASS |
+| Text with the streak image | NOT run: the button needs a streak above 0 |
+| Text with the khatma image | NOT run: it needs a completed khatma |
+| Guest view on a device | NOT run: signing out clears the phone's alarms, and the installed x64 emulator cannot run here. Covered by T8 |
 
 ## Rollback
 
