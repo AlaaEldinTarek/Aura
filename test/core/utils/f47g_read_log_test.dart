@@ -25,7 +25,7 @@ void main() {
     ]) {
       expect(File(f).readAsStringSync(), contains('FirestoreReadLog.note('), reason: f);
     }
-    expect(File('lib/features/profile/profile_screen.dart').readAsStringSync(),
+    expect(File('lib/features/profile/profile_stats.dart').readAsStringSync(),
         contains("FirestoreReadLog.start('_loadProfileStats')"));
     expect(File('lib/core/services/achievement_service.dart').readAsStringSync(),
         contains("FirestoreReadLog.start('checkAndAward')"));

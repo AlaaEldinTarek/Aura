@@ -4,12 +4,16 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/achievement.dart';
 import '../models/prayer_record.dart';
+import '../utils/prayer_achievement_rules.dart';
 import 'prayer_tracking_service.dart';
 import 'dhikr_service.dart';
 import 'task_service.dart';
 import 'wird_marker_service.dart';
 import 'wird_service.dart';
 import '../utils/firestore_read_log.dart';
+
+export '../utils/prayer_achievement_rules.dart'
+    show consistency80Qualifies, kConsistency80MinCompleted;
 
 /// The Wird achievements the marker values qualify for. [khatmaCount] and
 /// [pages] come from `WirdMarkerService.khatmaCountLocal` and `progressTotalLocal`.
@@ -21,20 +25,6 @@ List<String> wirdAchievementIds({required int khatmaCount, required int pages}) 
     if (pages >= 300) 'wird_pages_300',
   ];
 }
-
-/// Completed prayers needed in the 30-day window for `consistency_80`: 80% of
-/// 30 days x 5 prayers. Without a minimum, one logged prayer is 1 of 1 = 100%
-/// and a brand-new account earned "Regular Prayer" with "First Step".
-const int kConsistency80MinCompleted = 120;
-
-/// `consistency_80` (80% or more over 30 days): the rate must hold AND there
-/// must be about 30 days of real tracking behind it. Pure, so it is tested
-/// without Firebase.
-bool consistency80Qualifies({
-  required double completionRate,
-  required int completedPrayers,
-}) =>
-    completionRate >= 0.8 && completedPrayers >= kConsistency80MinCompleted;
 
 /// The juz achievements a total qualifies for (docs/designs/mode-separation.md,
 /// decisions H and J). The total is worked out each time as
@@ -110,38 +100,194 @@ Future<List<String>> awardJuzAchievementsBeforeEmptying({
   return List.of(awarded);
 }
 
+/// What happened, so only the achievements it can change are checked (F47g).
+enum AchievementEvent { all, prayer, task, wird, dhikr }
+
+/// The stored achievements of an account, replaced in tests.
+abstract interface class AchievementCloud {
+  /// `fromCache` is true when the server did not answer.
+  Future<({List<Achievement> earned, bool fromCache})> load(String uid);
+
+  /// When [id] was earned according to the server, or null. Throws offline.
+  Future<DateTime?> earnedAt(String uid, String id);
+
+  Future<void> save(String uid, String id, DateTime earnedAt);
+}
+
+class FirestoreAchievementCloud implements AchievementCloud {
+  CollectionReference<Map<String, dynamic>> _achievements(String uid) =>
+      FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .collection('achievements');
+
+  @override
+  Future<({List<Achievement> earned, bool fromCache})> load(String uid) async {
+    final snapshot = await _achievements(uid).get();
+    FirestoreReadLog.note('achievement.load', snapshot.docs.length);
+    return (
+      earned: [
+        for (final doc in snapshot.docs)
+          Achievement.earnedFromFirestore(
+            doc.data()['id'] as String? ?? doc.id,
+            DateTime.parse(doc.data()['earnedAt'] as String),
+          ),
+      ],
+      fromCache: snapshot.metadata.isFromCache,
+    );
+  }
+
+  @override
+  Future<DateTime?> earnedAt(String uid, String id) async {
+    final doc = await _achievements(uid)
+        .doc(id)
+        .get(const GetOptions(source: Source.server));
+    FirestoreReadLog.note('achievement.earnedAt', 1);
+    final value = doc.data()?['earnedAt'] as String?;
+    return value == null ? null : DateTime.parse(value);
+  }
+
+  @override
+  Future<void> save(String uid, String id, DateTime earnedAt) =>
+      _achievements(uid)
+          .doc(id)
+          .set({'id': id, 'earnedAt': earnedAt.toIso8601String()});
+}
+
+/// What the checks read. The defaults are the real services.
+class AchievementSources {
+  const AchievementSources({
+    this.prayersSince = _prayersSince,
+    this.completedTasks = _completedTasks,
+    this.dhikrSessions = _dhikrSessions,
+    this.localIds = localAchievementIds,
+  });
+
+  final Future<List<PrayerRecord>> Function(String uid, DateTime from)
+      prayersSince;
+  final Future<int> Function(String uid) completedTasks;
+
+  /// Sessions of the last 30 days.
+  final Future<int> Function(String uid) dhikrSessions;
+  final Future<Set<String>> Function() localIds;
+
+  static Future<List<PrayerRecord>> _prayersSince(String uid, DateTime from) =>
+      PrayerTrackingService.instance.recordsSince(uid, from);
+
+  static Future<int> _completedTasks(String uid) async =>
+      (await TaskService.instance.getStatistics(userId: uid)).completed;
+
+  static Future<int> _dhikrSessions(String uid) =>
+      DhikrService.instance.recentSessionCount(uid);
+}
+
+/// The task-streak and Wird achievements the data on this device qualifies for.
+/// No network, so every check includes them.
+Future<Set<String>> localAchievementIds() async {
+  final prefs = await SharedPreferences.getInstance();
+  final taskStreak = prefs.getInt('task_streak_count') ?? 0;
+  final wirdStreak = prefs.getInt('wird_streak_count') ?? 0;
+  return {
+    if (taskStreak >= 7) 'task_streak_7',
+    if (taskStreak >= 30) 'task_streak_30',
+    if ((prefs.getInt('wird_total_days_completed') ?? 0) >= 1) 'wird_first',
+    if (wirdStreak >= 7) 'wird_streak_7',
+    if (wirdStreak >= 30) 'wird_streak_30',
+    if (wirdStreak >= 100) 'wird_streak_100',
+    ...wirdAchievementIds(
+      khatmaCount: await WirdMarkerService.instance.khatmaCountLocal(),
+      pages: await WirdMarkerService.instance.progressTotalLocal(),
+    ),
+    // Juz achievements: khatmas x 30 + checked cards (mode-separation, H, J).
+    // A juz user earns them without switching modes.
+    ...await localWirdJuzAchievementIds(),
+  };
+}
+
+const _taskThresholds = {
+  'first_task': 1,
+  'tasks_10': 10,
+  'tasks_25': 25,
+  'tasks_50': 50,
+  'tasks_100': 100,
+};
+
+const _dhikrThresholds = {
+  'dhikr_first': 1,
+  'dhikr_10': 10,
+  'dhikr_50': 50,
+  'dhikr_100': 100,
+  'dhikr_200': 200,
+};
+
 /// Service for checking and awarding achievements.
 /// Listen to [newAchievements] stream to show UI notifications on unlock.
 class AchievementService {
-  AchievementService._();
+  AchievementService._()
+      : _cloud = FirestoreAchievementCloud(),
+        _sources = const AchievementSources(),
+        _now = DateTime.now;
+
+  @visibleForTesting
+  AchievementService.forTesting({
+    required AchievementCloud cloud,
+    required AchievementSources sources,
+    DateTime Function()? now,
+  })  : _cloud = cloud,
+        _sources = sources,
+        _now = now ?? DateTime.now;
 
   static final AchievementService _instance = AchievementService._();
   static AchievementService get instance => _instance;
 
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final AchievementCloud _cloud;
+  final AchievementSources _sources;
+  final DateTime Function() _now;
 
   // Stream emitting each achievement the moment it is earned
   final _controller = StreamController<Achievement>.broadcast();
   Stream<Achievement> get newAchievements => _controller.stream;
 
+  /// One account's earned achievements, once the server has listed them.
+  String? _earnedUid;
+  Map<String, Achievement> _earned = {};
+
+  /// Awards being written, so checks that overlap do not announce one twice.
+  final _awarding = <(String, String)>{};
+
+  /// Fires when a reload shows achievements earned on another device.
+  final _reloaded = StreamController<void>.broadcast();
+  Stream<void> get earnedListChanges => _reloaded.stream;
+
+  /// Changes on sign-out, so work started before it neither fills the memory
+  /// again nor announces the old account's achievements.
+  int _generation = 0;
+
+  /// Drops everything held for the account (sign-out, account deletion).
+  void forgetAccount() {
+    _generation++;
+    _earnedUid = null;
+    _earned = {};
+  }
+
+  Future<List<Achievement>> _loadEarned(String userId) async {
+    final generation = _generation;
+    final result = await _cloud.load(userId);
+    if (!result.fromCache && generation == _generation) {
+      final earned = {for (final a in result.earned) a.id: a};
+      final changed = _earnedUid == userId && earned.length != _earned.length;
+      _earnedUid = userId;
+      _earned = earned;
+      if (changed) _reloaded.add(null);
+    }
+    return result.earned;
+  }
+
   /// Get all earned achievements for a user
   Future<List<Achievement>> getEarnedAchievements({required String userId}) async {
     if (userId == 'guest_user') return [];
     try {
-      final snapshot = await _firestore
-          .collection('users')
-          .doc(userId)
-          .collection('achievements')
-          .get();
-      FirestoreReadLog.note('achievement.getEarnedAchievements', snapshot.docs.length);
-
-      return snapshot.docs.map((doc) {
-        final data = doc.data();
-        return Achievement.earnedFromFirestore(
-          data['id'] as String? ?? doc.id,
-          DateTime.parse(data['earnedAt'] as String),
-        );
-      }).toList();
+      return await _loadEarned(userId);
     } catch (e) {
       debugPrint('❌ Error getting achievements: $e');
       return [];
@@ -157,291 +303,65 @@ class AchievementService {
     Duration timeout = kJuzSwitchCheckTimeout,
   }) async {
     final newlyEarned = <Achievement>[];
-    final now = DateTime.now();
+    final now = _now();
     await awardJuzAchievementsBeforeEmptying(
       userId: userId,
       juzKhatmCount: juzKhatmCount,
       checkedJuz: checkedJuz,
       timeout: timeout,
-      loadEarnedIds: () async {
-        final snapshot = await _firestore
-            .collection('users')
-            .doc(userId)
-            .collection('achievements')
-            .get();
-        FirestoreReadLog.note('achievement.checkJuzAchievements', snapshot.docs.length);
-        return snapshot.docs.map((doc) {
-          final data = doc.data();
-          return data['id'] as String? ?? doc.id;
-        }).toSet();
-      },
+      loadEarnedIds: () async =>
+          {for (final a in await _loadEarned(userId)) a.id},
       award: (id) => _award(userId, id, now, newlyEarned),
     );
     return List.of(newlyEarned);
   }
 
-  /// Check and award any newly earned achievements.
+  /// Check and award any newly earned achievements that [event] can change.
   /// Returns the list of newly earned achievements this call.
-  Future<List<Achievement>> checkAndAward({required String userId}) async {
+  ///
+  /// [AchievementEvent.all] (opening Profile) checks every group.
+  Future<List<Achievement>> checkAndAward({
+    required String userId,
+    AchievementEvent event = AchievementEvent.all,
+  }) async {
     if (userId == 'guest_user') return [];
     FirestoreReadLog.start('checkAndAward');
     final newlyEarned = <Achievement>[];
+    final all = event == AchievementEvent.all;
+    final generation = _generation;
 
     try {
-      final earnedSnapshot = await _firestore
-          .collection('users')
-          .doc(userId)
-          .collection('achievements')
-          .get();
-      FirestoreReadLog.note('achievement.checkAndAward', earnedSnapshot.docs.length);
+      final earnedIds = _earnedUid == userId
+          ? _earned.keys.toSet()
+          : {for (final a in await _loadEarned(userId)) a.id};
+      final now = _now();
 
-      final earnedIds = earnedSnapshot.docs.map((doc) {
-        final data = doc.data();
-        return data['id'] as String? ?? doc.id;
-      }).toSet();
-
-      final now = DateTime.now();
-
-      // ── Prayer stats (reused across multiple checks) ───────────────────────
-      final stats365 = await PrayerTrackingService.instance.getStatistics(
-        userId: userId,
-        startDate: now.subtract(const Duration(days: 365)),
-        endDate: now,
-      );
-      final totalPrayers = stats365.completedOnTime + stats365.completedLate;
-
-      // ── first_prayer ───────────────────────────────────────────────────────
-      if (!earnedIds.contains('first_prayer') && totalPrayers > 0) {
-        await _award(userId, 'first_prayer', now, newlyEarned);
-      }
-
-      // ── Prayer streak achievements ─────────────────────────────────────────
-      final streak = await PrayerTrackingService.instance
-          .calculateCurrentStreak(userId: userId);
-
-      if (!earnedIds.contains('streak_7') && streak >= 7) {
-        await _award(userId, 'streak_7', now, newlyEarned);
-      }
-      if (!earnedIds.contains('streak_30') && streak >= 30) {
-        await _award(userId, 'streak_30', now, newlyEarned);
-      }
-      if (!earnedIds.contains('streak_100') && streak >= 100) {
-        await _award(userId, 'streak_100', now, newlyEarned);
-      }
-      if (!earnedIds.contains('streak_365') && streak >= 365) {
-        await _award(userId, 'streak_365', now, newlyEarned);
-      }
-
-      // ── perfect_day ───────────────────────────────────────────────────────
-      if (!earnedIds.contains('perfect_day')) {
-        final todayData = await PrayerTrackingService.instance.getMonthData(
-          userId: userId,
-          month: now,
-        );
-        final today = DateTime(now.year, now.month, now.day);
-        if (todayData[today]?.isComplete == true) {
-          await _award(userId, 'perfect_day', now, newlyEarned);
+      /// Awards what [qualified] returns and is new. A group that cannot be
+      /// read does not stop the others.
+      Future<void> check(Future<Set<String>> Function() qualified) async {
+        if (generation != _generation) return;
+        try {
+          for (final id in (await qualified()).difference(earnedIds)) {
+            if (generation != _generation) return;
+            await _award(userId, id, now, newlyEarned, askServer: true);
+          }
+        } catch (e) {
+          debugPrint('❌ Error checking achievements: $e');
         }
       }
 
-      // ── consistency_80 ────────────────────────────────────────────────────
-      if (!earnedIds.contains('consistency_80')) {
-        final stats30 = await PrayerTrackingService.instance.getStatistics(
-          userId: userId,
-          startDate: now.subtract(const Duration(days: 30)),
-          endDate: now,
-        );
-        if (consistency80Qualifies(
-          completionRate: stats30.completionRate,
-          completedPrayers: stats30.completedOnTime + stats30.completedLate,
-        )) {
-          await _award(userId, 'consistency_80', now, newlyEarned);
-        }
+      if (all || event == AchievementEvent.prayer) {
+        await check(() => _prayerAchievements(userId, earnedIds, now));
       }
-
-      // ── prayers_100 ───────────────────────────────────────────────────────
-      if (!earnedIds.contains('prayers_100') && totalPrayers >= 100) {
-        await _award(userId, 'prayers_100', now, newlyEarned);
+      if (all || event == AchievementEvent.dhikr) {
+        await check(() => _reached(
+            _dhikrThresholds, earnedIds, () => _sources.dhikrSessions(userId)));
       }
-
-      // ── prayers_500 ──────────────────────────────────────────────────────
-      if (!earnedIds.contains('prayers_500') && totalPrayers >= 500) {
-        await _award(userId, 'prayers_500', now, newlyEarned);
+      if (all || event == AchievementEvent.task) {
+        await check(() => _reached(
+            _taskThresholds, earnedIds, () => _sources.completedTasks(userId)));
       }
-
-      // ── perfect_week (7 consecutive perfect days) ────────────────────────
-      if (!earnedIds.contains('perfect_week')) {
-        if (await _checkPerfectWeek(userId: userId, now: now)) {
-          await _award(userId, 'perfect_week', now, newlyEarned);
-        }
-      }
-
-      // ── on_time_50 (50 on-time prayers total) ─────────────────────────────
-      if (!earnedIds.contains('on_time_50') && stats365.completedOnTime >= 50) {
-        await _award(userId, 'on_time_50', now, newlyEarned);
-      }
-
-      // ── early_bird (Fajr on-time 7 consecutive days) ──────────────────────
-      if (!earnedIds.contains('early_bird')) {
-        if (await _checkSpecificPrayerStreak(
-          userId: userId, prayerName: 'Fajr', requiredDays: 7, now: now,
-        )) {
-          await _award(userId, 'early_bird', now, newlyEarned);
-        }
-      }
-
-      // ── night_prayer (Isha on-time 7 consecutive days) ────────────────────
-      if (!earnedIds.contains('night_prayer')) {
-        if (await _checkSpecificPrayerStreak(
-          userId: userId, prayerName: 'Isha', requiredDays: 7, now: now,
-        )) {
-          await _award(userId, 'night_prayer', now, newlyEarned);
-        }
-      }
-
-      // ── fajr_streak_30 ───────────────────────────────────────────────────
-      if (!earnedIds.contains('fajr_streak_30')) {
-        if (await _checkSpecificPrayerStreak(
-          userId: userId, prayerName: 'Fajr', requiredDays: 30, now: now,
-        )) {
-          await _award(userId, 'fajr_streak_30', now, newlyEarned);
-        }
-      }
-
-      // ── isha_streak_30 ───────────────────────────────────────────────────
-      if (!earnedIds.contains('isha_streak_30')) {
-        if (await _checkSpecificPrayerStreak(
-          userId: userId, prayerName: 'Isha', requiredDays: 30, now: now,
-        )) {
-          await _award(userId, 'isha_streak_30', now, newlyEarned);
-        }
-      }
-
-      // ── all_on_time_day (all 5 on-time in one day) ──────────────────────
-      if (!earnedIds.contains('all_on_time_day')) {
-        if (await _checkAllOnTimeDay(userId: userId, now: now)) {
-          await _award(userId, 'all_on_time_day', now, newlyEarned);
-        }
-      }
-
-      // ── Dhikr achievements ────────────────────────────────────────────────
-      final dhikrStats = await DhikrService.instance.getStatistics(userId: userId);
-
-      if (!earnedIds.contains('dhikr_first') && dhikrStats.totalSessions >= 1) {
-        await _award(userId, 'dhikr_first', now, newlyEarned);
-      }
-      if (!earnedIds.contains('dhikr_10') && dhikrStats.totalSessions >= 10) {
-        await _award(userId, 'dhikr_10', now, newlyEarned);
-      }
-      if (!earnedIds.contains('dhikr_50') && dhikrStats.totalSessions >= 50) {
-        await _award(userId, 'dhikr_50', now, newlyEarned);
-      }
-      if (!earnedIds.contains('dhikr_100') && dhikrStats.totalSessions >= 100) {
-        await _award(userId, 'dhikr_100', now, newlyEarned);
-      }
-      if (!earnedIds.contains('dhikr_200') && dhikrStats.totalSessions >= 200) {
-        await _award(userId, 'dhikr_200', now, newlyEarned);
-      }
-
-      // ── Task achievements ─────────────────────────────────────────────────
-      final prefs = await SharedPreferences.getInstance();
-      final taskStats = await TaskService.instance.getStatistics(userId: userId);
-      final completedTasks = taskStats.completed;
-
-      if (!earnedIds.contains('first_task') && completedTasks >= 1) {
-        await _award(userId, 'first_task', now, newlyEarned);
-      }
-      if (!earnedIds.contains('tasks_10') && completedTasks >= 10) {
-        await _award(userId, 'tasks_10', now, newlyEarned);
-      }
-      if (!earnedIds.contains('tasks_25') && completedTasks >= 25) {
-        await _award(userId, 'tasks_25', now, newlyEarned);
-      }
-      if (!earnedIds.contains('tasks_50') && completedTasks >= 50) {
-        await _award(userId, 'tasks_50', now, newlyEarned);
-      }
-      if (!earnedIds.contains('tasks_100') && completedTasks >= 100) {
-        await _award(userId, 'tasks_100', now, newlyEarned);
-      }
-
-      // ── task_streak_7 ─────────────────────────────────────────────────────
-      if (!earnedIds.contains('task_streak_7')) {
-        final taskStreak = prefs.getInt('task_streak_count') ?? 0;
-        if (taskStreak >= 7) {
-          await _award(userId, 'task_streak_7', now, newlyEarned);
-        }
-      }
-
-      // ── task_streak_30 ────────────────────────────────────────────────────
-      if (!earnedIds.contains('task_streak_30')) {
-        final taskStreak = prefs.getInt('task_streak_count') ?? 0;
-        if (taskStreak >= 30) {
-          await _award(userId, 'task_streak_30', now, newlyEarned);
-        }
-      }
-
-      // ── Wird achievements ──────────────────────────────────────────────────
-
-      // Local reads of the marker record only (no network); 0 when there is none.
-      final wirdIds = wirdAchievementIds(
-        khatmaCount: await WirdMarkerService.instance.khatmaCountLocal(),
-        pages: await WirdMarkerService.instance.progressTotalLocal(),
-      );
-
-      if (!earnedIds.contains('wird_first')) {
-        final daysCompleted = prefs.getInt('wird_total_days_completed') ?? 0;
-        if (daysCompleted >= 1) {
-          await _award(userId, 'wird_first', now, newlyEarned);
-        }
-      }
-
-      if (!earnedIds.contains('wird_streak_7')) {
-        final wirdStreak = prefs.getInt('wird_streak_count') ?? 0;
-        if (wirdStreak >= 7) {
-          await _award(userId, 'wird_streak_7', now, newlyEarned);
-        }
-      }
-
-      if (!earnedIds.contains('wird_streak_30')) {
-        final wirdStreak = prefs.getInt('wird_streak_count') ?? 0;
-        if (wirdStreak >= 30) {
-          await _award(userId, 'wird_streak_30', now, newlyEarned);
-        }
-      }
-
-      if (!earnedIds.contains('wird_khatma')) {
-        if (wirdIds.contains('wird_khatma')) {
-          await _award(userId, 'wird_khatma', now, newlyEarned);
-        }
-      }
-
-      if (!earnedIds.contains('wird_streak_100')) {
-        final wirdStreak = prefs.getInt('wird_streak_count') ?? 0;
-        if (wirdStreak >= 100) {
-          await _award(userId, 'wird_streak_100', now, newlyEarned);
-        }
-      }
-
-      if (!earnedIds.contains('wird_pages_100')) {
-        if (wirdIds.contains('wird_pages_100')) {
-          await _award(userId, 'wird_pages_100', now, newlyEarned);
-        }
-      }
-
-      if (!earnedIds.contains('wird_pages_300')) {
-        if (wirdIds.contains('wird_pages_300')) {
-          await _award(userId, 'wird_pages_300', now, newlyEarned);
-        }
-      }
-
-      // Juz achievements: khatmas x 30 + checked cards (mode-separation, H, J).
-      // A juz user earns them without switching modes.
-      final wirdJuzIds = await localWirdJuzAchievementIds();
-      for (final id in wirdJuzIds) {
-        if (!earnedIds.contains(id)) {
-          await _award(userId, id, now, newlyEarned);
-        }
-      }
+      await check(_sources.localIds);
 
       if (newlyEarned.isNotEmpty) {
         debugPrint('🏆 ${newlyEarned.length} new achievement(s) earned!');
@@ -453,144 +373,113 @@ class AchievementService {
     return newlyEarned;
   }
 
-  /// Returns true if [prayerName] was recorded on-time for [requiredDays]
-  /// consecutive days ending today.
-  Future<bool> _checkSpecificPrayerStreak({
-    required String userId,
-    required String prayerName,
-    required int requiredDays,
-    required DateTime now,
-  }) async {
-    try {
-      final start = now.subtract(Duration(days: requiredDays - 1));
-      final records = await PrayerTrackingService.instance.getPrayersForDateRange(
-        userId: userId,
-        startDate: start,
-        endDate: now,
-      );
+  /// Reads only what an achievement that is not earned yet still needs.
+  Future<Set<String>> _prayerAchievements(
+      String userId, Set<String> earnedIds, DateTime now) async {
+    // Another device may already be on tomorrow's date.
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    Future<List<PrayerRecord>> since(DateTime from) async => [
+          for (final r in await _sources.prayersSince(userId, from))
+            if (r.date.isBefore(tomorrow)) r,
+        ];
+    bool open(Set<String> ids) => !earnedIds.containsAll(ids);
 
-      for (int i = 0; i < requiredDays; i++) {
-        final day = DateTime(now.year, now.month, now.day)
-            .subtract(Duration(days: i));
-        final hasOnTime = records.any((r) =>
-            r.prayerName == prayerName &&
-            r.status == PrayerStatus.onTime &&
-            DateTime(r.date.year, r.date.month, r.date.day) == day);
-        if (!hasOnTime) return false;
-      }
-      return true;
-    } catch (_) {
-      return false;
-    }
+    return {
+      // First, so that the shorter lists below come from memory.
+      if (open(kPrayerTotalAchievements))
+        ...earnedTotalAchievements(
+            await since(firstDayOf(kYearPrayerDays, now))),
+      if (open(kPrayerStreakAchievements))
+        ...earnedStreakAchievements(await loadCurrentPrayerStreak(since, now)),
+      if (open(kRecentPrayerAchievements))
+        ...earnedRecentAchievements(
+            await since(firstDayOf(kRecentPrayerDays, now)), now),
+    };
   }
 
-  /// Returns true if all 5 prayers were completed for 7 consecutive days.
-  Future<bool> _checkPerfectWeek({
-    required String userId,
-    required DateTime now,
-  }) async {
-    try {
-      const prayerNames = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
-      final start = now.subtract(const Duration(days: 6));
-      final records = await PrayerTrackingService.instance.getPrayersForDateRange(
-        userId: userId,
-        startDate: start,
-        endDate: now,
-      );
-
-      for (int i = 0; i < 7; i++) {
-        final day = DateTime(now.year, now.month, now.day)
-            .subtract(Duration(days: i));
-        for (final prayer in prayerNames) {
-          final hasRecord = records.any((r) =>
-              r.prayerName == prayer &&
-              r.status != PrayerStatus.missed &&
-              DateTime(r.date.year, r.date.month, r.date.day) == day);
-          if (!hasRecord) return false;
-        }
-      }
-      return true;
-    } catch (_) {
-      return false;
-    }
+  /// The ids whose threshold [count] reaches; reads nothing once all are earned.
+  Future<Set<String>> _reached(Map<String, int> thresholds,
+      Set<String> earnedIds, Future<int> Function() count) async {
+    if (earnedIds.containsAll(thresholds.keys)) return {};
+    final value = await count();
+    return {
+      for (final MapEntry(key: id, value: threshold) in thresholds.entries)
+        if (value >= threshold) id,
+    };
   }
 
-  /// Returns true if all 5 prayers were recorded on-time today.
-  Future<bool> _checkAllOnTimeDay({
-    required String userId,
-    required DateTime now,
-  }) async {
-    try {
-      const prayerNames = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
-      final today = DateTime(now.year, now.month, now.day);
-      final records = await PrayerTrackingService.instance.getPrayersForDateRange(
-        userId: userId,
-        startDate: today,
-        endDate: now,
-      );
-
-      for (final prayer in prayerNames) {
-        final hasOnTime = records.any((r) =>
-            r.prayerName == prayer &&
-            r.status == PrayerStatus.onTime &&
-            DateTime(r.date.year, r.date.month, r.date.day) == today);
-        if (!hasOnTime) return false;
-      }
-      return true;
-    } catch (_) {
-      return false;
-    }
-  }
-
+  /// [askServer]: the earned list may be hours old, so first look whether
+  /// another device already earned it. If the server does not answer, nothing is
+  /// awarded; the next check tries again.
   Future<void> _award(
     String userId,
     String achievementId,
     DateTime earnedAt,
-    List<Achievement> newlyEarned,
-  ) async {
+    List<Achievement> newlyEarned, {
+    bool askServer = false,
+  }) async {
+    final key = (userId, achievementId);
+    if (_earnedUid == userId && _earned.containsKey(achievementId)) return;
+    if (!_awarding.add(key)) return;
+    final generation = _generation;
     try {
-      await _firestore
-          .collection('users')
-          .doc(userId)
-          .collection('achievements')
-          .doc(achievementId)
-          .set({'id': achievementId, 'earnedAt': earnedAt.toIso8601String()});
+      if (askServer) {
+        final before = await _cloud.earnedAt(userId, achievementId);
+        if (generation != _generation) return;
+        if (before != null) {
+          _remember(userId, _earnedAchievement(achievementId, before));
+          _reloaded.add(null);
+          return;
+        }
+      }
+      await _cloud.save(userId, achievementId, earnedAt);
+      if (generation != _generation) return;
 
-      final def = AchievementDefinitions.all.firstWhere(
-        (a) => a.id == achievementId,
-        orElse: () => Achievement(
-          id: achievementId,
-          nameEn: achievementId,
-          nameAr: achievementId,
-          descriptionEn: '',
-          descriptionAr: '',
-          iconEmoji: '🏅',
-          category: AchievementCategory.special,
-          threshold: 0,
-        ),
-      );
-      final earned = Achievement(
-        id: def.id,
-        nameEn: def.nameEn,
-        nameAr: def.nameAr,
-        descriptionEn: def.descriptionEn,
-        descriptionAr: def.descriptionAr,
-        iconEmoji: def.iconEmoji,
-        category: def.category,
-        threshold: def.threshold,
-        earnedAt: earnedAt,
-      );
-
+      final earned = _earnedAchievement(achievementId, earnedAt);
+      _remember(userId, earned);
       newlyEarned.add(earned);
       _controller.add(earned); // notify UI listeners
       debugPrint('🏆 Achievement earned: $achievementId');
     } catch (e) {
       debugPrint('❌ Error awarding achievement $achievementId: $e');
+    } finally {
+      _awarding.remove(key);
     }
   }
 
+  void _remember(String userId, Achievement achievement) {
+    if (_earnedUid == userId) _earned[achievement.id] = achievement;
+  }
+
+  Achievement _earnedAchievement(String id, DateTime earnedAt) {
+    final def = AchievementDefinitions.all.firstWhere(
+      (a) => a.id == id,
+      orElse: () => Achievement(
+        id: id,
+        nameEn: id,
+        nameAr: id,
+        descriptionEn: '',
+        descriptionAr: '',
+        iconEmoji: '🏅',
+        category: AchievementCategory.special,
+        threshold: 0,
+      ),
+    );
+    return Achievement(
+      id: def.id,
+      nameEn: def.nameEn,
+      nameAr: def.nameAr,
+      descriptionEn: def.descriptionEn,
+      descriptionAr: def.descriptionAr,
+      iconEmoji: def.iconEmoji,
+      category: def.category,
+      threshold: def.threshold,
+      earnedAt: earnedAt,
+    );
+  }
+
   Future<int> getEarnedCount({required String userId}) async {
-    final achievements = await getEarnedAchievements(userId: userId);
-    return achievements.length;
+    if (_earnedUid == userId) return _earned.length;
+    return (await getEarnedAchievements(userId: userId)).length;
   }
 }

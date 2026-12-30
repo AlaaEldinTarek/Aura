@@ -8,6 +8,7 @@ import 'package:window_manager/window_manager.dart';
 import '../models/prayer_record.dart';
 import '../providers/daily_prayer_status_provider.dart';
 import '../providers/prayer_times_provider.dart';
+import '../providers/task_provider.dart' show allTasksProvider;
 import '../utils/prayer_time_rules.dart';
 import '../utils/pre_prayer_reminder.dart';
 import '../utils/post_check_remind_timers.dart';
@@ -194,6 +195,8 @@ class DesktopNotificationService {
         taskId: taskId,
         isCompleted: true,
       );
+      // Windows has no live listener; the next refresh may be minutes away.
+      _container?.invalidate(allTasksProvider);
       debugPrint('DesktopNotificationService: Marked task $taskId done');
     } catch (e) {
       debugPrint('DesktopNotificationService: Failed to complete task: $e');

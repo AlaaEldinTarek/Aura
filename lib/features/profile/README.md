@@ -30,7 +30,7 @@ it reads and writes through auth, preference, task, achievement and prayer-track
 - **Prayer stats** (`_loadProfileStats`, last 30 days): `totalPrayers = completedOnTime + completedLate`;
   completion = `totalPrayers / 150` (30 days × 5, unrecorded = not prayed), shown as `--` when 0; streak from
   `PrayerTrackingService.calculateCurrentStreak`; badge count from `AchievementService.getEarnedCount`. Any error →
-  all zeros. The `FutureBuilder` future is created in `build`, so it reloads on every rebuild (findings F47g).
+  all zeros. `profileStatsProvider` (`profile_stats.dart`) loads them once per visit and after a prayer or achievement changes.
 - **Badges**: `_AchievementsBadgeGrid.initState` runs `checkAndAward` then `getEarnedAchievements` (once per
   mount); collapsed view shows a fixed number, "Show all" expands, tap → `/achievements`.
 - **Account**: edit name → `user.updateDisplayName`; change password → `updatePassword` if length ≥ 6. Errors are

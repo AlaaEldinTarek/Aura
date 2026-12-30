@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import '../models/dhikr.dart';
+import 'achievement_service.dart';
 import '../utils/firestore_read_log.dart';
 
 /// Service for tracking dhikr (tasbeeh) sessions
@@ -11,6 +12,20 @@ class DhikrService {
   static DhikrService get instance => _instance;
 
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  /// Sessions of the last 30 days, for the achievement check. Counting on the
+  /// server costs one read instead of one per session (F47g).
+  Future<int> recentSessionCount(String userId) async {
+    final from = DateTime.now().subtract(const Duration(days: 30));
+    final sessions = _firestore
+        .collection('users')
+        .doc(userId)
+        .collection('dhikr_sessions')
+        .where('createdAt', isGreaterThanOrEqualTo: from.toIso8601String());
+    final result = await sessions.count().get();
+    FirestoreReadLog.note('dhikr.recentSessionCount', 1);
+    return result.count ?? 0;
+  }
 
   /// Record a completed dhikr session
   Future<bool> recordSession({
@@ -40,6 +55,9 @@ class DhikrService {
 
       await docRef.set(session.toFirestore());
       debugPrint('📿 Dhikr session recorded: $dhikrText x$count');
+      // Check achievements in background (don't block)
+      AchievementService.instance
+          .checkAndAward(userId: userId, event: AchievementEvent.dhikr);
       return true;
     } catch (e) {
       debugPrint('❌ Error recording dhikr session: $e');

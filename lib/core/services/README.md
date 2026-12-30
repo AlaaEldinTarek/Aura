@@ -18,13 +18,14 @@ Native names used here are contracts: [method-channels](/.project-docs/contracts
 | `prayer_alarm_service.dart` | `PrayerAlarmService`: native adhan/reminder/post-check alarms, `scheduleDailyPrayerAlarms`, exact-alarm permission, native status sync (`getNativePrayerStatuses`, `syncNativePrayerStatuses`), daily summary |
 | `prayer_times_service.dart` | `PrayerTimesService()`: `getPrayerTimes` (calculated for the requested date itself; Umm al-Qura Dhuhr +3), `getNextPrayer`, `getCurrentPrayer`, `getTimeRemaining`, static `loadIqamaMinutes` |
 | `prayer_tracking_service.dart` | `PrayerTrackingService`: `recordPrayer`, `deletePrayerRecord`, day/range/month reads, `watchDay` stream, `getStatistics`, `calculateCurrentStreak`, `cleanupFuturePrayerRecords` |
+| `prayer_record_store.dart` | `PrayerRecordStore`: one account's prayer records in memory (31 days, older on demand, 6 h), used by `PrayerTrackingService.recordsSince`; offline reads are not kept (F47g) |
 | `task_service.dart` | `TaskService`: task stream/once/paging, add/update/toggle/delete/reorder, `getStatistics`, `rescheduleAllTaskReminders`; `TaskStatistics` |
 | `guest_task_store.dart` | `GuestTaskStore` (owns `guest_tasks`: unassigned + account-claimed entries), `mergePendingTasks`, `overlayPendingTasks` |
 | `guest_task_sync.dart` | `GuestTaskSync` (sign-in prompt flag, claim, upload, retry), `GuestTaskRemote` / Firestore implementation |
 | `wird_service.dart` | `WirdService`: settings, daily progress (`creditPages` / `removePages`), juz/khatma (legacy), streak/stats, reminders, `syncToFirestore` / `syncFromFirestore` |
 | `wird_marker_service.dart` | `WirdMarkerService.instance`: the Wird marker record (prefs `wird_marker`, undo record `wird_marker_undo`, Firestore `users/{uid}/wird/marker`): `placeMarker`, `moveMarker`, `undoMove`, `completeKhatma`, `restartWird`, `resetAll`, `syncMarker`, `compose`, `khatmaCountLocal`, `progressTotalLocal` |
 | `wird_marker_logic.dart` | Pure marker rules, no I/O: `applySetup`, `applyMove`, `applyKhatma`, `applyRestart`, `applyUndo`, `decideSync`, `progressTotal`, `composeWirdState`, `averagePerCompletedDay` |
-| `achievement_service.dart` | `AchievementService`: `checkAndAward`, `getEarnedAchievements`, `newAchievements` stream |
+| `achievement_service.dart` | `AchievementService`: `checkAndAward(event:)` (checks only what the `AchievementEvent` can change; `all` once per app run), `getEarnedAchievements`, `newAchievements` stream |
 | `dhikr_service.dart` | `DhikrService`: `recordSession`, range/recent reads, `getStatistics` |
 | `auth_service.dart` | `AuthService`: email auth, Google sign-in (plugin on mobile, PKCE loopback on desktop), sign-out, identity check (`confirmWithPassword`, `confirmWithGoogle`), `deleteAccount` (the login only) |
 | `firestore_service.dart` | `FirestoreService`: `users/{uid}` CRUD, `updateUserFields`, `userExists` |
@@ -74,7 +75,7 @@ Native names used here are contracts: [method-channels](/.project-docs/contracts
   status per prayer per day. Streak counts a day as complete at 5 distinct prayers.
   `cleanupFuturePrayerRecords` deletes today's records whose `prayedAt` is earlier than adhan + 20 min (findings F19).
 - **Native status sync**: `prayer_status_{name}_{yyyy-MM-dd}` with values `on_time` / `late` / `missed`, recorded as `PrayerMethod.alone`.
-- **Tasks**: desktop polls Firestore every 15 s (no `snapshots()`); mobile streams. Reminder re-arm is throttled to once
+- **Tasks**: desktop polls Firestore every 5 min while the window is visible (no `snapshots()`; F47g); mobile streams. Reminder re-arm is throttled to once
   per 6 h and skipped on desktop. Statistics use the 100 newest tasks.
 - **Wird**: history pruned to 90 days; `syncFromFirestore` overwrites local data (cloud wins, 5 s timeout);
   `wird_progress_history` is not synced; `_pushToCloud` runs fire-and-forget after each change. The Wird marker is a

@@ -20,7 +20,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/wird.dart';
 import '../models/wird_marker.dart';
-import 'achievement_service.dart' show AchievementService;
+import 'achievement_service.dart' show AchievementService, AchievementEvent;
 import 'wird_marker_logic.dart';
 import 'wird_service.dart';
 
@@ -103,7 +103,8 @@ class WirdMarkerService {
   /// Real achievement check (F52h). Tests inject a fake so they never reach
   /// Firebase through [AchievementService].
   static Future<void> _defaultAward(String userId) =>
-      AchievementService.instance.checkAndAward(userId: userId);
+      AchievementService.instance
+          .checkAndAward(userId: userId, event: AchievementEvent.wird);
 
   /// Constructor with injectable parts: fakes for the cloud, the Wird service,
   /// the clock and the uid reader. Tests use it, and so does `WirdNotifier`

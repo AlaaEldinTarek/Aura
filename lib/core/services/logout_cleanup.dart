@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'achievement_service.dart';
 import 'notification_service.dart';
 import 'prayer_alarm_service.dart';
+import 'prayer_tracking_service.dart';
 import 'shared_preferences_service.dart';
 
 /// F70 P3: called after a confirmed, successful sign-out (spec design step D3).
@@ -33,6 +35,13 @@ Future<void> logoutCleanup({
   //    no guest session, so clearing is always correct here.
   await _step('clearGuestFlag',
       clearGuestFlag ?? () => SharedPreferencesService.instance.setGuest(false));
+}
+
+/// Drops the account's records that the services keep in memory (F47g), after a
+/// sign-out or an account deletion.
+void forgetAccountInMemory() {
+  PrayerTrackingService.instance.forgetAccount();
+  AchievementService.instance.forgetAccount();
 }
 
 Future<void> _step(String name, Future<void> Function() fn) async {
